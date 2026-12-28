@@ -113,26 +113,72 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
             PanelStyle style,
             double panelWidth,
             bool showMainTitleFlag,
-            string mainTitle)
+            string mainTitle,
+            double targetHeightDip = 0)
+        {
+            var baseLayout = BuildVerticalCore(groups, style, panelWidth, showMainTitleFlag, mainTitle, 1.0, 0);
+            if (targetHeightDip <= baseLayout.Height + 0.5)
+                return baseLayout;
+
+            // Stretch vertical metrics (row heights, vertical paddings/gaps) so the content fills the window.
+            double vScale = targetHeightDip / Math.Max(1.0, baseLayout.Height);
+            var layout = BuildVerticalCore(groups, style, panelWidth, showMainTitleFlag, mainTitle, vScale, 0);
+            if (layout.Height > 0.5 && Math.Abs(layout.Height - targetHeightDip) > 0.5)
+            {
+                double ratio = targetHeightDip / layout.Height;
+                if (double.IsFinite(ratio) && ratio > 0.1 && ratio < 10)
+                {
+                    vScale *= ratio;
+                    layout = BuildVerticalCore(groups, style, panelWidth, showMainTitleFlag, mainTitle, vScale, 0);
+                }
+            }
+            if (layout.Height < targetHeightDip - 0.5)
+            {
+                layout = BuildVerticalCore(groups, style, panelWidth, showMainTitleFlag, mainTitle, vScale, targetHeightDip - layout.Height);
+            }
+            else if (layout.Height > targetHeightDip + 0.5)
+            {
+                double ratio = targetHeightDip / layout.Height;
+                double adjScale = vScale * ratio;
+                layout = BuildVerticalCore(groups, style, panelWidth, showMainTitleFlag, mainTitle, adjScale, 0);
+                if (layout.Height < targetHeightDip - 0.5)
+                    layout = BuildVerticalCore(groups, style, panelWidth, showMainTitleFlag, mainTitle, adjScale, targetHeightDip - layout.Height);
+            }
+            return layout;
+        }
+
+        private static VerticalLayoutResult BuildVerticalCore(
+            IReadOnlyList<GroupLayoutInfo> groups,
+            PanelStyle style,
+            double panelWidth,
+            bool showMainTitleFlag,
+            string mainTitle,
+            double vScale,
+            double extraBottom)
         {
             double s = style.Scale <= 0 ? 1.0 : style.Scale;
+            if (vScale <= 0.05) vScale = 1.0;
             double innerPad = 10 * s;
             double innerPadTotal = innerPad * 2;
             double barMinH = 4 * s;
             double barBotGap = 3 * s;
 
-            double x = style.Padding - 1;
-            double y = style.Padding;
-            double w = Math.Max(0, panelWidth - style.Padding * 2);
-            double rowH = style.RowHeight;
+            double padX = style.Padding;
+            double padY = style.Padding * vScale;
+            double itemGapV = style.ItemGap * vScale;
+
+            double x = padX - 1;
+            double y = padY;
+            double w = Math.Max(0, panelWidth - padX * 2);
+            double rowH = style.RowHeight * vScale;
 
             string title = mainTitle ?? "";
             bool showTitle = showMainTitleFlag && !string.IsNullOrEmpty(title) && title != "Title";
             double titleH = style.TitleFont.LineHeight + 4 * s;
-            Rect mainTitleRect = new Rect(style.Padding, style.Padding, Math.Max(0, panelWidth - style.Padding * 2), titleH);
+            Rect mainTitleRect = new Rect(padX, padY, Math.Max(0, panelWidth - padX * 2), titleH);
             if (showTitle)
             {
-                y += rowH + style.Padding;
+                y += rowH + padY;
             }
 
             var placedGroups = new List<PlacedGroup>();
@@ -143,11 +189,12 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
                 bool isDashboard = g.GroupName.Equals("DASH", StringComparison.OrdinalIgnoreCase);
                 bool isTwoColumnGroup = IsTwoColumnGroup(g.GroupName);
 
-                double groupPadding = style.GroupPadding;
-                if (isDashboard) groupPadding = Math.Max(2, groupPadding / 2);
+                double groupPaddingBase = style.GroupPadding;
+                if (isDashboard) groupPaddingBase = Math.Max(2, groupPaddingBase / 2);
+                double groupPadding = groupPaddingBase * vScale;
 
                 double itemY = y + groupPadding;
-                if (isTwoColumnGroup) itemY += style.ItemGap / 2;
+                if (isTwoColumnGroup) itemY += itemGapV / 2;
                 double startItemY = itemY;
 
                 var placedItems = new List<PlacedMetric>();
@@ -177,7 +224,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
                             IsLast = false
                         });
                     }
-                    itemY += twoLineH + style.ItemGap;
+                    itemY += twoLineH + itemGapV;
                     buffer2Col.Clear();
                 }
 
@@ -227,20 +274,20 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
                             BarRect = new Rect(inner.X, barY, inner.Width, barH),
                             IsLast = itemIndex == g.Items.Count - 1
                         });
-                        itemY += rowH + style.ItemGap;
+                        itemY += rowH + itemGapV;
                     }
                 }
                 FlushBuffer();
 
                 double contentHeight = itemY - startItemY;
                 if (!isDashboard && !isTwoColumnGroup && contentHeight > 0)
-                    contentHeight -= style.ItemGap;
+                    contentHeight -= itemGapV;
 
                 double groupHeight = groupPadding * 2 + contentHeight;
                 var groupBounds = new Rect(x, y, w, groupHeight);
 
                 double groupTitleH = style.GroupFont.LineHeight;
-                double titleY = groupBounds.Y - style.GroupTitleOffset - groupTitleH;
+                double titleY = groupBounds.Y - style.GroupTitleOffset * vScale - groupTitleH;
                 double extraH = 8 * s;
                 Rect groupTitleRect = new Rect(
                     groupBounds.X + groupPadding,
@@ -259,7 +306,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
                 });
 
                 if (idx < groups.Count - 1)
-                    y += groupHeight + style.GroupSpacing + style.GroupBottom;
+                    y += groupHeight + style.GroupSpacing * vScale + style.GroupBottom * vScale;
                 else
                     y += groupHeight;
             }
@@ -267,7 +314,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
             return new VerticalLayoutResult
             {
                 Width = panelWidth,
-                Height = Math.Max(1, y + style.Padding),
+                Height = Math.Max(1, y + padY + Math.Max(0, extraBottom)),
                 ShowMainTitle = showTitle,
                 MainTitleRect = mainTitleRect,
                 Groups = placedGroups
@@ -281,12 +328,13 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
             bool singleLine,
             double itemGap,
             double innerSpacing,
-            double targetWidthDip)
+            double targetWidthDip,
+            double targetHeightDip = 0)
         {
             double pad = style.Padding;
             double padV = pad / 2;
             double rowH = Math.Max(measurer.LineHeight(style.ItemFont), measurer.LineHeight(style.ValueFont));
-            return BuildHorizontalCore(cols, style, measurer, singleLine, false, rowH, pad, padV, itemGap, innerSpacing, targetWidthDip, 0, 0);
+            return BuildHorizontalCore(cols, style, measurer, singleLine, false, rowH, pad, padV, itemGap, innerSpacing, targetWidthDip, 0, 0, targetHeightDip);
         }
 
         /// <summary>
@@ -304,7 +352,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
             double vOff)
         {
             double rowH = singleLine ? panelHeight : panelHeight / 2.0;
-            return BuildHorizontalCore(cols, style, measurer, singleLine, true, rowH, pad, 0, itemGap, innerSpacing, 0, vOff, panelHeight);
+            return BuildHorizontalCore(cols, style, measurer, singleLine, true, rowH, pad, 0, itemGap, innerSpacing, 0, vOff, panelHeight, 0);
         }
 
         private static HorizontalLayoutResult BuildHorizontalCore(
@@ -320,7 +368,8 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
             double innerSpacing,
             double targetWidthDip,
             double vOff,
-            double taskbarPanelHeight)
+            double taskbarPanelHeight,
+            double targetHeightDip)
         {
             var widths = new int[cols.Count];
             double totalWidth = pad * 2;
@@ -352,6 +401,17 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
                     visibleCount--;
             }
 
+            double naturalHeight = taskbarMode
+                ? taskbarPanelHeight
+                : padV * 2 + (singleLine ? rowH : rowH * 2);
+            double extraY = 0;
+            double finalHeight = naturalHeight;
+            if (!taskbarMode && targetHeightDip > naturalHeight + 0.5)
+            {
+                extraY = (targetHeightDip - naturalHeight) / 2.0;
+                finalHeight = targetHeightDip;
+            }
+
             var placed = new List<PlacedColumn>(cols.Count);
             double x = pad;
             for (int i = 0; i < cols.Count; i++)
@@ -375,7 +435,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
                 double colHeight = singleLine ? rowH : rowH * 2;
                 Rect bounds = taskbarMode
                     ? new Rect(x, 0, colWidth, colHeight)
-                    : new Rect(x, padV, colWidth, colHeight);
+                    : new Rect(x, padV + extraY, colWidth, colHeight);
 
                 Rect boundsTop;
                 Rect boundsBottom;
@@ -416,14 +476,10 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
                 x += colWidth + gap;
             }
 
-            double height = taskbarMode
-                ? (singleLine ? taskbarPanelHeight : taskbarPanelHeight)
-                : padV * 2 + (singleLine ? rowH : rowH * 2);
-
             return new HorizontalLayoutResult
             {
                 Width = targetWidth,
-                Height = height,
+                Height = finalHeight,
                 RowHeight = rowH,
                 SingleLine = singleLine,
                 VisibleCount = visibleCount,

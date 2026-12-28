@@ -17,6 +17,8 @@
     <Border x:Name="RootBorder" CornerRadius="10" Background="#202225">
         <Grid>
             <views:PanelSurface x:Name="Surface" />
+            <TextBlock x:Name="ResizeGrip" Text="◢" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                       Margin="0,0,4,2" Opacity="0.45" IsHitTestVisible="False" />
         </Grid>
     </Border>
 </Window>

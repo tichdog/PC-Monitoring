@@ -20,6 +20,9 @@ namespace LiteMonitor
     {
         private enum DockEdge { None, Left, Right, Top }
 
+        [Flags]
+        private enum ResizeEdges { None = 0, Left = 1, Top = 2, Right = 4, Bottom = 8 }
+
         private Settings _cfg = null!;
         private PanelController _panel = null!;
         private AppController _app = null!;
@@ -31,16 +34,20 @@ namespace LiteMonitor
 
         private bool _mouseLeftDown;
         private bool _isResizing;
+        private ResizeEdges _resizeEdges = ResizeEdges.None;
         private bool _isDragging;
         private bool _movedDuringDrag;
-        private int _resizeStartCursorX;
+        private NativeMethods.POINT _resizeStartCursor;
+        private NativeMethods.RECT _resizeStartRect;
         private double _resizeStartWidthDip;
+        private double _resizeStartHeightDip;
         private NativeMethods.POINT _dragStartCursor;
         private NativeMethods.RECT _dragStartRect;
 
         private DateTime _keepVisibleUntil = DateTime.MinValue;
         private bool _isAutoHidden;
         private DockEdge _dockEdge = DockEdge.None;
+        private NativeMethods.RECT _autoHideArea;
         private bool _fadeInStarted;
 
         public event Action? TaskbarCreated;
@@ -65,6 +72,26 @@ namespace LiteMonitor
             PreviewMouseLeftButtonUp += OnMouseLeftButtonUp;
             PreviewMouseRightButtonUp += OnMouseRightButtonUp;
             MouseLeave += OnMouseLeave;
+            LostMouseCapture += OnLostMouseCapture;
+        }
+
+        private void OnLostMouseCapture(object sender, MouseEventArgs e)
+        {
+            if (!_mouseLeftDown) return;
+            _mouseLeftDown = false;
+            bool wasResizing = _isResizing;
+            _isResizing = false;
+            _isDragging = false;
+            _resizeEdges = ResizeEdges.None;
+            _movedDuringDrag = false;
+            _panel?.SetDragging(false);
+            Cursor = Cursors.Arrow;
+            if (wasResizing && _cfg != null)
+            {
+                _cfg.Save();
+                ClampToScreen();
+                SavePosition();
+            }
         }
 
         public void Attach(Settings cfg, PanelController panel, AppController app)
@@ -111,6 +138,7 @@ namespace LiteMonitor
 
             RootBorder.CornerRadius = new CornerRadius(Math.Min(Math.Max(0, snap.Style.CornerRadius), 32));
             RootBorder.Background = ThemeWpf.GetBrush(snap.Style.Background);
+            ResizeGrip.Foreground = ThemeWpf.GetBrush(snap.Style.TextGroup);
 
             double w = Math.Max(1, snap.Width);
             double h = Math.Max(1, snap.Height);
@@ -387,14 +415,52 @@ namespace LiteMonitor
             const int hideThreshold = 10;
             const int hideWidth = 4;
 
-            bool nearLeft = rect.Left <= area.Left + hideThreshold;
-            bool nearRight = area.Right - rect.Right <= hideThreshold;
-            bool nearTop = rect.Top <= area.Top + hideThreshold;
+            if (_isAutoHidden)
+            {
+                const int hoverBand = 36;
+                bool nearEdge = _dockEdge switch
+                {
+                    DockEdge.Right => cursor.X >= area.Right - hoverBand,
+                    DockEdge.Left => cursor.X <= area.Left + hoverBand,
+                    DockEdge.Top => cursor.Y <= area.Top + hoverBand,
+                    _ => false
+                };
+                bool inSpan = _dockEdge switch
+                {
+                    DockEdge.Right or DockEdge.Left => cursor.Y >= rect.Top && cursor.Y <= rect.Top + rect.Height,
+                    DockEdge.Top => cursor.X >= rect.Left && cursor.X <= rect.Left + rect.Width,
+                    _ => false
+                };
+                if (nearEdge && inSpan)
+                {
+                    var restoreArea = _autoHideArea;
+                    int x = _dockEdge switch
+                    {
+                        DockEdge.Right => restoreArea.Right - rect.Width,
+                        DockEdge.Left => restoreArea.Left,
+                        _ => rect.Left
+                    };
+                    int y = _dockEdge == DockEdge.Top ? restoreArea.Top : rect.Top;
+                    SetWindowPos(_hwnd, IntPtr.Zero, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+                    _isAutoHidden = false;
+                    _dockEdge = DockEdge.None;
+                    KeepVisible(3.0);
+                }
+                return;
+            }
+
+            // Oversized windows (e.g. a very long horizontal bar) cannot be auto-hidden safely.
+            if (rect.Width > area.Width - 20 || rect.Height > area.Height - 20) return;
+
+            bool nearLeft = Math.Abs(rect.Left - area.Left) <= hideThreshold;
+            bool nearRight = Math.Abs(area.Right - rect.Right) <= hideThreshold;
+            bool nearTop = Math.Abs(rect.Top - area.Top) <= hideThreshold;
             bool shouldHide = nearLeft || nearRight || nearTop;
             bool cursorInside = cursor.X >= rect.Left && cursor.X < rect.Right && cursor.Y >= rect.Top && cursor.Y < rect.Bottom;
 
-            if (!_isAutoHidden && shouldHide && !cursorInside)
+            if (shouldHide && !cursorInside)
             {
+                _autoHideArea = area;
                 if (nearRight)
                 {
                     SetWindowPos(_hwnd, IntPtr.Zero, area.Right - hideWidth, rect.Top, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
@@ -411,80 +477,57 @@ namespace LiteMonitor
                     _dockEdge = DockEdge.Top;
                 }
                 _isAutoHidden = true;
-                return;
-            }
-
-            if (_isAutoHidden)
-            {
-                const int hoverBand = 30;
-                rect = MonitorHelper.GetWindowRect(_hwnd);
-                bool onPanel = false;
-                if (_dockEdge == DockEdge.Right)
-                    onPanel = cursor.X >= area.Right - hideWidth && cursor.Y >= rect.Top && cursor.Y <= rect.Top + rect.Height;
-                else if (_dockEdge == DockEdge.Left)
-                    onPanel = cursor.X <= area.Left + hideWidth && cursor.Y >= rect.Top && cursor.Y <= rect.Top + rect.Height;
-                else if (_dockEdge == DockEdge.Top)
-                    onPanel = cursor.Y <= area.Top + hideWidth && cursor.X >= rect.Left && cursor.X <= rect.Left + rect.Width;
-
-                if (onPanel)
-                {
-                    if (_dockEdge == DockEdge.Right && cursor.X >= area.Right - hoverBand)
-                    {
-                        SetWindowPos(_hwnd, IntPtr.Zero, area.Right - rect.Width, rect.Top, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
-                        _isAutoHidden = false;
-                        _dockEdge = DockEdge.None;
-                    }
-                    else if (_dockEdge == DockEdge.Left && cursor.X <= area.Left + hoverBand)
-                    {
-                        SetWindowPos(_hwnd, IntPtr.Zero, area.Left, rect.Top, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
-                        _isAutoHidden = false;
-                        _dockEdge = DockEdge.None;
-                    }
-                    else if (_dockEdge == DockEdge.Top && cursor.Y <= area.Top + hoverBand)
-                    {
-                        SetWindowPos(_hwnd, IntPtr.Zero, rect.Left, area.Top, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
-                        _isAutoHidden = false;
-                        _dockEdge = DockEdge.None;
-                    }
-                }
             }
         }
 
-        private bool IsOnResizeEdge(Point p)
+        private ResizeEdges HitTestResizeEdges(Point p)
         {
-            double edge = Math.Max(6, 8 * _panel.Style.Scale);
-            return p.X >= ActualWidth - edge;
+            double edge = Math.Max(7, 9 * (_panel.Style?.Scale ?? 1.0));
+            var result = ResizeEdges.None;
+            if (p.X <= edge) result |= ResizeEdges.Left;
+            else if (p.X >= ActualWidth - edge) result |= ResizeEdges.Right;
+            if (p.Y <= edge) result |= ResizeEdges.Top;
+            else if (p.Y >= ActualHeight - edge) result |= ResizeEdges.Bottom;
+            return result;
+        }
+
+        private static Cursor CursorForEdges(ResizeEdges edges)
+        {
+            return edges switch
+            {
+                ResizeEdges.Left or ResizeEdges.Right => Cursors.SizeWE,
+                ResizeEdges.Top or ResizeEdges.Bottom => Cursors.SizeNS,
+                ResizeEdges.Left | ResizeEdges.Top or ResizeEdges.Right | ResizeEdges.Bottom => Cursors.SizeNWSE,
+                ResizeEdges.Right | ResizeEdges.Top or ResizeEdges.Left | ResizeEdges.Bottom => Cursors.SizeNESW,
+                _ => Cursors.Arrow
+            };
         }
 
         private void OnMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             if (_cfg == null) return;
-            if (e.ClickCount == 2)
+            var pos = e.GetPosition(this);
+            var edges = HitTestResizeEdges(pos);
+
+            if (e.ClickCount == 2 && edges == ResizeEdges.None)
             {
                 _app.HandleMainDoubleClick();
                 e.Handled = true;
                 return;
             }
 
-            var pos = e.GetPosition(this);
             _mouseLeftDown = true;
             _panel.SetDragging(true);
 
-            if (IsOnResizeEdge(pos) && !_panel.IsLayoutHorizontal)
+            if (edges != ResizeEdges.None)
             {
                 _isResizing = true;
-                _resizeStartCursorX = MonitorHelper.GetCursorPosition().X;
+                _resizeEdges = edges;
+                _resizeStartCursor = MonitorHelper.GetCursorPosition();
+                _resizeStartRect = MonitorHelper.GetWindowRect(_hwnd);
                 _resizeStartWidthDip = ActualWidth;
-                CaptureMouse();
-                e.Handled = true;
-                return;
-            }
-            if (IsOnResizeEdge(pos))
-            {
-                // Horizontal mode also supports resizing from the right edge.
-                _isResizing = true;
-                _resizeStartCursorX = MonitorHelper.GetCursorPosition().X;
-                _resizeStartWidthDip = ActualWidth;
+                _resizeStartHeightDip = ActualHeight;
+                Cursor = CursorForEdges(edges);
                 CaptureMouse();
                 e.Handled = true;
                 return;
@@ -504,20 +547,13 @@ namespace LiteMonitor
             var pos = e.GetPosition(this);
             if (!_mouseLeftDown)
             {
-                Cursor = IsOnResizeEdge(pos) ? Cursors.SizeWE : Cursors.Arrow;
+                Cursor = CursorForEdges(HitTestResizeEdges(pos));
                 return;
             }
 
             if (_isResizing)
             {
-                var cur = MonitorHelper.GetCursorPosition();
-                double dpi = DpiScale;
-                double deltaDip = (cur.X - _resizeStartCursorX) / dpi;
-                double newWidthDip = Math.Max(80, _resizeStartWidthDip + deltaDip);
-                var monitor = MonitorHelper.GetMonitorFromWindow(_hwnd);
-                double maxWidthDip = monitor.WorkArea.Width / dpi;
-                if (newWidthDip > maxWidthDip) newWidthDip = maxWidthDip;
-                _panel.SetUserWidthDip(newWidthDip);
+                ApplyResize();
                 return;
             }
 
@@ -532,6 +568,48 @@ namespace LiteMonitor
             }
         }
 
+        private void ApplyResize()
+        {
+            var cur = MonitorHelper.GetCursorPosition();
+            double dpi = DpiScale;
+            if (dpi <= 0) dpi = 1.0;
+            int dxPx = cur.X - _resizeStartCursor.X;
+            int dyPx = cur.Y - _resizeStartCursor.Y;
+            var monitor = MonitorHelper.GetMonitorFromWindow(_hwnd);
+            double maxWidthDip = monitor.WorkArea.Width / dpi;
+            double maxHeightDip = monitor.WorkArea.Height / dpi;
+
+            if ((_resizeEdges & (ResizeEdges.Left | ResizeEdges.Right)) != 0)
+            {
+                double deltaDip = ((_resizeEdges & ResizeEdges.Left) != 0 ? -dxPx : dxPx) / dpi;
+                double newWidthDip = Math.Clamp(_resizeStartWidthDip + deltaDip, 80, Math.Max(80, maxWidthDip));
+                _panel.SetUserWidthDip(newWidthDip);
+            }
+
+            if ((_resizeEdges & (ResizeEdges.Top | ResizeEdges.Bottom)) != 0)
+            {
+                double deltaDip = ((_resizeEdges & ResizeEdges.Top) != 0 ? -dyPx : dyPx) / dpi;
+                double newHeightDip = Math.Clamp(_resizeStartHeightDip + deltaDip, 60, Math.Max(60, maxHeightDip));
+                _panel.SetUserHeightDip(newHeightDip);
+            }
+
+            var snap = _panel.CurrentSnapshot;
+            if (snap == null) return;
+            int actualWidthPx = Math.Max(1, (int)Math.Round(snap.Width * dpi));
+            int actualHeightPx = Math.Max(1, (int)Math.Round(snap.Height * dpi));
+            var nowRect = MonitorHelper.GetWindowRect(_hwnd);
+            int x = nowRect.Left;
+            int y = nowRect.Top;
+            if ((_resizeEdges & ResizeEdges.Left) != 0)
+                x = _resizeStartRect.Right - actualWidthPx;
+            if ((_resizeEdges & ResizeEdges.Top) != 0)
+                y = _resizeStartRect.Bottom - actualHeightPx;
+            if (x != nowRect.Left || y != nowRect.Top)
+            {
+                SetWindowPos(_hwnd, IntPtr.Zero, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+            }
+        }
+
         private void OnMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
             if (!_mouseLeftDown) return;
@@ -541,11 +619,13 @@ namespace LiteMonitor
             if (_isResizing)
             {
                 _isResizing = false;
+                _resizeEdges = ResizeEdges.None;
                 Cursor = Cursors.Arrow;
                 _panel.SetDragging(false);
                 _cfg.Save();
                 ClampToScreen();
                 SavePosition();
+                KeepVisible(1.0);
                 return;
             }
 
@@ -557,6 +637,7 @@ namespace LiteMonitor
             {
                 ClampToScreen();
                 SavePosition();
+                KeepVisible(1.0);
             }
         }
 

@@ -24,6 +24,7 @@ internal static class Program
         SettingsHelper.GlobalBlockSave = true;
 
         Run("Адаптивная ширина: авто, скрытие с конца и пустое место", AdaptiveWidthTest);
+        Run("Ресайз высоты: вертикальный и горизонтальный режимы", HeightResizeTest);
         Run("Режимы отображения памяти и индивидуальный объём VRAM", MemoryModesTest);
         Run("Многодевайсные ключи GPU/DISK/CPU/NET", MultiDeviceKeysTest);
         Run("Draft-Commit настроек через SettingsChanger.Merge", DraftCommitTest);
@@ -96,6 +97,38 @@ internal static class Program
         var tiny = PanelLayoutEngine.BuildMainHorizontal(cols, style, measurer, singleLine: true, gap, inner, targetWidthDip: 10);
         Check(tiny.VisibleCount == 0, "При слишком малой ширине не должно оставаться блоков");
         Check(tiny.Width >= style.Padding * 2, "Ширина панели не может быть меньше отступов");
+    }
+
+    private static void HeightResizeTest()
+    {
+        var style = PanelStyle.FromTheme(new Theme(), 1.0);
+        var measurer = new FixedMeasurer();
+        var groups = new List<GroupLayoutInfo>
+        {
+            new("CPU", new List<MetricItem>
+            {
+                new() { Key = "CPU.Load", BoundConfig = new MonitorItemConfig { Key = "CPU.Load" }, Value = 20, DisplayValue = 20 },
+                new() { Key = "CPU.Temp", BoundConfig = new MonitorItemConfig { Key = "CPU.Temp" }, Value = 50, DisplayValue = 50 }
+            }) { Label = "CPU" }
+        };
+
+        var natural = PanelLayoutEngine.BuildVertical(groups, style, 240, false, "");
+        double target = natural.Height + 80;
+        var stretched = PanelLayoutEngine.BuildVertical(groups, style, 240, false, "", target);
+        Check(Math.Abs(stretched.Height - target) < 0.6, "Вертикальный макет должен принимать заданную высоту");
+        Check(stretched.Groups[0].Bounds.Bottom <= stretched.Height, "Контент не должен выходить за высоту окна");
+        Check(stretched.Groups[0].Items[0].Bounds.Height > natural.Groups[0].Items[0].Bounds.Height, "Строки должны растягиваться по высоте");
+
+        var shrink = PanelLayoutEngine.BuildVertical(groups, style, 240, false, "", natural.Height - 40);
+        Check(Math.Abs(shrink.Height - natural.Height) < 0.01, "Нельзя сжимать вертикальную панель меньше естественной высоты");
+
+        var cols = new List<Column> { MakeColumn("CPU.Load", "CPU"), MakeColumn("CPU.Temp", "TMP") };
+        var auto = PanelLayoutEngine.BuildMainHorizontal(cols, style, measurer, false, 12, 8, 0);
+        double targetH = auto.Height + 60;
+        var tall = PanelLayoutEngine.BuildMainHorizontal(cols, style, measurer, false, 12, 8, 0, targetH);
+        Check(Math.Abs(tall.Height - targetH) < 0.01, "Горизонтальная панель должна принимать заданную высоту");
+        Check(tall.Columns[0].Bounds.Top > auto.Columns[0].Bounds.Top, "Строки горизонтальной панели должны центрироваться по высоте");
+        Check(tall.Columns[0].Bounds.Bottom <= tall.Height, "Контент горизонтальной панели не должен выходить за окно");
     }
 
     private static void MemoryModesTest()

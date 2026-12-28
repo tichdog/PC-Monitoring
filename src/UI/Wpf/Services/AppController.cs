@@ -58,7 +58,7 @@ namespace LiteMonitor.src.UI.Wpf.Services
             _tray.RightClick += () => ShowContextMenu(null, isTaskbar: false);
             _tray.LeftDoubleClick += () =>
             {
-                if (MainWin.IsVisible) MainWin.HideMainWindow();
+                if (MainWin.IsVisible && !MainWin.IsAutoHidden) MainWin.HideMainWindow();
                 else MainWin.ShowMainWindow();
             };
 
@@ -365,7 +365,7 @@ namespace LiteMonitor.src.UI.Wpf.Services
                 case 5: OpenWeb(); break;
                 case 0:
                 default:
-                    if (MainWin.IsVisible) MainWin.HideMainWindow();
+                    if (MainWin.IsVisible && !MainWin.IsAutoHidden) MainWin.HideMainWindow();
                     else MainWin.ShowMainWindow();
                     break;
             }
