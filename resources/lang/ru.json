@@ -561,6 +561,12 @@
     "ShowBorderTip": "Показывать рамку карточки",
     "ShowWindowBackground": "Фон окна",
     "ShowBackground": "Фон",
-    "ShowBackgroundTip": "Показывать фон карточки"
+    "ShowBackgroundTip": "Показывать фон карточки",
+    "TitleSize": "Название",
+    "ValueSize": "Значение",
+    "TitleSizeTip": "Размер текста названия этого элемента (0 — общий)",
+    "ValueSizeTip": "Размер текста значения этого элемента (0 — общий)",
+    "SelectedCount": "Выбрано элементов: {0}",
+    "MultiSelectionHint": "Shift+клик добавляет или убирает элемент. Перетаскивание двигает всю группу, Delete удаляет выбранные."
   }
 }

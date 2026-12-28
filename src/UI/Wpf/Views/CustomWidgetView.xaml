@@ -171,7 +171,7 @@
             </Border.Style>
         </Border>
 
-        <!-- Resize grip (edit mode + selected) -->
+        <!-- Resize grip (edit mode + single selection) -->
         <Thumb x:Name="ResizeThumb" Width="16" Height="16"
                HorizontalAlignment="Right" VerticalAlignment="Bottom"
                Cursor="SizeNWSE"
@@ -196,7 +196,7 @@
                         <MultiDataTrigger>
                             <MultiDataTrigger.Conditions>
                                 <Condition Binding="{Binding IsEditing}" Value="True"/>
-                                <Condition Binding="{Binding IsSelected}" Value="True"/>
+                                <Condition Binding="{Binding ShowResizeHandle}" Value="True"/>
                             </MultiDataTrigger.Conditions>
                             <Setter Property="Visibility" Value="Visible"/>
                         </MultiDataTrigger>

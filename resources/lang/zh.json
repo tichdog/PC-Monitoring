@@ -564,6 +564,12 @@
     "ShowBorderTip": "显示卡片边框",
     "ShowWindowBackground": "窗口背景",
     "ShowBackground": "背景",
-    "ShowBackgroundTip": "显示卡片背景"
+    "ShowBackgroundTip": "显示卡片背景",
+    "TitleSize": "标题",
+    "ValueSize": "数值",
+    "TitleSizeTip": "此元素的标题文字大小（0 表示使用全局设置）",
+    "ValueSizeTip": "此元素的数值文字大小（0 表示使用全局设置）",
+    "SelectedCount": "已选择元素：{0}",
+    "MultiSelectionHint": "Shift+单击添加或移除元素。拖动可移动整组，Delete 删除所选元素。"
   }
 }

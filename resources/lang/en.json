@@ -561,6 +561,12 @@
     "ShowBorderTip": "Show card border",
     "ShowWindowBackground": "Window background",
     "ShowBackground": "Background",
-    "ShowBackgroundTip": "Show card background"
+    "ShowBackgroundTip": "Show card background",
+    "TitleSize": "Title",
+    "ValueSize": "Value",
+    "TitleSizeTip": "Title text size for this element (0 — use global)",
+    "ValueSizeTip": "Value text size for this element (0 — use global)",
+    "SelectedCount": "Selected elements: {0}",
+    "MultiSelectionHint": "Shift+click adds or removes an element. Drag moves the whole group, Delete removes selected."
   }
 }

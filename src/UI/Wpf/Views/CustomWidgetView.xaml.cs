@@ -71,7 +71,16 @@ namespace PCMonitoring.src.UI.Wpf.Views
             if (FindThumb(e.OriginalSource as DependencyObject) != null) return;
             if (Window.GetWindow(this) is not CustomMonitorWindow window) return;
 
+            bool shift = (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
+            if (shift)
+            {
+                window.ToggleWidgetSelectionFromView(_vm);
+                e.Handled = true;
+                return;
+            }
+
             window.SelectWidgetFromView(_vm);
+            window.BeginWidgetDragFromView(_vm);
             _dragging = true;
             _dragStart = e.GetPosition(window.WidgetCanvas);
             _startX = _vm.X;
@@ -91,7 +100,7 @@ namespace PCMonitoring.src.UI.Wpf.Views
             if (Window.GetWindow(this) is not CustomMonitorWindow window) return;
 
             var pos = e.GetPosition(window.WidgetCanvas);
-            _vm.MoveTo(_startX + (pos.X - _dragStart.X), _startY + (pos.Y - _dragStart.Y));
+            _vm.MoveSelectionTo(_startX + (pos.X - _dragStart.X), _startY + (pos.Y - _dragStart.Y));
         }
 
         private void OnPreviewMouseUp(object sender, MouseButtonEventArgs e)
@@ -109,6 +118,7 @@ namespace PCMonitoring.src.UI.Wpf.Views
             if (!_dragging) return;
             _dragging = false;
             if (releaseCapture && IsMouseCaptured) ReleaseMouseCapture();
+            _vm?.EndSelectionDrag();
             if (Window.GetWindow(this) is CustomMonitorWindow window) window.CommitWidgetEdit();
         }
 

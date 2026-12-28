@@ -561,6 +561,12 @@
     "ShowBorderTip": "카드 테두리 표시",
     "ShowWindowBackground": "창 배경",
     "ShowBackground": "배경",
-    "ShowBackgroundTip": "카드 배경 표시"
+    "ShowBackgroundTip": "카드 배경 표시",
+    "TitleSize": "제목",
+    "ValueSize": "값",
+    "TitleSizeTip": "이 요소의 제목 글자 크기 (0 — 전체 설정)",
+    "ValueSizeTip": "이 요소의 값 글자 크기 (0 — 전체 설정)",
+    "SelectedCount": "선택된 요소: {0}",
+    "MultiSelectionHint": "Shift+클릭으로 요소 추가/제거. 드래그로 그룹 이동, Delete로 선택 삭제."
   }
 }

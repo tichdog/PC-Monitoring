@@ -561,6 +561,12 @@
     "ShowBorderTip": "カードの枠線を表示",
     "ShowWindowBackground": "ウィンドウの背景",
     "ShowBackground": "背景",
-    "ShowBackgroundTip": "カードの背景を表示"
+    "ShowBackgroundTip": "カードの背景を表示",
+    "TitleSize": "タイトル",
+    "ValueSize": "値",
+    "TitleSizeTip": "この要素のタイトル文字サイズ（0 で全体設定）",
+    "ValueSizeTip": "この要素の値の文字サイズ（0 で全体設定）",
+    "SelectedCount": "選択中: {0}",
+    "MultiSelectionHint": "Shift+クリックで要素を追加/解除。ドラッグでグループ全体を移動、Delete で選択を削除。"
   }
 }

@@ -63,6 +63,9 @@ namespace PCMonitoring.src.Core
         public bool ShowBar { get; set; } = true;
         public bool ShowBorder { get; set; } = true;
         public bool ShowBackground { get; set; } = true;
+        // Per-element font overrides; 0 means "use layout default for the current style".
+        public double TitleFontSize { get; set; } = 0;
+        public double ValueFontSize { get; set; } = 0;
         public double X { get; set; }
         public double Y { get; set; }
         public double Width { get; set; } = 180;
@@ -166,6 +169,8 @@ namespace PCMonitoring.src.Core
 
                 w.Title ??= "";
                 w.Style = NormalizeStyle(w.Style, w.Kind);
+                w.TitleFontSize = NormalizeFontOverride(w.TitleFontSize);
+                w.ValueFontSize = NormalizeFontOverride(w.ValueFontSize);
 
                 if (string.IsNullOrWhiteSpace(w.Id) || usedIds.Contains(w.Id))
                     w.Id = Guid.NewGuid().ToString("N");
@@ -201,6 +206,12 @@ namespace PCMonitoring.src.Core
         public static double ClampFontSize(double value, double fallback)
         {
             if (!double.IsFinite(value) || value <= 0) return fallback;
+            return Math.Clamp(value, MinFontSize, MaxFontSize);
+        }
+
+        public static double NormalizeFontOverride(double value)
+        {
+            if (!double.IsFinite(value) || value <= 0) return 0;
             return Math.Clamp(value, MinFontSize, MaxFontSize);
         }
 

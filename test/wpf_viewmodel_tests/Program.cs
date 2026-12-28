@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO;
 using System.Reflection;
+using System.Windows;
 using PCMonitoring;
 using PCMonitoring.src.Core;
 using PCMonitoring.src.Core.Actions;
@@ -32,6 +33,7 @@ internal static class Program
         Run("Загрузка XAML-экранов и настроек без WinForms", SmokeXamlLoadTest);
         Run("Пользовательский монитор: макет, JSON, категории и переводы", CustomMonitorLayoutTest);
         Run("Пользовательский монитор: ViewModel, палитра, drag/resize и файлы", CustomMonitorViewModelTest);
+        Run("Пользовательский монитор: мультивыделение и групповое перемещение", CustomMonitorMultiSelectTest);
 
         Console.WriteLine($"ViewModel-тесты: пройдено {_passed}, провалено {_failed}.");
         return _failed == 0 ? 0 : 1;
@@ -374,7 +376,7 @@ internal static class Program
             Check(!string.IsNullOrWhiteSpace(title) && !title.StartsWith("CustomMonitor."), "Нет перевода CustomMonitor.Title для " + lang);
             string menu = LanguageManager.T("Menu.CustomMonitor");
             Check(!string.IsNullOrWhiteSpace(menu) && !menu.StartsWith("Menu."), "Нет перевода Menu.CustomMonitor для " + lang);
-            foreach (string key in new[] { "Configure", "PaletteTitle", "MoveTopLeft", "StyleTile", "SaveError", "CategoryPlugins", "CategoryElements", "FontTitle", "FontValue", "WindowSize", "SizeVertical", "CropToContent", "ShowHeader", "ShowBorder", "ShowBorderTip", "ShowWindowBackground", "ShowBackground", "ShowBackgroundTip" })
+            foreach (string key in new[] { "Configure", "PaletteTitle", "MoveTopLeft", "StyleTile", "SaveError", "CategoryPlugins", "CategoryElements", "FontTitle", "FontValue", "WindowSize", "SizeVertical", "CropToContent", "ShowHeader", "ShowBorder", "ShowBorderTip", "ShowWindowBackground", "ShowBackground", "ShowBackgroundTip", "TitleSize", "ValueSize", "SelectedCount", "MultiSelectionHint" })
             {
                 string v = LanguageManager.T("CustomMonitor." + key);
                 Check(!string.IsNullOrWhiteSpace(v) && !v.StartsWith("CustomMonitor."), $"Нет перевода CustomMonitor.{key} для {lang}");
@@ -424,13 +426,21 @@ internal static class Program
             {
                 Widgets = new List<CustomWidgetConfig>
                 {
-                    new() { Kind = CustomWidgetKinds.Metric, MetricKey = "CPU.Load", ShowBorder = false, ShowBackground = false }
+                    new() { Kind = CustomWidgetKinds.Metric, MetricKey = "CPU.Load", ShowBorder = false, ShowBackground = false, TitleFontSize = 21, ValueFontSize = 37 },
+                    new() { Kind = CustomWidgetKinds.Metric, MetricKey = "CPU.Temp", TitleFontSize = 999, ValueFontSize = -5 }
                 }
             }));
-        Check(noBorder.Widgets.Count == 1 && !noBorder.Widgets[0].ShowBorder && !noBorder.Widgets[0].ShowBackground,
+        Check(noBorder.Widgets.Count == 2 && !noBorder.Widgets[0].ShowBorder && !noBorder.Widgets[0].ShowBackground,
             "Отключённые рамка и фон элемента сохраняются в JSON");
+        Check(noBorder.Widgets[0].TitleFontSize == 21 && noBorder.Widgets[0].ValueFontSize == 37,
+            "Индивидуальные размеры текста элемента сохраняются в JSON");
+        Check(noBorder.Widgets[1].TitleFontSize == CustomMonitorLayoutStore.MaxFontSize && noBorder.Widgets[1].ValueFontSize == 0,
+            "Индивидуальные размеры текста нормализуются (0 = общий, верхний предел ограничен)");
         Check(CustomMonitorLayoutStore.Deserialize("{\"Widgets\":[{\"Kind\":\"metric\",\"MetricKey\":\"CPU.Load\"}]}")
             .Widgets[0].ShowBackground, "Фон элемента включён по умолчанию");
+        Check(CustomMonitorLayoutStore.Deserialize("{\"Widgets\":[{\"Kind\":\"metric\",\"MetricKey\":\"CPU.Load\"}]}")
+            .Widgets[0].TitleFontSize == 0, "Индивидуальный размер текста по умолчанию не задан (0)");
+        Check(noBorder.Widgets[0].TitleFontSize != noBorder.Widgets[0].ValueFontSize, "Размеры названия и значения независимы");
 
         var dirty = new CustomMonitorLayout
         {
@@ -594,6 +604,22 @@ internal static class Program
         Check(vm.TitleFontSize == 16 && vm.ValueFontSize == 40 && vm.Layout.TitleFontSize == 16 && vm.Layout.ValueFontSize == 40,
             "Размеры шрифтов названий и значений задаются отдельно");
         Check(added.TitleFontSize == 16 && added.ValueFontSize == 40, "Новые размеры применяются к существующим виджетам");
+        added.TitleFontSizeInput = 28;
+        added.ValueFontSizeInput = 18;
+        Check(added.Config.TitleFontSize == 28 && added.TitleFontSize == 28 && added.LabelFontSize == 28 &&
+              added.Config.ValueFontSize == 18 && added.ValueFontSize == 18 && added.TitleFontSizeInput == 28 && added.ValueFontSizeInput == 18,
+            "Индивидуальные размеры текста названия и значения задаются для элемента");
+        vm.TitleFontSize = 20;
+        vm.ValueFontSize = 50;
+        Check(added.TitleFontSize == 28 && added.ValueFontSize == 18, "Индивидуальные размеры не зависят от общих");
+        Check(vm.Widgets[0].TitleFontSize == 20 && vm.Widgets[0].ValueFontSize == 50, "Остальные элементы следуют общим размерам");
+        added.TitleFontSizeInput = 0;
+        added.ValueFontSizeInput = 0;
+        Check(added.Config.TitleFontSize == 0 && added.Config.ValueFontSize == 0 && added.TitleFontSize == 20 && added.ValueFontSize == 50,
+            "0 возвращает элементу общие размеры текста");
+        vm.TitleFontSize = 16;
+        vm.ValueFontSize = 40;
+        Check(added.TitleFontSize == 16 && added.ValueFontSize == 40, "Общие размеры снова применяются");
 
         added.MoveTo(137, 9999);
         Check(Math.Abs(added.X - 140) < 0.01, "Перемещение должно привязываться к сетке (137 -> 140)");
@@ -625,9 +651,12 @@ internal static class Program
         added.Title = "Мой CPU";
         Check(added.DisplayTitle == "Мой CPU", "Пользовательский заголовок отображается");
 
+        added.ValueFontSizeInput = 22;
         var dup = vm.DuplicateWidget(added);
         Check(dup != null && vm.Widgets.Count == 10 && dup.Config.Id != added.Config.Id, "Дублирование виджета");
         Check(dup != null && !dup.ShowBorder && !dup.ShowBackground, "Дубликат сохраняет настройки рамки и фона");
+        Check(dup != null && dup.Config.ValueFontSize == 22 && dup.ValueFontSize == 22, "Дубликат сохраняет индивидуальный размер текста");
+        added.ValueFontSizeInput = 0;
         vm.RemoveWidget(dup);
         Check(vm.Widgets.Count == 9 && !vm.Layout.Widgets.Any(w => w.Id == dup!.Config.Id), "Удаление виджета");
 
@@ -648,11 +677,16 @@ internal static class Program
         var labelVm = vm.AddWidget(elements.Items.First(i => i.Kind == CustomWidgetKinds.Label));
         Check(labelVm != null && labelVm.IsLabelWidget && labelVm.DisplayTitle == LanguageManager.T("CustomMonitor.DefaultLabelText"),
             "Текстовая метка получает заголовок по умолчанию");
-        Check(labelVm != null && Math.Abs(labelVm.LabelFontSize - 22.4) < 0.01 && labelVm.TitleFontSize == 16,
+        Check(labelVm != null && Math.Abs(labelVm.LabelFontSize - 22.4) < 0.01 && Math.Abs(labelVm.TitleFontSize - 22.4) < 0.01,
             "Текстовая метка использует размер шрифта названий");
         Check(labelVm != null && !labelVm.CanToggleBorder && !labelVm.CanToggleBackground, "У текстовой метки нет рамки и фона карточки");
         labelVm!.Title = "Заголовок секции";
         Check(labelVm.DisplayTitle == "Заголовок секции", "Текст метки редактируется");
+        labelVm.TitleFontSizeInput = 30;
+        Check(labelVm.TitleFontSize == 30 && labelVm.LabelFontSize == 30, "Индивидуальный размер текста метки");
+        Check(!labelVm.HasValueFont, "У метки нет поля размера значения");
+        labelVm.TitleFontSizeInput = 0;
+        Check(Math.Abs(labelVm.LabelFontSize - 22.4) < 0.01, "Сброс размера текста метки к общему");
 
         vm.TitleFontSize = 1;
         vm.ValueFontSize = 999;
@@ -794,5 +828,90 @@ internal static class Program
         LanguageManager.Load("ru");
         vm.RefreshLanguage();
         Check(vm.UiTitle == "Мой монитор", "Русский язык возвращается");
+    }
+
+    private static void CustomMonitorMultiSelectTest()
+    {
+        LanguageManager.Load("ru");
+        var cfg = new Settings();
+        cfg.InitDefaultItems();
+        cfg.CustomMonitor.Layout = new CustomMonitorLayout
+        {
+            Width = 800,
+            Height = 400,
+            GridSize = 10,
+            SnapToGrid = true,
+            Widgets = new List<CustomWidgetConfig>
+            {
+                new() { Kind = CustomWidgetKinds.Metric, MetricKey = "CPU.Load", X = 10, Y = 10, Width = 110, Height = 60 },
+                new() { Kind = CustomWidgetKinds.Metric, MetricKey = "CPU.Temp", X = 130, Y = 10, Width = 110, Height = 60 },
+                new() { Kind = CustomWidgetKinds.Metric, MetricKey = "GPU.Load", X = 10, Y = 90, Width = 110, Height = 60 },
+                new() { Kind = CustomWidgetKinds.Metric, MetricKey = "GPU.Temp", X = 300, Y = 300, Width = 110, Height = 60 }
+            }
+        };
+        var vm = new CustomMonitorViewModel(cfg, null);
+        vm.SetEditMode(true);
+        var a = vm.Widgets[0];
+        var b = vm.Widgets[1];
+        var c = vm.Widgets[2];
+        var d = vm.Widgets[3];
+
+        Check(!vm.HasSelection && vm.SelectedCount == 0, "Изначально ничего не выделено");
+        vm.SelectWidget(a);
+        Check(vm.HasSelection && vm.HasSingleSelection && !vm.HasMultiSelection && ReferenceEquals(vm.SelectedWidget, a),
+            "Одиночное выделение");
+        Check(a.IsSelected && a.ShowResizeHandle && !b.IsSelected && !b.ShowResizeHandle, "Ручка ресайза только у одиночного выделения");
+
+        vm.ToggleWidgetSelection(b);
+        Check(vm.HasMultiSelection && vm.SelectedCount == 2 && vm.SelectedWidget == null && vm.HasSelection,
+            "Shift-клик добавляет второй элемент в выделение");
+        Check(a.IsSelected && b.IsSelected && !a.ShowResizeHandle && !b.ShowResizeHandle,
+            "При мультивыделении рамки видны у всех, ручки ресайза скрыты");
+
+        vm.ToggleWidgetSelection(a);
+        Check(vm.HasSingleSelection && vm.SelectedCount == 1 && b.IsSelected && !a.IsSelected &&
+              ReferenceEquals(vm.SelectedWidget, b) && b.ShowResizeHandle,
+            "Повторный Shift-клик убирает элемент из выделения");
+
+        vm.SelectWidgetsInRect(new Rect(0, 0, 240, 160), additive: false);
+        Check(vm.SelectedCount == 3 && a.IsSelected && b.IsSelected && c.IsSelected && !d.IsSelected,
+            "Рамка мышью выделяет пересекающиеся элементы");
+        vm.SelectWidgetsInRect(new Rect(290, 290, 120, 80), additive: true);
+        Check(vm.SelectedCount == 4 && d.IsSelected && a.IsSelected, "Shift+рамка добавляет элементы к выделению");
+        vm.SelectWidgetsInRect(new Rect(500, 100, 50, 50), additive: false);
+        Check(vm.SelectedCount == 0, "Рамка вне элементов сбрасывает выделение");
+
+        vm.SelectWidgetsInRect(new Rect(0, 0, 240, 160), additive: false);
+        vm.BeginSelectionDrag(a);
+        vm.MoveSelectionTo(a.X + 20, a.Y + 20);
+        Check(a.X == 30 && a.Y == 30 && b.X == 150 && b.Y == 30 && c.X == 30 && c.Y == 110,
+            "Групповое перемещение двигает все выделенные элементы на одну дельту");
+        Check(d.X == 300 && d.Y == 300, "Невыделенный элемент остаётся на месте");
+        vm.MoveSelectionTo(5000, 5000);
+        Check(b.X + b.Width == 800 && c.Y + c.Height == 400 && a.X == 570 && a.Y == 260,
+            "Групповое перемещение ограничивается границами холста без слипания");
+        vm.EndSelectionDrag();
+
+        vm.SelectWidgetsInRect(new Rect(560, 250, 240, 160), additive: false);
+        Check(vm.SelectedCount == 3, "Выделение после группового перемещения");
+        int before = vm.Widgets.Count;
+        vm.DuplicateSelected();
+        Check(vm.Widgets.Count == before + 3 && vm.SelectedCount == 3 && vm.HasMultiSelection,
+            "Дублирование нескольких выделенных элементов");
+        Check(vm.SelectedWidgets.All(w => w.IsSelected && !w.ShowResizeHandle), "Дубликаты выделены группой");
+        Check(vm.Widgets.Count(w => w.IsSelected) == 3 && !a.IsSelected, "Исходные элементы сняты с выделения после дублирования");
+        vm.RemoveSelected();
+        Check(vm.Widgets.Count == before && vm.SelectedCount == 0 && vm.Widgets.Count == 4,
+            "Удаление выбранных удаляет всю группу");
+        Check(vm.Widgets.Contains(a) && vm.Widgets.Contains(b) && vm.Widgets.Contains(c) && vm.Widgets.Contains(d),
+            "Исходные элементы остаются после удаления дубликатов");
+
+        vm.SelectWidget(a);
+        vm.ToggleWidgetSelection(b);
+        vm.SelectWidget(null);
+        Check(!vm.HasSelection && !a.IsSelected && !b.IsSelected && vm.SelectedCount == 0, "Сброс выделения");
+        vm.SelectWidget(a);
+        vm.SetEditMode(false);
+        Check(!vm.HasSelection && !a.IsSelected && !a.IsEditing, "Выход из редактора снимает выделение");
     }
 }

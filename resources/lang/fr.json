@@ -561,6 +561,12 @@
     "ShowBorderTip": "Afficher la bordure de la carte",
     "ShowWindowBackground": "Fond de la fenêtre",
     "ShowBackground": "Fond",
-    "ShowBackgroundTip": "Afficher le fond de la carte"
+    "ShowBackgroundTip": "Afficher le fond de la carte",
+    "TitleSize": "Titre",
+    "ValueSize": "Valeur",
+    "TitleSizeTip": "Taille du texte du titre pour cet élément (0 — global)",
+    "ValueSizeTip": "Taille du texte de la valeur pour cet élément (0 — global)",
+    "SelectedCount": "Éléments sélectionnés : {0}",
+    "MultiSelectionHint": "Maj+clic ajoute ou retire un élément. Le glisser déplace tout le groupe, Suppr supprime la sélection."
   }
 }

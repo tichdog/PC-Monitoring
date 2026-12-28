@@ -561,6 +561,12 @@
     "ShowBorderTip": "Mostrar borde de la tarjeta",
     "ShowWindowBackground": "Fondo de ventana",
     "ShowBackground": "Fondo",
-    "ShowBackgroundTip": "Mostrar fondo de la tarjeta"
+    "ShowBackgroundTip": "Mostrar fondo de la tarjeta",
+    "TitleSize": "Título",
+    "ValueSize": "Valor",
+    "TitleSizeTip": "Tamaño del texto del título de este elemento (0 — global)",
+    "ValueSizeTip": "Tamaño del texto del valor de este elemento (0 — global)",
+    "SelectedCount": "Elementos seleccionados: {0}",
+    "MultiSelectionHint": "Mayús+clic añade o quita un elemento. Arrastrar mueve todo el grupo, Supr elimina la selección."
   }
 }

@@ -306,33 +306,66 @@
                                                 Foreground="{DynamicResource TextCritBrush}"/>
                                     </StackPanel>
                                 </Grid>
-                                <TextBlock Text="{Binding UiFieldTitle}" FontSize="11"
-                                           Foreground="{DynamicResource TextSubBrush}" Margin="0,0,0,2"/>
-                                <TextBox Style="{StaticResource InputBox}"
-                                         Text="{Binding SelectedWidget.Title, UpdateSourceTrigger=PropertyChanged}"
-                                         LostKeyboardFocus="InspectorTitle_LostKeyboardFocus"
-                                         MinHeight="26" Padding="8,3" FontSize="12"/>
-                                <StackPanel Visibility="{Binding SelectedWidget.CanChooseStyle, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
-                                    <TextBlock Text="{Binding UiFieldStyle}" FontSize="11"
-                                               Foreground="{DynamicResource TextSubBrush}" Margin="0,6,0,2"/>
-                                    <ComboBox Style="{StaticResource InputCombo}" FontSize="12" MinHeight="26"
-                                              ItemsSource="{Binding SelectedWidget.StyleOptions}"
-                                              SelectedIndex="{Binding SelectedWidget.SelectedStyleIndex}"/>
+                                <StackPanel Visibility="{Binding HasSingleSelection, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{Binding UiFieldTitle}" FontSize="11"
+                                               Foreground="{DynamicResource TextSubBrush}" Margin="0,0,0,2"/>
+                                    <TextBox Style="{StaticResource InputBox}"
+                                             Text="{Binding SelectedWidget.Title, UpdateSourceTrigger=PropertyChanged}"
+                                             LostKeyboardFocus="InspectorTitle_LostKeyboardFocus"
+                                             MinHeight="26" Padding="8,3" FontSize="12"/>
+                                    <StackPanel Visibility="{Binding SelectedWidget.CanChooseStyle, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                                        <TextBlock Text="{Binding UiFieldStyle}" FontSize="11"
+                                                   Foreground="{DynamicResource TextSubBrush}" Margin="0,6,0,2"/>
+                                        <ComboBox Style="{StaticResource InputCombo}" FontSize="12" MinHeight="26"
+                                                  ItemsSource="{Binding SelectedWidget.StyleOptions}"
+                                                  SelectedIndex="{Binding SelectedWidget.SelectedStyleIndex}"/>
+                                    </StackPanel>
+                                    <Grid Margin="0,6,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding UiTitleSize}" FontSize="11"
+                                                   Foreground="{DynamicResource TextSubBrush}" VerticalAlignment="Center"/>
+                                        <TextBox Grid.Column="1" Width="42" Style="{StaticResource InputBox}"
+                                                 Text="{Binding SelectedWidget.TitleFontSizeInput, UpdateSourceTrigger=LostFocus}"
+                                                 MinHeight="26" Padding="4,2" FontSize="11.5" TextAlignment="Center"
+                                                 Margin="6,0,0,0" ToolTip="{Binding UiTitleSizeTip}"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding UiValueSize}" FontSize="11"
+                                                   Foreground="{DynamicResource TextSubBrush}" VerticalAlignment="Center"
+                                                   Margin="10,0,0,0"
+                                                   Visibility="{Binding SelectedWidget.HasValueFont, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"/>
+                                        <TextBox Grid.Column="4" Width="42" Style="{StaticResource InputBox}"
+                                                 Text="{Binding SelectedWidget.ValueFontSizeInput, UpdateSourceTrigger=LostFocus}"
+                                                 MinHeight="26" Padding="4,2" FontSize="11.5" TextAlignment="Center"
+                                                 Margin="6,0,0,0" ToolTip="{Binding UiValueSizeTip}"
+                                                 Visibility="{Binding SelectedWidget.HasValueFont, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"/>
+                                    </Grid>
+                                    <WrapPanel Margin="0,7,0,0">
+                                        <CheckBox Content="{Binding UiShowTitle}" IsChecked="{Binding SelectedWidget.ShowTitle}"
+                                                  Visibility="{Binding SelectedWidget.CanToggleTitle, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
+                                                  ToolTip="{Binding UiShowTitleTip}" Margin="0,0,10,4"/>
+                                        <CheckBox Content="{Binding UiShowBar}" IsChecked="{Binding SelectedWidget.ShowBar}"
+                                                  Visibility="{Binding SelectedWidget.CanShowBar, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
+                                                  ToolTip="{Binding UiShowBarTip}" Margin="0,0,10,4"/>
+                                        <CheckBox Content="{Binding UiShowBorder}" IsChecked="{Binding SelectedWidget.ShowBorder}"
+                                                  Visibility="{Binding SelectedWidget.CanToggleBorder, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
+                                                  ToolTip="{Binding UiShowBorderTip}" Margin="0,0,10,4"/>
+                                        <CheckBox Content="{Binding UiShowBackground}" IsChecked="{Binding SelectedWidget.ShowBackground}"
+                                                  Visibility="{Binding SelectedWidget.CanToggleBackground, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
+                                                  ToolTip="{Binding UiShowBackgroundTip}" Margin="0,0,10,4"/>
+                                    </WrapPanel>
                                 </StackPanel>
-                                <WrapPanel Margin="0,7,0,0">
-                                    <CheckBox Content="{Binding UiShowTitle}" IsChecked="{Binding SelectedWidget.ShowTitle}"
-                                              Visibility="{Binding SelectedWidget.CanToggleTitle, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
-                                              ToolTip="{Binding UiShowTitleTip}" Margin="0,0,10,4"/>
-                                    <CheckBox Content="{Binding UiShowBar}" IsChecked="{Binding SelectedWidget.ShowBar}"
-                                              Visibility="{Binding SelectedWidget.CanShowBar, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
-                                              ToolTip="{Binding UiShowBarTip}" Margin="0,0,10,4"/>
-                                    <CheckBox Content="{Binding UiShowBorder}" IsChecked="{Binding SelectedWidget.ShowBorder}"
-                                              Visibility="{Binding SelectedWidget.CanToggleBorder, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
-                                              ToolTip="{Binding UiShowBorderTip}" Margin="0,0,10,4"/>
-                                    <CheckBox Content="{Binding UiShowBackground}" IsChecked="{Binding SelectedWidget.ShowBackground}"
-                                              Visibility="{Binding SelectedWidget.CanToggleBackground, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
-                                              ToolTip="{Binding UiShowBackgroundTip}" Margin="0,0,10,4"/>
-                                </WrapPanel>
+                                <StackPanel Visibility="{Binding HasMultiSelection, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{Binding MultiSelectionText}" FontSize="12" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextMainBrush}" Margin="0,2,0,0"/>
+                                    <TextBlock Text="{Binding UiMultiSelectionHint}" FontSize="11"
+                                               Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"
+                                               LineHeight="16" Margin="0,5,0,0"/>
+                                </StackPanel>
                             </StackPanel>
                         </Border>
 
@@ -417,7 +450,10 @@
                                 Background="Transparent" AllowDrop="True"
                                 DragOver="DesignCanvas_DragOver"
                                 Drop="DesignCanvas_Drop"
-                                MouseLeftButtonDown="DesignCanvas_MouseLeftButtonDown">
+                                MouseLeftButtonDown="DesignCanvas_MouseLeftButtonDown"
+                                MouseMove="DesignCanvas_MouseMove"
+                                MouseLeftButtonUp="DesignCanvas_MouseLeftButtonUp"
+                                LostMouseCapture="DesignCanvas_LostMouseCapture">
 
                             <!-- Dot grid (edit mode) -->
                             <Border Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}"
@@ -470,6 +506,11 @@
                                            FontSize="13" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="380"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Grid>
+
+                            <!-- Rubber-band (marquee) selection rectangle -->
+                            <Rectangle x:Name="SelectionMarquee" Visibility="Collapsed" IsHitTestVisible="False"
+                                       Fill="#334C8DFF" Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1"
+                                       Panel.ZIndex="100"/>
                         </Canvas>
                     </ScrollViewer>
                 </Border>

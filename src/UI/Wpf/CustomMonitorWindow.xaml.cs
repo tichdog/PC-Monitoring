@@ -51,6 +51,12 @@ namespace PCMonitoring
         private bool _palettePressed;
         private CustomPaletteItem? _paletteDragItem;
 
+        private bool _marqueeActive;
+        private bool _marqueeAdditive;
+        private bool _marqueeMoved;
+        private Point _marqueeStart;
+        private Rect _lastMarqueeRect;
+
         private bool _windowResizing;
         private ResizeEdges _windowResizeEdges = ResizeEdges.None;
         private NativeMethods.POINT _windowResizeStartCursor;
@@ -855,7 +861,7 @@ namespace PCMonitoring
 
             if (e.Key == Key.Delete || e.Key == Key.Back)
             {
-                if (_vm.SelectedWidget != null)
+                if (_vm.HasSelection)
                 {
                     _vm.RemoveSelected();
                     e.Handled = true;
@@ -863,9 +869,9 @@ namespace PCMonitoring
             }
             else if (e.Key == Key.Escape)
             {
-                if (_vm.SelectedWidget != null)
+                if (_vm.HasSelection)
                 {
-                    _vm.SelectWidget(null);
+                    _vm.ClearSelection();
                     e.Handled = true;
                 }
                 else
@@ -1149,14 +1155,92 @@ namespace PCMonitoring
         private void DesignCanvas_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             if (!_vm.IsEditMode) return;
-            _vm.SelectWidget(null);
+
+            _marqueeAdditive = (Keyboard.Modifiers & ModifierKeys.Shift) != 0;
+            _marqueeStart = e.GetPosition(DesignCanvas);
+            _lastMarqueeRect = Rect.Empty;
+            _marqueeMoved = false;
+            _marqueeActive = true;
+            SelectionMarquee.Visibility = Visibility.Collapsed;
             DesignCanvas.Focus();
+            if (!_marqueeAdditive) _vm.ClearSelection();
+            DesignCanvas.CaptureMouse();
+            e.Handled = true;
+        }
+
+        private void DesignCanvas_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (!_marqueeActive) return;
+            if (e.LeftButton != MouseButtonState.Pressed)
+            {
+                FinishMarquee(apply: true);
+                return;
+            }
+
+            Point cur = e.GetPosition(DesignCanvas);
+            double x = Math.Min(_marqueeStart.X, cur.X);
+            double y = Math.Min(_marqueeStart.Y, cur.Y);
+            double w = Math.Abs(cur.X - _marqueeStart.X);
+            double h = Math.Abs(cur.Y - _marqueeStart.Y);
+            if (w < 3 && h < 3)
+            {
+                SelectionMarquee.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            _marqueeMoved = true;
+            _lastMarqueeRect = new Rect(x, y, w, h);
+            Canvas.SetLeft(SelectionMarquee, x);
+            Canvas.SetTop(SelectionMarquee, y);
+            SelectionMarquee.Width = w;
+            SelectionMarquee.Height = h;
+            SelectionMarquee.Visibility = Visibility.Visible;
+            _vm.SelectWidgetsInRect(_lastMarqueeRect, _marqueeAdditive);
+        }
+
+        private void DesignCanvas_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            if (!_marqueeActive) return;
+            FinishMarquee(apply: true);
+            e.Handled = true;
+        }
+
+        private void DesignCanvas_LostMouseCapture(object sender, MouseEventArgs e)
+        {
+            if (!_marqueeActive) return;
+            _marqueeActive = false;
+            SelectionMarquee.Visibility = Visibility.Collapsed;
+        }
+
+        private void FinishMarquee(bool apply)
+        {
+            if (!_marqueeActive) return;
+            _marqueeActive = false;
+            SelectionMarquee.Visibility = Visibility.Collapsed;
+            if (apply && _marqueeMoved)
+                _vm.SelectWidgetsInRect(_lastMarqueeRect, _marqueeAdditive);
+            if (DesignCanvas.IsMouseCaptured) DesignCanvas.ReleaseMouseCapture();
+            if (apply) DesignCanvas.Focus();
         }
 
         internal void SelectWidgetFromView(CustomWidgetViewModel widget)
         {
-            _vm.SelectWidget(widget);
+            // Commit pending inspector edits first (focus moves off text boxes before selection changes).
             DesignCanvas.Focus();
+            // Clicking an unselected widget replaces the selection; clicking one of several
+            // selected widgets keeps the group so it can be dragged together.
+            if (!widget.IsSelected) _vm.SelectWidget(widget);
+        }
+
+        internal void ToggleWidgetSelectionFromView(CustomWidgetViewModel widget)
+        {
+            DesignCanvas.Focus();
+            _vm.ToggleWidgetSelection(widget);
+        }
+
+        internal void BeginWidgetDragFromView(CustomWidgetViewModel widget)
+        {
+            _vm.BeginSelectionDrag(widget);
         }
 
         internal void CommitWidgetEdit() => _vm.CommitChanges();

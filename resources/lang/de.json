@@ -561,6 +561,12 @@
     "ShowBorderTip": "Kartenrahmen anzeigen",
     "ShowWindowBackground": "Fensterhintergrund",
     "ShowBackground": "Hintergrund",
-    "ShowBackgroundTip": "Kartenhintergrund anzeigen"
+    "ShowBackgroundTip": "Kartenhintergrund anzeigen",
+    "TitleSize": "Titel",
+    "ValueSize": "Wert",
+    "TitleSizeTip": "Textgröße des Titels für dieses Element (0 — global)",
+    "ValueSizeTip": "Textgröße des Werts für dieses Element (0 — global)",
+    "SelectedCount": "Ausgewählte Elemente: {0}",
+    "MultiSelectionHint": "Umschalt+Klick fügt ein Element hinzu oder entfernt es. Ziehen bewegt die ganze Gruppe, Entf löscht die Auswahl."
   }
 }

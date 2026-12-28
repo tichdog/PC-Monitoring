@@ -64,6 +64,7 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
         private double _percentValue;
         private bool _isSelected;
         private bool _isEditing;
+        private bool _showResizeHandle;
 
         private Brush _valueBrush = Brushes.White;
         private Brush _barBrush = Brushes.White;
@@ -101,17 +102,26 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
         public bool HasBar => IsNumericMetric && Config.ShowBar &&
                              (Config.Style == CustomWidgetStyles.Tile || Config.Style == CustomWidgetStyles.Compact);
 
-        /// <summary>Font size of the widget heading (title / label text base).</summary>
-        public double TitleFontSize => _owner.Layout.TitleFontSize;
+        /// <summary>Font size of the widget heading (title / label text). 0 override inherits the layout default.</summary>
+        public double TitleFontSize
+        {
+            get
+            {
+                if (Config.TitleFontSize > 0) return Config.TitleFontSize;
+                double baseSize = _owner.Layout.TitleFontSize;
+                return IsLabelWidget ? baseSize * 1.4 : baseSize;
+            }
+        }
 
-        /// <summary>Standalone text label uses a slightly larger heading size.</summary>
-        public double LabelFontSize => _owner.Layout.TitleFontSize * 1.4;
+        /// <summary>Standalone text label uses the same effective title size getter.</summary>
+        public double LabelFontSize => TitleFontSize;
 
-        /// <summary>Value font size derived from the layout-wide base and the selected visual style.</summary>
+        /// <summary>Value font size; per-element override wins over the layout/style default.</summary>
         public double ValueFontSize
         {
             get
             {
+                if (Config.ValueFontSize > 0) return Config.ValueFontSize;
                 double baseSize = _owner.Layout.ValueFontSize;
                 if (IsClock) return baseSize * 1.25;
                 if (IsDate) return baseSize * 0.8;
@@ -123,6 +133,47 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
                     CustomWidgetStyles.Text => baseSize * 0.65,
                     _ => baseSize
                 };
+            }
+        }
+
+        public bool HasValueFont => !IsLabelWidget;
+
+        /// <summary>Per-element title font size shown/edited in the inspector (0 resets to inherited default).</summary>
+        public int TitleFontSizeInput
+        {
+            get => (int)Math.Round(TitleFontSize);
+            set
+            {
+                double v = value <= 0 ? 0 : CustomMonitorLayoutStore.ClampFontSize(value, CustomMonitorLayoutStore.DefaultTitleFontSize);
+                if (Math.Abs(Config.TitleFontSize - v) < 0.01)
+                {
+                    OnPropertyChanged();
+                    return;
+                }
+                Config.TitleFontSize = v;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(TitleFontSize));
+                OnPropertyChanged(nameof(LabelFontSize));
+                _owner.Persist();
+            }
+        }
+
+        /// <summary>Per-element value font size shown/edited in the inspector (0 resets to inherited default).</summary>
+        public int ValueFontSizeInput
+        {
+            get => (int)Math.Round(ValueFontSize);
+            set
+            {
+                double v = value <= 0 ? 0 : CustomMonitorLayoutStore.ClampFontSize(value, CustomMonitorLayoutStore.DefaultValueFontSize);
+                if (Math.Abs(Config.ValueFontSize - v) < 0.01)
+                {
+                    OnPropertyChanged();
+                    return;
+                }
+                Config.ValueFontSize = v;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(ValueFontSize));
+                _owner.Persist();
             }
         }
 
@@ -247,6 +298,13 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
             internal set => SetProperty(ref _isEditing, value);
         }
 
+        /// <summary>Shown only when this widget is the single selected element (resize grip).</summary>
+        public bool ShowResizeHandle
+        {
+            get => _showResizeHandle;
+            internal set => SetProperty(ref _showResizeHandle, value);
+        }
+
         public string ValueText
         {
             get => _valueText;
@@ -285,6 +343,8 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
         }
 
         public void MoveTo(double x, double y) => _owner.MoveWidget(this, x, y);
+        public void MoveSelectionTo(double x, double y) => _owner.MoveSelectionTo(x, y);
+        public void EndSelectionDrag() => _owner.EndSelectionDrag();
         public void ResizeBy(double deltaWidth, double deltaHeight) => _owner.ResizeWidget(this, Width + deltaWidth, Height + deltaHeight);
         public void ResizeTo(double width, double height) => _owner.ResizeWidget(this, width, height);
 
@@ -412,6 +472,7 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
             OnPropertyChanged(nameof(HasBar));
             OnPropertyChanged(nameof(CanShowBar));
             OnPropertyChanged(nameof(ValueFontSize));
+            OnPropertyChanged(nameof(ValueFontSizeInput));
         }
 
         internal void NotifyFontSizesChanged()
@@ -419,6 +480,8 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
             OnPropertyChanged(nameof(TitleFontSize));
             OnPropertyChanged(nameof(LabelFontSize));
             OnPropertyChanged(nameof(ValueFontSize));
+            OnPropertyChanged(nameof(TitleFontSizeInput));
+            OnPropertyChanged(nameof(ValueFontSizeInput));
         }
     }
 
@@ -445,7 +508,10 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
 
         private List<PaletteCategoryDef> _catalog = new();
         private bool _paletteFiltering;
-        private CustomWidgetViewModel? _selectedWidget;
+        private readonly List<CustomWidgetViewModel> _selectedWidgets = new();
+        private Dictionary<CustomWidgetViewModel, (double X, double Y)>? _dragStartPositions;
+        private CustomWidgetViewModel? _dragAnchor;
+        private (double X, double Y) _dragAnchorStart;
         private bool _isEditMode;
         private string _searchText = "";
         private string _statusMessage = "";
@@ -462,9 +528,14 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
 
         public bool IsEditMode => _isEditMode;
         public bool IsEmpty => Widgets.Count == 0;
-        public bool HasSelection => _selectedWidget != null;
+        public bool HasSelection => _selectedWidgets.Count > 0;
+        public bool HasSingleSelection => _selectedWidgets.Count == 1;
+        public bool HasMultiSelection => _selectedWidgets.Count > 1;
+        public int SelectedCount => _selectedWidgets.Count;
+        public string MultiSelectionText => string.Format(LanguageManager.T("CustomMonitor.SelectedCount"), _selectedWidgets.Count);
         public string ElementsCountText => string.Format(LanguageManager.T("CustomMonitor.ElementsCount"), Widgets.Count);
-        public CustomWidgetViewModel? SelectedWidget => _selectedWidget;
+        public CustomWidgetViewModel? SelectedWidget => _selectedWidgets.Count == 1 ? _selectedWidgets[0] : null;
+        public IReadOnlyList<CustomWidgetViewModel> SelectedWidgets => _selectedWidgets;
 
         public string StatusMessage
         {
@@ -590,6 +661,11 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
         public string UiShowBorderTip => Tr("ShowBorderTip");
         public string UiShowBackground => Tr("ShowBackground");
         public string UiShowBackgroundTip => Tr("ShowBackgroundTip");
+        public string UiTitleSize => Tr("TitleSize");
+        public string UiValueSize => Tr("ValueSize");
+        public string UiTitleSizeTip => Tr("TitleSizeTip");
+        public string UiValueSizeTip => Tr("ValueSizeTip");
+        public string UiMultiSelectionHint => Tr("MultiSelectionHint");
         public string UiCropToContent => Tr("CropToContent");
         public string EmptyHint => IsEditMode ? Tr("EmptyEditHint") : Tr("EmptyViewHint");
 
@@ -758,13 +834,15 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
 
         private void LoadWidgetsFromLayout()
         {
-            SelectWidget(null);
+            _selectedWidgets.Clear();
             Widgets.Clear();
             foreach (var cfgWidget in Layout.Widgets)
             {
                 var vm = CreateWidgetVm(cfgWidget);
                 Widgets.Add(vm);
             }
+            UpdateSelectionFlags();
+            NotifySelectionChanged();
             NotifyWidgetCountChanged();
         }
 
@@ -853,6 +931,18 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
             double nx = c.X + 20 <= Layout.Width - c.Width ? c.X + 20 : Math.Max(0, c.X - 20);
             double ny = c.Y + 20 <= Layout.Height - c.Height ? c.Y + 20 : Math.Max(0, c.Y - 20);
 
+            var copy = CloneWidgetConfig(c, nx, ny);
+            Layout.Widgets.Add(copy);
+            var vm = CreateWidgetVm(copy);
+            Widgets.Add(vm);
+            SelectWidget(vm);
+            NotifyWidgetCountChanged();
+            Persist();
+            return vm;
+        }
+
+        private CustomWidgetConfig CloneWidgetConfig(CustomWidgetConfig c, double x, double y)
+        {
             var copy = new CustomWidgetConfig
             {
                 Id = Guid.NewGuid().ToString("N"),
@@ -864,8 +954,10 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
                 ShowBar = c.ShowBar,
                 ShowBorder = c.ShowBorder,
                 ShowBackground = c.ShowBackground,
-                X = ClampX(nx, c.Width),
-                Y = ClampY(ny, c.Height),
+                TitleFontSize = c.TitleFontSize,
+                ValueFontSize = c.ValueFontSize,
+                X = ClampX(x, c.Width),
+                Y = ClampY(y, c.Height),
                 Width = c.Width,
                 Height = c.Height
             };
@@ -874,14 +966,7 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
                 copy.X = ClampX(Snap(copy.X), copy.Width);
                 copy.Y = ClampY(Snap(copy.Y), copy.Height);
             }
-
-            Layout.Widgets.Add(copy);
-            var vm = CreateWidgetVm(copy);
-            Widgets.Add(vm);
-            SelectWidget(vm);
-            NotifyWidgetCountChanged();
-            Persist();
-            return vm;
+            return copy;
         }
 
         public void RemoveWidget(CustomWidgetViewModel? widget)
@@ -889,18 +974,67 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
             if (widget == null) return;
             if (!Widgets.Remove(widget)) return;
             Layout.Widgets.Remove(widget.Config);
-            if (ReferenceEquals(_selectedWidget, widget)) SelectWidget(null);
+            _selectedWidgets.Remove(widget);
+            UpdateSelectionFlags();
+            NotifySelectionChanged();
             NotifyWidgetCountChanged();
             Persist();
         }
 
-        public void RemoveSelected() => RemoveWidget(_selectedWidget);
+        public void RemoveSelected()
+        {
+            if (_selectedWidgets.Count == 0) return;
+            var toRemove = _selectedWidgets.ToList();
+            _selectedWidgets.Clear();
+            foreach (var widget in toRemove)
+            {
+                Widgets.Remove(widget);
+                Layout.Widgets.Remove(widget.Config);
+            }
+            UpdateSelectionFlags();
+            NotifySelectionChanged();
+            NotifyWidgetCountChanged();
+            Persist();
+        }
 
-        public void DuplicateSelected() => DuplicateWidget(_selectedWidget);
+        public void DuplicateSelected()
+        {
+            if (_selectedWidgets.Count == 0) return;
+            if (_selectedWidgets.Count == 1)
+            {
+                DuplicateWidget(_selectedWidgets[0]);
+                return;
+            }
+
+            var sources = _selectedWidgets.ToList();
+            double offsetX = sources.Any(s => s.X + 20 + s.Width > Layout.Width) ? -20 : 20;
+            double offsetY = sources.Any(s => s.Y + 20 + s.Height > Layout.Height) ? -20 : 20;
+            if (sources.Any(s => s.X + offsetX < 0)) offsetX = 0;
+            if (sources.Any(s => s.Y + offsetY < 0)) offsetY = 0;
+
+            var copies = new List<CustomWidgetViewModel>();
+            foreach (var source in sources)
+            {
+                var copy = CloneWidgetConfig(source.Config, source.X + offsetX, source.Y + offsetY);
+                Layout.Widgets.Add(copy);
+                var vm = CreateWidgetVm(copy);
+                Widgets.Add(vm);
+                copies.Add(vm);
+            }
+
+            _selectedWidgets.Clear();
+            _selectedWidgets.AddRange(copies);
+            UpdateSelectionFlags();
+            NotifySelectionChanged();
+            NotifyWidgetCountChanged();
+            Persist();
+        }
 
         public void ClearLayout()
         {
-            SelectWidget(null);
+            _selectedWidgets.Clear();
+            UpdateSelectionFlags();
+            NotifySelectionChanged();
             Widgets.Clear();
             Layout.Widgets.Clear();
             NotifyWidgetCountChanged();
@@ -1165,6 +1299,59 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
             widget.SetBounds(x, y, widget.Width, widget.Height);
         }
 
+        // ----- Group drag (used by the canvas for single and multi selection) -----
+        public void BeginSelectionDrag(CustomWidgetViewModel anchor)
+        {
+            if (!anchor.IsSelected) SelectWidget(anchor);
+            _dragAnchor = anchor;
+            _dragAnchorStart = (anchor.X, anchor.Y);
+            _dragStartPositions = _selectedWidgets.ToDictionary(w => w, w => (w.X, w.Y));
+        }
+
+        public void MoveSelectionTo(double anchorX, double anchorY)
+        {
+            if (_dragStartPositions == null || _dragAnchor == null || _dragStartPositions.Count == 0) return;
+
+            double desiredX = anchorX;
+            double desiredY = anchorY;
+            if (Layout.SnapToGrid)
+            {
+                desiredX = Snap(desiredX);
+                desiredY = Snap(desiredY);
+            }
+
+            double dx = desiredX - _dragAnchorStart.X;
+            double dy = desiredY - _dragAnchorStart.Y;
+            double minDx = double.NegativeInfinity;
+            double maxDx = double.PositiveInfinity;
+            double minDy = double.NegativeInfinity;
+            double maxDy = double.PositiveInfinity;
+            foreach (var kv in _dragStartPositions)
+            {
+                var widget = kv.Key;
+                var (sx, sy) = kv.Value;
+                minDx = Math.Max(minDx, -sx);
+                maxDx = Math.Min(maxDx, Layout.Width - widget.Width - sx);
+                minDy = Math.Max(minDy, -sy);
+                maxDy = Math.Min(maxDy, Layout.Height - widget.Height - sy);
+            }
+            dx = minDx > maxDx ? 0 : Math.Clamp(dx, minDx, maxDx);
+            dy = minDy > maxDy ? 0 : Math.Clamp(dy, minDy, maxDy);
+
+            foreach (var kv in _dragStartPositions)
+            {
+                var widget = kv.Key;
+                var (sx, sy) = kv.Value;
+                widget.SetBounds(sx + dx, sy + dy, widget.Width, widget.Height);
+            }
+        }
+
+        public void EndSelectionDrag()
+        {
+            _dragStartPositions = null;
+            _dragAnchor = null;
+        }
+
         internal void ResizeWidget(CustomWidgetViewModel widget, double width, double height)
         {
             double minW = CustomMonitorLayoutStore.GetMinWidth(widget.Kind);
@@ -1182,19 +1369,80 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
             widget.SetBounds(widget.X, widget.Y, width, height);
         }
 
-        public void CommitChanges() => Persist();
+        public void CommitChanges()
+        {
+            EndSelectionDrag();
+            Persist();
+        }
 
         // -----------------------------------------------------------------
         // Selection / edit mode
         // -----------------------------------------------------------------
+        private void UpdateSelectionFlags()
+        {
+            bool single = _selectedWidgets.Count == 1;
+            foreach (var widget in Widgets)
+            {
+                bool selected = _selectedWidgets.Contains(widget);
+                widget.IsSelected = selected;
+                widget.ShowResizeHandle = selected && single;
+            }
+        }
+
+        private void NotifySelectionChanged()
+        {
+            OnPropertyChanged(nameof(HasSelection));
+            OnPropertyChanged(nameof(HasSingleSelection));
+            OnPropertyChanged(nameof(HasMultiSelection));
+            OnPropertyChanged(nameof(SelectedCount));
+            OnPropertyChanged(nameof(SelectedWidget));
+            OnPropertyChanged(nameof(MultiSelectionText));
+        }
+
         public void SelectWidget(CustomWidgetViewModel? widget)
         {
-            if (ReferenceEquals(_selectedWidget, widget)) return;
-            if (_selectedWidget != null) _selectedWidget.IsSelected = false;
-            _selectedWidget = widget;
-            if (_selectedWidget != null) _selectedWidget.IsSelected = true;
-            OnPropertyChanged(nameof(SelectedWidget));
-            OnPropertyChanged(nameof(HasSelection));
+            if (widget == null)
+            {
+                if (_selectedWidgets.Count == 0) return;
+                _selectedWidgets.Clear();
+            }
+            else
+            {
+                if (_selectedWidgets.Count == 1 && ReferenceEquals(_selectedWidgets[0], widget)) return;
+                _selectedWidgets.Clear();
+                _selectedWidgets.Add(widget);
+            }
+            UpdateSelectionFlags();
+            NotifySelectionChanged();
+        }
+
+        public void ClearSelection() => SelectWidget(null);
+
+        public void ToggleWidgetSelection(CustomWidgetViewModel widget)
+        {
+            if (widget == null || !Widgets.Contains(widget)) return;
+            if (_selectedWidgets.Contains(widget))
+                _selectedWidgets.Remove(widget);
+            else
+                _selectedWidgets.Add(widget);
+            UpdateSelectionFlags();
+            NotifySelectionChanged();
+        }
+
+        public void SelectWidgetsInRect(Rect rect, bool additive)
+        {
+            if (!additive) _selectedWidgets.Clear();
+            if (rect.Width > 0 && rect.Height > 0)
+            {
+                foreach (var widget in Widgets)
+                {
+                    var bounds = new Rect(widget.X, widget.Y, widget.Width, widget.Height);
+                    if (bounds.IntersectsWith(rect) && !_selectedWidgets.Contains(widget))
+                        _selectedWidgets.Add(widget);
+                }
+            }
+            UpdateSelectionFlags();
+            NotifySelectionChanged();
         }
 
         public void SetEditMode(bool editMode)
