@@ -4,11 +4,11 @@ using System.Threading.Tasks;
 using System.Runtime.InteropServices;
 using System.Reflection;
 using LibreHardwareMonitor.Hardware;
-using LiteMonitor.src.Core;
+using PCMonitoring.src.Core;
 using System.Linq;
 using System.Threading;
 
-namespace LiteMonitor.src.SystemServices
+namespace PCMonitoring.src.SystemServices
 {
     public sealed class HardwareMonitor : IDisposable
     {

@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 
-namespace LiteMonitor.src.Core
+namespace PCMonitoring.src.Core
 {
 
     public class TrafficData

@@ -1,8 +1,8 @@
 using System.Windows;
-using LiteMonitor.src.UI.Wpf.Services;
-using LiteMonitor.src.UI.Wpf.ViewModels;
+using PCMonitoring.src.UI.Wpf.Services;
+using PCMonitoring.src.UI.Wpf.ViewModels;
 
-namespace LiteMonitor
+namespace PCMonitoring
 {
     public partial class SettingsWindow : Window
     {

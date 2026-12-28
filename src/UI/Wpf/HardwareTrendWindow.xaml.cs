@@ -2,12 +2,12 @@ using System;
 using System.IO;
 using System.Text;
 using System.Windows;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.UI.Wpf.Services;
-using LiteMonitor.src.UI.Wpf.ViewModels;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.UI.Wpf.Services;
+using PCMonitoring.src.UI.Wpf.ViewModels;
 using SaveFileDialog = Microsoft.Win32.SaveFileDialog;
 
-namespace LiteMonitor
+namespace PCMonitoring
 {
     public partial class HardwareTrendWindow : Window
     {

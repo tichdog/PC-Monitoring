@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.SystemServices.InfoService; // [New] For Plugin Color Override
+using PCMonitoring.src.Core;
+using PCMonitoring.src.SystemServices.InfoService; // [New] For Plugin Color Override
 using MediaColor = System.Windows.Media.Color;
 
-namespace LiteMonitor
+namespace PCMonitoring
 {
     public enum MetricRenderStyle
     {

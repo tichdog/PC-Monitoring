@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Media;
-using LiteMonitor.src.Core;
+using PCMonitoring.src.Core;
 using MediaColor = System.Windows.Media.Color;
 using MediaBrush = System.Windows.Media.Brush;
 
-namespace LiteMonitor.src.UI.Wpf.Services
+namespace PCMonitoring.src.UI.Wpf.Services
 {
     public sealed class ResolvedSkin
     {

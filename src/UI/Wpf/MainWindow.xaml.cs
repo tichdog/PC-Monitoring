@@ -1,20 +1,20 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.UI.Wpf.Services;
-using LiteMonitor.src.UI.Wpf.ViewModels;
-using LiteMonitor.src.UI.Wpf.Win32;
-using static LiteMonitor.src.UI.Wpf.Win32.NativeMethods;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.UI.Wpf.Services;
+using PCMonitoring.src.UI.Wpf.ViewModels;
+using PCMonitoring.src.UI.Wpf.Win32;
+using static PCMonitoring.src.UI.Wpf.Win32.NativeMethods;
 using Point = System.Windows.Point;
 using MouseEventArgs = System.Windows.Input.MouseEventArgs;
 using Cursors = System.Windows.Input.Cursors;
 
-namespace LiteMonitor
+namespace PCMonitoring
 {
     public partial class MainWindow : Window
     {

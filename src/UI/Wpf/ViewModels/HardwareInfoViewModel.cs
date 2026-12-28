@@ -4,11 +4,11 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows.Threading;
 using LibreHardwareMonitor.Hardware;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.SystemServices;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.SystemServices;
 using MediaColor = System.Windows.Media.Color;
 
-namespace LiteMonitor.src.UI.Wpf.ViewModels
+namespace PCMonitoring.src.UI.Wpf.ViewModels
 {
     public sealed class HardwareInfoNode : ObservableObject
     {

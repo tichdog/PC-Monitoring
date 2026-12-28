@@ -2,13 +2,13 @@ using System;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
-using LiteMonitor.src.UI.Wpf.Services;
-using LiteMonitor.src.UI.Wpf.ViewModels;
+using PCMonitoring.src.UI.Wpf.Services;
+using PCMonitoring.src.UI.Wpf.ViewModels;
 using MediaColor = System.Windows.Media.Color;
 using Point = System.Windows.Point;
 using Pen = System.Windows.Media.Pen;
 
-namespace LiteMonitor.src.UI.Wpf.Views
+namespace PCMonitoring.src.UI.Wpf.Views
 {
     /// <summary>
     /// WPF DrawingContext renderer for the monitoring panel (vertical and horizontal modes).

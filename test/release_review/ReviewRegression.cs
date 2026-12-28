@@ -11,12 +11,12 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
-using LiteMonitor;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.Plugins;
-using LiteMonitor.src.Plugins.Native;
-using LiteMonitor.src.SystemServices;
-using LiteMonitor.src.WebServer;
+using PCMonitoring;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.Plugins;
+using PCMonitoring.src.Plugins.Native;
+using PCMonitoring.src.SystemServices;
+using PCMonitoring.src.WebServer;
 using LibreHardwareMonitor.Hardware;
 
 internal static class Program

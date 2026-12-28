@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
-using LiteMonitor.src.UI.Wpf.Services;
-using LiteMonitor.src.UI.Wpf.ViewModels;
+using PCMonitoring.src.UI.Wpf.Services;
+using PCMonitoring.src.UI.Wpf.ViewModels;
 using MediaColor = System.Windows.Media.Color;
 using MediaBrush = System.Windows.Media.Brush;
 using Point = System.Windows.Point;
 using Pen = System.Windows.Media.Pen;
 
-namespace LiteMonitor.src.UI.Wpf.Views
+namespace PCMonitoring.src.UI.Wpf.Views
 {
     public sealed class TooltipSurface : FrameworkElement
     {

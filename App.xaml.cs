@@ -4,13 +4,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.SystemServices;
-using LiteMonitor.src.UI.Wpf.Services;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.SystemServices;
+using PCMonitoring.src.UI.Wpf.Services;
 using Application = System.Windows.Application;
 using MessageBox = System.Windows.MessageBox;
 
-namespace LiteMonitor
+namespace PCMonitoring
 {
     public partial class App : Application
     {

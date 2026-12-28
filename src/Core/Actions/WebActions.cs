@@ -1,9 +1,9 @@
 using System;
 using System.Diagnostics;
-using LiteMonitor.src.WebServer;
-using LiteMonitor.src.SystemServices;
+using PCMonitoring.src.WebServer;
+using PCMonitoring.src.SystemServices;
 
-namespace LiteMonitor.src.Core.Actions
+namespace PCMonitoring.src.Core.Actions
 {
     public static class WebActions
     {

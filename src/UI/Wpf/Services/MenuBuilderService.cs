@@ -5,16 +5,16 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.Core.Actions;
-using LiteMonitor.src.SystemServices;
-using LiteMonitor.src.UI;
-using LiteMonitor.src.UI.Helpers;
-using LiteMonitor.src.UI.Wpf.ViewModels;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.Core.Actions;
+using PCMonitoring.src.SystemServices;
+using PCMonitoring.src.UI;
+using PCMonitoring.src.UI.Helpers;
+using PCMonitoring.src.UI.Wpf.ViewModels;
 using MessageBox = System.Windows.MessageBox;
 using Brushes = System.Windows.Media.Brushes;
 
-namespace LiteMonitor.src.UI.Wpf.Services
+namespace PCMonitoring.src.UI.Wpf.Services
 {
     public static class MenuBuilderService
     {

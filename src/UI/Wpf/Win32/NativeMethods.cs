@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
-namespace LiteMonitor.src.UI.Wpf.Win32
+namespace PCMonitoring.src.UI.Wpf.Win32
 {
     public static class NativeMethods
     {

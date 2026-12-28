@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Interop;
-using LiteMonitor.src.UI.Wpf.Services;
-using LiteMonitor.src.UI.Wpf.ViewModels;
-using LiteMonitor.src.UI.Wpf.Win32;
-using static LiteMonitor.src.UI.Wpf.Win32.NativeMethods;
+using PCMonitoring.src.UI.Wpf.Services;
+using PCMonitoring.src.UI.Wpf.ViewModels;
+using PCMonitoring.src.UI.Wpf.Win32;
+using static PCMonitoring.src.UI.Wpf.Win32.NativeMethods;
 
-namespace LiteMonitor
+namespace PCMonitoring
 {
     public partial class TooltipWindow : Window
     {

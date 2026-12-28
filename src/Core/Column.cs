@@ -1,4 +1,4 @@
-namespace LiteMonitor
+namespace PCMonitoring
 {
     public class Column
     {

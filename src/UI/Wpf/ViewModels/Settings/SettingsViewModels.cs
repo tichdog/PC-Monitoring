@@ -6,16 +6,16 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.Core.Actions;
-using LiteMonitor.src.SystemServices;
-using LiteMonitor.src.UI.Wpf.Services;
-using LiteMonitor.src.UI.Wpf.Views;
-using LiteMonitor.src.UI.Wpf.Win32;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.Core.Actions;
+using PCMonitoring.src.SystemServices;
+using PCMonitoring.src.UI.Wpf.Services;
+using PCMonitoring.src.UI.Wpf.Views;
+using PCMonitoring.src.UI.Wpf.Win32;
 using Application = System.Windows.Application;
 using MessageBox = System.Windows.MessageBox;
 
-namespace LiteMonitor.src.UI.Wpf.ViewModels
+namespace PCMonitoring.src.UI.Wpf.ViewModels
 {
     public sealed class SettingsDraftSession
     {

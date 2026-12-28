@@ -10,11 +10,11 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Media;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.UI.Wpf.Services;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.UI.Wpf.Services;
 using MessageBox = System.Windows.MessageBox;
 
-namespace LiteMonitor
+namespace PCMonitoring
 {
     public partial class DownloadWindow : Window
     {

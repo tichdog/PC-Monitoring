@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Windows;
 using Application = System.Windows.Application;
 
-namespace LiteMonitor.src.UI.Wpf.Services
+namespace PCMonitoring.src.UI.Wpf.Services
 {
     public static class SystemRestart
     {

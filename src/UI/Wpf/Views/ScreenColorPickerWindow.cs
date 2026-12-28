@@ -2,12 +2,12 @@ using System;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
-using LiteMonitor.src.UI.Wpf.Win32;
-using static LiteMonitor.src.UI.Wpf.Win32.NativeMethods;
+using PCMonitoring.src.UI.Wpf.Win32;
+using static PCMonitoring.src.UI.Wpf.Win32.NativeMethods;
 using Brushes = System.Windows.Media.Brushes;
 using Cursors = System.Windows.Input.Cursors;
 
-namespace LiteMonitor.src.UI.Wpf.Views
+namespace PCMonitoring.src.UI.Wpf.Views
 {
     /// <summary>
     /// Fullscreen transparent eyedropper. Reads the desktop pixel under the cursor with Win32 GetPixel.

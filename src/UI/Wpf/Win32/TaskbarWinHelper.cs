@@ -1,8 +1,8 @@
 using System;
 using Microsoft.Win32;
-using static LiteMonitor.src.UI.Wpf.Win32.NativeMethods;
+using static PCMonitoring.src.UI.Wpf.Win32.NativeMethods;
 
-namespace LiteMonitor.src.UI.Wpf.Win32
+namespace PCMonitoring.src.UI.Wpf.Win32
 {
     public interface ITaskbarStrategy
     {

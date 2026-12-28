@@ -4,9 +4,9 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Microsoft.Win32;
-using LiteMonitor.src.Core;
+using PCMonitoring.src.Core;
 
-namespace LiteMonitor.src.UI.Helpers
+namespace PCMonitoring.src.UI.Helpers
 {
     public static class SystemActions
     {
@@ -139,7 +139,7 @@ namespace LiteMonitor.src.UI.Helpers
 
         public static void RestartApplication()
         {
-            LiteMonitor.src.UI.Wpf.Services.SystemRestart.Restart();
+            PCMonitoring.src.UI.Wpf.Services.SystemRestart.Restart();
         }
 
         public static void OpenUrl(string url)

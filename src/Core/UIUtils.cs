@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace LiteMonitor.src.Core
+namespace PCMonitoring.src.Core
 {
     /// <summary>
     /// String interning helpers used by core model code.

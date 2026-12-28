@@ -3,11 +3,11 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Media;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.UI.Wpf.Services;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.UI.Wpf.Services;
 using MediaColor = System.Windows.Media.Color;
 
-namespace LiteMonitor
+namespace PCMonitoring
 {
     public partial class AboutWindow : Window
     {

@@ -7,7 +7,7 @@ using System.Text.Json.Serialization;
 using System.Windows.Media;
 using MediaColor = System.Windows.Media.Color;
 
-namespace LiteMonitor.src.Core
+namespace PCMonitoring.src.Core
 {
     public class LayoutConfig
     {

@@ -4,11 +4,11 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using LibreHardwareMonitor.Hardware;
-using LiteMonitor.src.UI.Wpf.Services;
-using LiteMonitor.src.UI.Wpf.ViewModels;
+using PCMonitoring.src.UI.Wpf.Services;
+using PCMonitoring.src.UI.Wpf.ViewModels;
 using Clipboard = System.Windows.Clipboard;
 
-namespace LiteMonitor
+namespace PCMonitoring
 {
     public partial class HardwareInfoWindow : Window
     {

@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using LibreHardwareMonitor.Hardware;
-using LiteMonitor.src.SystemServices;
+using PCMonitoring.src.SystemServices;
 
-namespace LiteMonitor.src.Core
+namespace PCMonitoring.src.Core
 {
     public static class DeviceMonitorSyncService
     {

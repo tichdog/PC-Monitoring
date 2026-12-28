@@ -2,14 +2,14 @@ using System;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.UI.Wpf.Services;
-using LiteMonitor.src.UI.Wpf.ViewModels;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.UI.Wpf.Services;
+using PCMonitoring.src.UI.Wpf.ViewModels;
 using MediaColor = System.Windows.Media.Color;
 using Point = System.Windows.Point;
-using AppSettings = LiteMonitor.Settings;
+using AppSettings = PCMonitoring.Settings;
 
-namespace LiteMonitor.src.UI.Wpf.Views
+namespace PCMonitoring.src.UI.Wpf.Views
 {
     public sealed class TaskbarPaintStyle
     {

@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.UI.Wpf.Services;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.UI.Wpf.Services;
 
-namespace LiteMonitor.src.UI.Wpf.ViewModels
+namespace PCMonitoring.src.UI.Wpf.ViewModels
 {
     public interface ITextMeasurer
     {

@@ -4,11 +4,11 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Windows.Threading;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.UI.Wpf.Views;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.UI.Wpf.Views;
 using MediaColor = System.Windows.Media.Color;
 
-namespace LiteMonitor.src.UI.Wpf.ViewModels
+namespace PCMonitoring.src.UI.Wpf.ViewModels
 {
     public enum TrendCategory { Temperature, Load, Power, Frequency, Fps }
     public enum TrendRange { Hour1, Day1, Day7 }

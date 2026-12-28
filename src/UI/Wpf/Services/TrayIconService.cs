@@ -3,7 +3,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
 
-namespace LiteMonitor.src.UI.Wpf.Services
+namespace PCMonitoring.src.UI.Wpf.Services
 {
     public enum TrayNotificationKind
     {

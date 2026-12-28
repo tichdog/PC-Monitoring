@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Concurrent;
 using System.Text.Json.Serialization;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.Plugins;
-namespace LiteMonitor
+using PCMonitoring.src.Core;
+using PCMonitoring.src.Plugins;
+namespace PCMonitoring
 {
     public struct AppPoint
     {

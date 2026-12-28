@@ -3,10 +3,10 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Threading.Tasks;
 using System.Windows.Threading;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.SystemServices;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.SystemServices;
 
-namespace LiteMonitor.src.UI.Wpf.ViewModels
+namespace PCMonitoring.src.UI.Wpf.ViewModels
 {
     public sealed class SpeedTestViewModel : ObservableObject, IDisposable
     {

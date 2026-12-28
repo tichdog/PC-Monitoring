@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using Microsoft.Win32;
 
 
-namespace LiteMonitor.src.SystemServices
+namespace PCMonitoring.src.SystemServices
 {
     /// <summary>
 

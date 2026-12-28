@@ -8,12 +8,12 @@ using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
-using LiteMonitor;
-using LiteMonitor.src.SystemServices.InfoService;
-using LiteMonitor.src.Plugins.Native;
-using LiteMonitor.src.Core;
+using PCMonitoring;
+using PCMonitoring.src.SystemServices.InfoService;
+using PCMonitoring.src.Plugins.Native;
+using PCMonitoring.src.Core;
 
-namespace LiteMonitor.src.Plugins
+namespace PCMonitoring.src.Plugins
 {
     /// <summary>
 

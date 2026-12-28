@@ -6,9 +6,9 @@ using System.Text;
 using System.Text.Json;
 using System.Buffers;
 using System.Diagnostics;
-using LiteMonitor.src.Core;
+using PCMonitoring.src.Core;
 
-namespace LiteMonitor.src.WebServer
+namespace PCMonitoring.src.WebServer
 {
     public class WebSessionManager
     {

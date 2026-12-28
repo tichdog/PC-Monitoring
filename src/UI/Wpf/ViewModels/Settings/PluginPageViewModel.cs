@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.Core.Actions;
-using LiteMonitor.src.Plugins;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.Core.Actions;
+using PCMonitoring.src.Plugins;
 using MessageBox = System.Windows.MessageBox;
 
-namespace LiteMonitor.src.UI.Wpf.ViewModels
+namespace PCMonitoring.src.UI.Wpf.ViewModels
 {
     public sealed class PluginFieldViewModel : ObservableObject
     {

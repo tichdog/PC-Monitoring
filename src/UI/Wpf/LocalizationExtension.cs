@@ -1,8 +1,8 @@
 using System;
 using System.Windows.Markup;
-using LiteMonitor.src.Core;
+using PCMonitoring.src.Core;
 
-namespace LiteMonitor.src.UI.Wpf
+namespace PCMonitoring.src.UI.Wpf
 {
     [MarkupExtensionReturnType(typeof(string))]
     public sealed class LocExtension : MarkupExtension

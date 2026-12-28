@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 
-namespace LiteMonitor.src.Core
+namespace PCMonitoring.src.Core
 {
     public class HardwareHistoryData
     {

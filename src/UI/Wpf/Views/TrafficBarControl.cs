@@ -1,10 +1,10 @@
 using System;
 using System.Windows;
 using System.Windows.Media;
-using LiteMonitor.src.UI.Wpf.Services;
+using PCMonitoring.src.UI.Wpf.Services;
 using MediaColor = System.Windows.Media.Color;
 
-namespace LiteMonitor.src.UI.Wpf.Views
+namespace PCMonitoring.src.UI.Wpf.Views
 {
     public sealed class TrafficBarControl : FrameworkElement
     {

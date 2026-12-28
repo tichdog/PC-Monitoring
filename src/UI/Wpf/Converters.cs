@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
 
-namespace LiteMonitor.src.UI.Wpf
+namespace PCMonitoring.src.UI.Wpf
 {
     public sealed class InverseBoolToVisibilityConverter : IValueConverter
     {

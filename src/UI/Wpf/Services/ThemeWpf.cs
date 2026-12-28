@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.UI.Wpf.ViewModels;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.UI.Wpf.ViewModels;
 using MediaColor = System.Windows.Media.Color;
 using FontFamily = System.Windows.Media.FontFamily;
 using Brushes = System.Windows.Media.Brushes;
 using FlowDirection = System.Windows.FlowDirection;
 
-namespace LiteMonitor.src.UI.Wpf.Services
+namespace PCMonitoring.src.UI.Wpf.Services
 {
     public sealed class FontSpec
     {

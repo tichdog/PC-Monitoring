@@ -4,11 +4,11 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.Core.Actions;
-using LiteMonitor.src.SystemServices.InfoService;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.Core.Actions;
+using PCMonitoring.src.SystemServices.InfoService;
 
-namespace LiteMonitor.src.UI.Wpf.ViewModels
+namespace PCMonitoring.src.UI.Wpf.ViewModels
 {
     public sealed class MonitorItemRowViewModel : ObservableObject
     {

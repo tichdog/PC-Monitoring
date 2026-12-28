@@ -7,7 +7,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace LiteMonitor.src.Plugins.Native
+namespace PCMonitoring.src.Plugins.Native
 {
     public static class CryptoNative
     {

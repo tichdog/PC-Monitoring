@@ -9,21 +9,21 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
-using LiteMonitor;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.Core.Actions;
-using LiteMonitor.src.Plugins;
-using LiteMonitor.src.SystemServices;
-using LiteMonitor.src.UI;
-using LiteMonitor.src.UI.Wpf.ViewModels;
-using SystemActions = LiteMonitor.src.UI.Helpers.SystemActions;
-using LiteMonitor.src.UI.Wpf.Win32;
-using LiteMonitor.src.WebServer;
-using static LiteMonitor.src.UI.Wpf.Win32.NativeMethods;
+using PCMonitoring;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.Core.Actions;
+using PCMonitoring.src.Plugins;
+using PCMonitoring.src.SystemServices;
+using PCMonitoring.src.UI;
+using PCMonitoring.src.UI.Wpf.ViewModels;
+using SystemActions = PCMonitoring.src.UI.Helpers.SystemActions;
+using PCMonitoring.src.UI.Wpf.Win32;
+using PCMonitoring.src.WebServer;
+using static PCMonitoring.src.UI.Wpf.Win32.NativeMethods;
 using Application = System.Windows.Application;
 using MessageBox = System.Windows.MessageBox;
 
-namespace LiteMonitor.src.UI.Wpf.Services
+namespace PCMonitoring.src.UI.Wpf.Services
 {
     /// <summary>
     /// Application orchestrator replacing MainForm + UIController + MainFormBizHelper.

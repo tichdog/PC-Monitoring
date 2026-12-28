@@ -5,10 +5,10 @@ using System.Linq;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using LibreHardwareMonitor.Hardware;
-using LiteMonitor.src.Core;
+using PCMonitoring.src.Core;
 using Debug = System.Diagnostics.Debug;
 
-namespace LiteMonitor.src.SystemServices
+namespace PCMonitoring.src.SystemServices
 {
     public class NetworkManager
     {

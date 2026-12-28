@@ -5,16 +5,16 @@ using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Media;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.UI.Wpf.Services;
-using LiteMonitor.src.UI.Wpf.Views;
-using LiteMonitor.ThemeEditor;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.UI.Wpf.Services;
+using PCMonitoring.src.UI.Wpf.Views;
+using PCMonitoring.ThemeEditor;
 using MediaColor = System.Windows.Media.Color;
 using MessageBox = System.Windows.MessageBox;
 using Brush = System.Windows.Media.Brush;
 using Brushes = System.Windows.Media.Brushes;
 
-namespace LiteMonitor.src.UI.Wpf.ViewModels
+namespace PCMonitoring.src.UI.Wpf.ViewModels
 {
     public sealed class ThemeColorField : ObservableObject
     {

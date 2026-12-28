@@ -1,4 +1,4 @@
-namespace LiteMonitor.src.Plugins
+namespace PCMonitoring.src.Plugins
 {
     /// <summary>
 

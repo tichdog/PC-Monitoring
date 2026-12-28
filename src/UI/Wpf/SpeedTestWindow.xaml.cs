@@ -3,11 +3,11 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using MediaColor = System.Windows.Media.Color;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.UI.Wpf.Services;
-using LiteMonitor.src.UI.Wpf.ViewModels;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.UI.Wpf.Services;
+using PCMonitoring.src.UI.Wpf.ViewModels;
 
-namespace LiteMonitor
+namespace PCMonitoring
 {
     public partial class SpeedTestWindow : Window
     {

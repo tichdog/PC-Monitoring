@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace LiteMonitor
+namespace PCMonitoring
 {
     public class GroupLayoutInfo
     {

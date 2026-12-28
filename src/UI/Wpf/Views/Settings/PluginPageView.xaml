@@ -1,8 +1,8 @@
-<UserControl x:Class="LiteMonitor.src.UI.Wpf.Views.Settings.PluginPageView"
+<UserControl x:Class="PCMonitoring.src.UI.Wpf.Views.Settings.PluginPageView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:loc="clr-namespace:LiteMonitor.src.UI.Wpf"
-             xmlns:conv="clr-namespace:LiteMonitor.src.UI.Wpf">
+             xmlns:loc="clr-namespace:PCMonitoring.src.UI.Wpf"
+             xmlns:conv="clr-namespace:PCMonitoring.src.UI.Wpf">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
         <conv:StringNotEmptyToVisibilityConverter x:Key="StrToVis" />

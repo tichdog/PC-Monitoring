@@ -3,7 +3,7 @@ using System.Linq;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace LiteMonitor.src.WebServer
+namespace PCMonitoring.src.WebServer
 {
     public static class WebPageContent
     {

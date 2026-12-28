@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
 using System.Runtime.InteropServices;
-using LiteMonitor.src.SystemServices.InfoService;
+using PCMonitoring.src.SystemServices.InfoService;
 
-namespace LiteMonitor.src.Core
+namespace PCMonitoring.src.Core
 {
     public enum MetricType
     {

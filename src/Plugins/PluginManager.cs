@@ -5,12 +5,12 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
-using LiteMonitor;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.WebServer;
-using LiteMonitor.src.SystemServices.InfoService;
+using PCMonitoring;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.WebServer;
+using PCMonitoring.src.SystemServices.InfoService;
 
-namespace LiteMonitor.src.Plugins
+namespace PCMonitoring.src.Plugins
 {
     /// <summary>
 

@@ -5,7 +5,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
-using LiteMonitor.src.UI.Wpf.Services;
+using PCMonitoring.src.UI.Wpf.Services;
 using MediaColor = System.Windows.Media.Color;
 using Point = System.Windows.Point;
 using Pen = System.Windows.Media.Pen;
@@ -14,7 +14,7 @@ using Cursors = System.Windows.Input.Cursors;
 using MouseEventArgs = System.Windows.Input.MouseEventArgs;
 using MouseButtonEventArgs = System.Windows.Input.MouseButtonEventArgs;
 
-namespace LiteMonitor.src.UI.Wpf.Views
+namespace PCMonitoring.src.UI.Wpf.Views
 {
     public sealed class TrendChartPoint
     {

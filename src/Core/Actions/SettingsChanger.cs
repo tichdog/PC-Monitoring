@@ -1,8 +1,8 @@
 using System.Linq;
-using LiteMonitor.src.Core;
+using PCMonitoring.src.Core;
 using System.Reflection;
 using System.Collections.Generic;
-namespace LiteMonitor.src.Core.Actions
+namespace PCMonitoring.src.Core.Actions
 {
     /// <summary>
 

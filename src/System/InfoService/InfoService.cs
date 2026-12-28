@@ -4,10 +4,10 @@ using System.Threading.Tasks;
 using System.Runtime.InteropServices; // [Added] For P/Invoke
 using System.Diagnostics; // [Added] For Process
 using System.Net.NetworkInformation; // [Added] For NetworkChange
-using LiteMonitor.src.SystemServices;
-using LiteMonitor.src.Core;
+using PCMonitoring.src.SystemServices;
+using PCMonitoring.src.Core;
 
-namespace LiteMonitor.src.SystemServices.InfoService
+namespace PCMonitoring.src.SystemServices.InfoService
 {
     /// <summary>
 

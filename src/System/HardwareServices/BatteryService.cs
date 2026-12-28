@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using LibreHardwareMonitor.Hardware;
-using LiteMonitor.src.Core;
+using PCMonitoring.src.Core;
 
-namespace LiteMonitor.src.SystemServices
+namespace PCMonitoring.src.SystemServices
 {
     /// <summary>
 

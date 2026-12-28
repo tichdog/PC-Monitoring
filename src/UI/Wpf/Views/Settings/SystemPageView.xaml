@@ -1,7 +1,7 @@
-<UserControl x:Class="LiteMonitor.src.UI.Wpf.Views.Settings.SystemPageView"
+<UserControl x:Class="PCMonitoring.src.UI.Wpf.Views.Settings.SystemPageView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:loc="clr-namespace:LiteMonitor.src.UI.Wpf">
+             xmlns:loc="clr-namespace:PCMonitoring.src.UI.Wpf">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="20,16,20,20">
             <Border Style="{StaticResource CardBorder}">

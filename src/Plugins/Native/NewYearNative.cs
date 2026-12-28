@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using System.Text.Json;
 
-namespace LiteMonitor.src.Plugins.Native
+namespace PCMonitoring.src.Plugins.Native
 {
     /// <summary>
 

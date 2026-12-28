@@ -3,9 +3,9 @@ using System.Diagnostics;
 using System.IO;
 using System.Security.Principal;
 using System.Xml.Linq;
-using LiteMonitor.src.Core;
+using PCMonitoring.src.Core;
 
-namespace LiteMonitor.src.SystemServices
+namespace PCMonitoring.src.SystemServices
 {
     public static class AutoStart
     {

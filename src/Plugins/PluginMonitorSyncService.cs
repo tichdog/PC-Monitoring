@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.SystemServices.InfoService;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.SystemServices.InfoService;
 
-namespace LiteMonitor.src.Plugins
+namespace PCMonitoring.src.Plugins
 {
     /// <summary>
 

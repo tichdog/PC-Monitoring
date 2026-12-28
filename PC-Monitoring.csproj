@@ -8,7 +8,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <PlatformTarget>x64</PlatformTarget>
     <AssemblyName>PC-Monitoring</AssemblyName>
-    <RootNamespace>LiteMonitor</RootNamespace>
+    <RootNamespace>PCMonitoring</RootNamespace>
     <Product>PC-Monitoring</Product>
     <AssemblyTitle>PC-Monitoring</AssemblyTitle>
     <Company>PC-Monitoring</Company>

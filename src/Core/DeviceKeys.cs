@@ -2,7 +2,7 @@ using System;
 using System.Text;
 using LibreHardwareMonitor.Hardware;
 
-namespace LiteMonitor.src.Core
+namespace PCMonitoring.src.Core
 {
     public static class DeviceKeys
     {

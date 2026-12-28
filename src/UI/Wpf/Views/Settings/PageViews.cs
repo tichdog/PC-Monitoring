@@ -1,6 +1,6 @@
 using UserControl = System.Windows.Controls.UserControl;
 
-namespace LiteMonitor.src.UI.Wpf.Views.Settings
+namespace PCMonitoring.src.UI.Wpf.Views.Settings
 {
     public partial class MainPanelPageView : UserControl { public MainPanelPageView() { InitializeComponent(); } }
     public partial class TaskbarPageView : UserControl { public TaskbarPageView() { InitializeComponent(); } }

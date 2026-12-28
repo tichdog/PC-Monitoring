@@ -1,12 +1,12 @@
 using System.Globalization;
 using System.IO;
 using System.Reflection;
-using LiteMonitor;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.Core.Actions;
-using LiteMonitor.src.Plugins;
-using LiteMonitor.src.UI.Wpf.Services;
-using LiteMonitor.src.UI.Wpf.ViewModels;
+using PCMonitoring;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.Core.Actions;
+using PCMonitoring.src.Plugins;
+using PCMonitoring.src.UI.Wpf.Services;
+using PCMonitoring.src.UI.Wpf.ViewModels;
 
 internal static class Program
 {
@@ -299,12 +299,12 @@ internal static class Program
         var settingsVm = new SettingsViewModel(cfg, null);
         Check(settingsVm.Pages.Count == 6, "Должны создаваться все 6 страниц настроек");
 
-        _ = new LiteMonitor.src.UI.Wpf.Views.Settings.MainPanelPageView { DataContext = settingsVm.Pages[0] };
-        _ = new LiteMonitor.src.UI.Wpf.Views.Settings.TaskbarPageView { DataContext = settingsVm.Pages[1] };
-        _ = new LiteMonitor.src.UI.Wpf.Views.Settings.MonitorPageView { DataContext = settingsVm.Pages[2] };
-        _ = new LiteMonitor.src.UI.Wpf.Views.Settings.ThresholdPageView { DataContext = settingsVm.Pages[3] };
-        _ = new LiteMonitor.src.UI.Wpf.Views.Settings.SystemPageView { DataContext = settingsVm.Pages[4] };
-        _ = new LiteMonitor.src.UI.Wpf.Views.Settings.PluginPageView { DataContext = settingsVm.Pages[5] };
+        _ = new PCMonitoring.src.UI.Wpf.Views.Settings.MainPanelPageView { DataContext = settingsVm.Pages[0] };
+        _ = new PCMonitoring.src.UI.Wpf.Views.Settings.TaskbarPageView { DataContext = settingsVm.Pages[1] };
+        _ = new PCMonitoring.src.UI.Wpf.Views.Settings.MonitorPageView { DataContext = settingsVm.Pages[2] };
+        _ = new PCMonitoring.src.UI.Wpf.Views.Settings.ThresholdPageView { DataContext = settingsVm.Pages[3] };
+        _ = new PCMonitoring.src.UI.Wpf.Views.Settings.SystemPageView { DataContext = settingsVm.Pages[4] };
+        _ = new PCMonitoring.src.UI.Wpf.Views.Settings.PluginPageView { DataContext = settingsVm.Pages[5] };
         _ = new SettingsWindow(settingsVm);
 
         _ = new ThemeEditorWindow();
@@ -320,7 +320,7 @@ internal static class Program
         _ = new TooltipWindow();
 
         // Force WPF OnRender pass for the theme preview / panel surface.
-        var preview = new LiteMonitor.src.UI.Wpf.Views.ThemePreviewControl();
+        var preview = new PCMonitoring.src.UI.Wpf.Views.ThemePreviewControl();
         preview.SetTheme(ThemeManager.Current);
         preview.Measure(new System.Windows.Size(320, 700));
         preview.Arrange(new System.Windows.Rect(0, 0, 320, 700));
@@ -328,7 +328,7 @@ internal static class Program
         var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(260, 400, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
         bitmap.Render(preview);
 
-        using (var tray = new LiteMonitor.src.UI.Wpf.Services.TrayIconService())
+        using (var tray = new PCMonitoring.src.UI.Wpf.Services.TrayIconService())
         {
             tray.Initialize(false);
         }

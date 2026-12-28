@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
-namespace LiteMonitor.src.Plugins
+namespace PCMonitoring.src.Plugins
 {
     // ==========================================
 

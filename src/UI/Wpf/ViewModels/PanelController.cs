@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Threading;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.SystemServices;
-using LiteMonitor.src.SystemServices.InfoService;
-using LiteMonitor.src.UI.Wpf.Services;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.SystemServices;
+using PCMonitoring.src.SystemServices.InfoService;
+using PCMonitoring.src.UI.Wpf.Services;
 using Point = System.Windows.Point;
 
-namespace LiteMonitor.src.UI.Wpf.ViewModels
+namespace PCMonitoring.src.UI.Wpf.ViewModels
 {
     /// <summary>
     /// Keeps the monitoring data (from HardwareMonitor), groups/columns and WPF layout snapshot in sync.

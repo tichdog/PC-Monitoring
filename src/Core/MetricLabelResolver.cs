@@ -1,6 +1,6 @@
-using LiteMonitor.src.SystemServices.InfoService;
+using PCMonitoring.src.SystemServices.InfoService;
 
-namespace LiteMonitor.src.Core
+namespace PCMonitoring.src.Core
 {
     public static class MetricLabelResolver
     {

@@ -6,11 +6,11 @@ using System.IO.Compression;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using LiteMonitor.src.Core;
+using PCMonitoring.src.Core;
 using Debug = System.Diagnostics.Debug;
-using LiteMonitor;
+using PCMonitoring;
 
-namespace LiteMonitor.src.SystemServices
+namespace PCMonitoring.src.SystemServices
 {
     public class DriverInstaller
     {

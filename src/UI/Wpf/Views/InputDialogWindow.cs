@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using LiteMonitor.src.UI.Wpf.Services;
+using PCMonitoring.src.UI.Wpf.Services;
 using TextBox = System.Windows.Controls.TextBox;
 using Button = System.Windows.Controls.Button;
 using Brushes = System.Windows.Media.Brushes;
@@ -10,7 +10,7 @@ using Orientation = System.Windows.Controls.Orientation;
 using HAlign = System.Windows.HorizontalAlignment;
 using VAlign = System.Windows.VerticalAlignment;
 
-namespace LiteMonitor.src.UI.Wpf.Views
+namespace PCMonitoring.src.UI.Wpf.Views
 {
     public sealed class InputDialogWindow : Window
     {

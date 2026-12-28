@@ -2,11 +2,11 @@ using System;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.SystemServices;
-using LiteMonitor.src.UI.Wpf.Services;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.SystemServices;
+using PCMonitoring.src.UI.Wpf.Services;
 
-namespace LiteMonitor
+namespace PCMonitoring
 {
     public partial class CleanMemoryWindow : Window
     {

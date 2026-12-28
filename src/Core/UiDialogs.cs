@@ -1,7 +1,7 @@
 using System;
 using System.Threading.Tasks;
 
-namespace LiteMonitor
+namespace PCMonitoring
 {
     public class DownloadContext
     {
@@ -13,7 +13,7 @@ namespace LiteMonitor
     }
 }
 
-namespace LiteMonitor.src.Core
+namespace PCMonitoring.src.Core
 {
     public enum UiMessageKind
     {

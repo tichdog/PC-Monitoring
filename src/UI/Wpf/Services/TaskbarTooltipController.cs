@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Threading;
-using LiteMonitor.src.Core;
-using LiteMonitor.src.UI.Wpf.ViewModels;
-using LiteMonitor.src.UI.Wpf.Win32;
-using static LiteMonitor.src.UI.Wpf.Win32.NativeMethods;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.UI.Wpf.ViewModels;
+using PCMonitoring.src.UI.Wpf.Win32;
+using static PCMonitoring.src.UI.Wpf.Win32.NativeMethods;
 
-namespace LiteMonitor.src.UI.Wpf.Services
+namespace PCMonitoring.src.UI.Wpf.Services
 {
     public sealed class TaskbarTooltipController : IDisposable
     {
