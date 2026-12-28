@@ -179,10 +179,8 @@ namespace LiteMonitor.src.Core.Actions
 
         public static void ApplyMonitorLayout(UIController? ui, MainForm form, bool rebuildMenus = true)
         {
-
-
+            HardwareMonitor.Instance?.SyncDeviceMonitorItems();
             HardwareMonitor.Instance?.RefreshHardwareConfig();
-
 
             ui?.RebuildLayout();
 

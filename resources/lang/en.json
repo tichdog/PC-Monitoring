@@ -231,6 +231,7 @@
     "Refresh": "Rate",
     "IgnoreSMBTraffic": "Ignore SMB Traffic",
     "MemoryDisplayMode": "RAM Display",
+    "ShowAllDevices": "Show all devices",
     "UsedOfMax": "Used / Max",
     "MaxSize": "Max",
 

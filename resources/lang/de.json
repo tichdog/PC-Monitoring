@@ -231,6 +231,7 @@
     "Refresh": "Rate",
     "IgnoreSMBTraffic": "SMB ignorieren",
     "MemoryDisplayMode": "RAM Anzeige",
+    "ShowAllDevices": "Alle Ger?te anzeigen",
     "UsedOfMax": "Belegt / Max",
     "MaxSize": "Maximum",
 

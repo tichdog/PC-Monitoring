@@ -119,6 +119,7 @@ namespace LiteMonitor
             new ConcurrentDictionary<string, float>(StringComparer.OrdinalIgnoreCase);
 
         public int MemoryDisplayMode { get; set; } = 1;
+        public bool ShowAllDevices { get; set; } = false;
 
 
         [JsonIgnore] public static float DetectedRamTotalGB { get; set; } = 0;

@@ -281,6 +281,7 @@ namespace LiteMonitor
         }
 
         private bool _busy = false;
+        private long _lastDeviceSyncTick = 0;
 
         private async void Tick()
         {
@@ -290,6 +291,17 @@ namespace LiteMonitor
             try
             {
                 await Task.Run(() => _mon.UpdateAll());
+
+                long nowTick = Environment.TickCount64;
+                if (nowTick - _lastDeviceSyncTick > 2000)
+                {
+                    _lastDeviceSyncTick = nowTick;
+                    if (_mon.SyncDeviceMonitorItems())
+                    {
+                        RebuildLayout();
+                        if (_form is MainForm mf) mf.RebuildMenus();
+                    }
+                }
 
 
                 foreach (var g in _groups)

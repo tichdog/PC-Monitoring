@@ -450,20 +450,22 @@ namespace LiteMonitor.src.Core
         {
             var cfg = Settings.Load();
             float max = 1.0f;
+            bool isGpu = key.StartsWith("GPU", StringComparison.OrdinalIgnoreCase);
+            bool isCpu = key.StartsWith("CPU", StringComparison.OrdinalIgnoreCase);
 
-            if (key == "CPU.Clock") max = cfg.RecordedMaxCpuClock;
-            else if (key == "CPU.Power") max = cfg.RecordedMaxCpuPower;
-            else if (key == "GPU.Clock") max = cfg.RecordedMaxGpuClock;
-            else if (key == "GPU.Power") max = cfg.RecordedMaxGpuPower;
-            else if (key == "CPU.Fan") max = cfg.RecordedMaxCpuFan;
-            else if (key == "CPU.Pump") max = cfg.RecordedMaxCpuPump;
-            else if (key == "CASE.Fan") max = cfg.RecordedMaxChassisFan;
-            else if (key == "GPU.Fan") max = cfg.RecordedMaxGpuFan;
-            else if (key == "FPS") max = cfg.RecordedMaxFps;
-            else if (key == "CPU.Voltage") max = 1.6f;
-            else if (key == "BAT.Power") max = 100f;
-            else if (key == "BAT.Voltage") max = 20f;
-            else if (key == "BAT.Current") max = 5f;
+            if (key.Equals("CPU.Clock", StringComparison.OrdinalIgnoreCase) || (isCpu && key.EndsWith(".Clock", StringComparison.OrdinalIgnoreCase))) max = cfg.RecordedMaxCpuClock;
+            else if (key.Equals("CPU.Power", StringComparison.OrdinalIgnoreCase) || (isCpu && key.EndsWith(".Power", StringComparison.OrdinalIgnoreCase))) max = cfg.RecordedMaxCpuPower;
+            else if (key.Equals("GPU.Clock", StringComparison.OrdinalIgnoreCase) || (isGpu && key.EndsWith(".Clock", StringComparison.OrdinalIgnoreCase))) max = cfg.RecordedMaxGpuClock;
+            else if (key.Equals("GPU.Power", StringComparison.OrdinalIgnoreCase) || (isGpu && key.EndsWith(".Power", StringComparison.OrdinalIgnoreCase))) max = cfg.RecordedMaxGpuPower;
+            else if (key.Equals("CPU.Fan", StringComparison.OrdinalIgnoreCase) || (isCpu && key.EndsWith(".Fan", StringComparison.OrdinalIgnoreCase))) max = cfg.RecordedMaxCpuFan;
+            else if (key.Equals("CPU.Pump", StringComparison.OrdinalIgnoreCase) || (isCpu && key.EndsWith(".Pump", StringComparison.OrdinalIgnoreCase))) max = cfg.RecordedMaxCpuPump;
+            else if (key.Equals("CASE.Fan", StringComparison.OrdinalIgnoreCase)) max = cfg.RecordedMaxChassisFan;
+            else if (key.Equals("GPU.Fan", StringComparison.OrdinalIgnoreCase) || (isGpu && key.EndsWith(".Fan", StringComparison.OrdinalIgnoreCase))) max = cfg.RecordedMaxGpuFan;
+            else if (key.Equals("FPS", StringComparison.OrdinalIgnoreCase)) max = cfg.RecordedMaxFps;
+            else if (key.Equals("CPU.Voltage", StringComparison.OrdinalIgnoreCase) || (isCpu && key.EndsWith(".Voltage", StringComparison.OrdinalIgnoreCase))) max = 1.6f;
+            else if (key.Equals("BAT.Power", StringComparison.OrdinalIgnoreCase)) max = 100f;
+            else if (key.Equals("BAT.Voltage", StringComparison.OrdinalIgnoreCase)) max = 20f;
+            else if (key.Equals("BAT.Current", StringComparison.OrdinalIgnoreCase)) max = 5f;
 
             if (max < 1) max = 1;
             double pct = val / max;

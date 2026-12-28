@@ -200,7 +200,7 @@ namespace LiteMonitor.src.SystemServices
 
                         if (IsGpu(hw) && requirements.NeedGpu)
                         {
-                            if (!requirements.ForceAll && !ShouldUpdateGpuHardware(hw)) continue;
+                            if (!requirements.ForceAll && !requirements.NeedDeviceGpu && !ShouldUpdateGpuHardware(hw)) continue;
 
                             try
                             {
@@ -227,6 +227,10 @@ namespace LiteMonitor.src.SystemServices
                         if (hw.HardwareType == HardwareType.Storage && requirements.NeedDisk)
                         {
                             _diskManager.ProcessUpdate(hw, _cfg, isSlowScanTick, needDiskBgScan);
+                            if (requirements.NeedDeviceDisk)
+                            {
+                                try { hw.Update(); } catch { }
+                            }
                             continue;
                         }
 
@@ -281,6 +285,19 @@ namespace LiteMonitor.src.SystemServices
         }
 
         public void CleanMemory(Action<int>? onProgress = null) => SystemOptimizer.CleanMemory(onProgress);
+
+        public bool SyncDeviceMonitorItems()
+        {
+            try
+            {
+                lock (_lock)
+                {
+                    if (_isOpening || _computer.Hardware.Count == 0) return false;
+                    return DeviceMonitorSyncService.Sync(_computer, _cfg, saveIfChanged: true);
+                }
+            }
+            catch { return false; }
+        }
 
         public void Dispose()
         {
@@ -426,39 +443,32 @@ namespace LiteMonitor.src.SystemServices
             return timeDelta;
         }
 
-        private (bool ForceAll, bool NeedCpu, bool NeedGpu, bool NeedMem, bool NeedNet, bool NeedDisk, bool NeedBat, bool NeedMobo, double TimeDelta) CheckUpdateRequirements()
+        private (bool ForceAll, bool NeedCpu, bool NeedGpu, bool NeedMem, bool NeedNet, bool NeedDisk, bool NeedBat, bool NeedMobo, bool NeedDeviceGpu, bool NeedDeviceDisk, double TimeDelta) CheckUpdateRequirements()
         {
-
-
 
             bool useCounter = _cfg.UseWinPerCounters && _perfCounterManager.IsInitialized;
 
-
-
             bool forceAll = _cfg.WebServerEnabled;
 
+            bool needDeviceGpu = _cfg.MonitorItems.Any(x =>
+                (x.VisibleInPanel || x.VisibleInTaskbar) && DeviceKeys.IsDeviceKey(x.Key, "GPU"));
+            bool needDeviceDisk = _cfg.MonitorItems.Any(x =>
+                (x.VisibleInPanel || x.VisibleInTaskbar) && DeviceKeys.IsDeviceKey(x.Key, "DISK"));
 
             bool needCpu = forceAll || _cfg.IsAnyEnabled("CPU");
 
-
-            bool needGpu = forceAll || _cfg.IsAnyEnabled("GPU");
-
+            bool needGpu = forceAll || _cfg.IsAnyEnabled("GPU") || needDeviceGpu;
 
             bool needMem = forceAll || (_cfg.IsAnyEnabled("MEM") && !useCounter);
 
-
             bool needNet = forceAll || _cfg.IsAnyEnabled("NET") || _cfg.IsAnyEnabled("DATA");
 
-
             bool needBat = forceAll || _cfg.IsAnyEnabled("BAT");
-
-
 
             bool needDiskTemp = _cfg.IsAnyEnabled("DISK.Temp");
             bool hasSpecificDisk = !string.IsNullOrEmpty(_cfg.PreferredDisk);
             bool needDiskSpeed = _cfg.IsAnyEnabled("DISK") && (!useCounter || hasSpecificDisk);
-            bool needDisk = forceAll || needDiskSpeed || needDiskTemp;
-
+            bool needDisk = forceAll || needDiskSpeed || needDiskTemp || needDeviceDisk;
 
             bool needMobo = forceAll ||
                 _cfg.IsAnyEnabled("MOBO") ||
@@ -466,7 +476,7 @@ namespace LiteMonitor.src.SystemServices
                 _cfg.IsAnyEnabled("CPU.Pump") ||
                 _cfg.IsAnyEnabled("CASE.Fan");
 
-            return (forceAll, needCpu, needGpu, needMem, needNet, needDisk, needBat, needMobo, 0);
+            return (forceAll, needCpu, needGpu, needMem, needNet, needDisk, needBat, needMobo, needDeviceGpu, needDeviceDisk, 0);
         }
 
         private void ReloadComputerSafe()

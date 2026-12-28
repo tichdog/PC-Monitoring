@@ -167,6 +167,9 @@ namespace LiteMonitor.src.UI.SettingsPage
             );
 
 
+            group.AddToggle(this, "Menu.ShowAllDevices", () => Config?.ShowAllDevices ?? false,
+                v => { if (Config != null) Config.ShowAllDevices = v; });
+
             _cbDisk = (LiteComboBox)group.AddCombo(this, "Menu.DiskSource", new List<string> { strAuto },
                 () => Config?.PreferredDisk ?? strAuto,
                 v => { if(Config!=null) Config.PreferredDisk = (v == strAuto ? "" : v); });

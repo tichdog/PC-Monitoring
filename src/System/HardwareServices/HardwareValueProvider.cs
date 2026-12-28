@@ -28,6 +28,8 @@ namespace LiteMonitor.src.SystemServices
 
 
         private Dictionary<string, ISensor> _manualSensorCache = new();
+        private Dictionary<string, IHardware> _deviceHardware = new(StringComparer.OrdinalIgnoreCase);
+        private Dictionary<string, Dictionary<string, ISensor>> _deviceSensors = new(StringComparer.OrdinalIgnoreCase);
 
         private const float AutoMoboTempHardMax = 95f;
         private const float ManualMoboTempHardMax = 125f;
@@ -132,6 +134,7 @@ namespace LiteMonitor.src.SystemServices
                 _manualSensorCache = newCache;
                 _tickCache.Clear();
                 _componentProcessor.ClearCache();
+                RebuildDeviceCachesLocked();
             }
         }
 
@@ -179,6 +182,8 @@ namespace LiteMonitor.src.SystemServices
             lock (_lock)
             {
                 _manualSensorCache.Clear();
+                _deviceHardware.Clear();
+                _deviceSensors.Clear();
                 _tickCache.Clear();
                 _componentProcessor.ClearCache();
             }
@@ -277,7 +282,18 @@ namespace LiteMonitor.src.SystemServices
 
                 if (_tickCache.TryGetValue(key, out float cachedVal)) return cachedVal;
 
-
+                if (DeviceKeys.TryParse(key, out string devPrefix, out string devToken, out string devMetric))
+                {
+                    float? deviceResult = GetDeviceValue(key, devPrefix, devToken, devMetric);
+                    if (deviceResult.HasValue)
+                    {
+                        _lastValidMap[key] = deviceResult.Value;
+                        _tickCache[key] = deviceResult.Value;
+                        return deviceResult.Value;
+                    }
+                    if (_lastValidMap.TryGetValue(key, out float lastDeviceVal)) return lastDeviceVal;
+                    return null;
+                }
 
 
                 float? result = null;
@@ -563,6 +579,157 @@ namespace LiteMonitor.src.SystemServices
                    last <= max
                 ? last
                 : null;
+        }
+
+        private void RebuildDeviceCachesLocked()
+        {
+            var hardware = new Dictionary<string, IHardware>(StringComparer.OrdinalIgnoreCase);
+            var sensors = new Dictionary<string, Dictionary<string, ISensor>>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var hw in _computer.Hardware)
+            {
+                if (HardwareScanner.IsGpuHardware(hw))
+                {
+                    string lookup = DeviceKeys.MakeLookupKey("GPU", DeviceKeys.GetToken(hw));
+                    hardware[lookup] = hw;
+                    var map = new Dictionary<string, ISensor>(StringComparer.OrdinalIgnoreCase);
+                    foreach (var s in hw.Sensors)
+                    {
+                        string? matched = SensorMatcher.Match(hw, s);
+                        if (!string.IsNullOrEmpty(matched) && matched.StartsWith("GPU.", StringComparison.OrdinalIgnoreCase))
+                        {
+                            string m = matched.Substring(4);
+                            if (!map.ContainsKey(m) || (m == "Temp" && SensorMap.Has(s.Name, "core") && !SensorMap.Has(map[m].Name, "core")))
+                                map[m] = s;
+                        }
+                        if (s.SensorType == SensorType.Fan || s.SensorType == SensorType.Control)
+                        {
+                            if (!map.ContainsKey("Fan")) map["Fan"] = s;
+                        }
+                        if (s.SensorType == SensorType.Clock && !map.ContainsKey("Clock") &&
+                            (SensorMap.Has(s.Name, "core") || SensorMap.Has(s.Name, "gpu") || SensorMap.Has(s.Name, "graphics")))
+                        {
+                            map["Clock"] = s;
+                        }
+                        if (s.SensorType == SensorType.Power && !map.ContainsKey("Power"))
+                        {
+                            map["Power"] = s;
+                        }
+                    }
+                    sensors[lookup] = map;
+                }
+                else if (hw.HardwareType == HardwareType.Storage)
+                {
+                    string lookup = DeviceKeys.MakeLookupKey("DISK", DeviceKeys.GetToken(hw));
+                    hardware[lookup] = hw;
+                    var map = new Dictionary<string, ISensor>(StringComparer.OrdinalIgnoreCase);
+                    var temp = DiskManager.FindBestTempSensor(hw);
+                    if (temp != null) map["Temp"] = temp;
+                    foreach (var s in hw.Sensors)
+                    {
+                        if (s.SensorType != SensorType.Throughput) continue;
+                        if (SensorMap.Has(s.Name, "read") && !map.ContainsKey("Read")) map["Read"] = s;
+                        if (SensorMap.Has(s.Name, "write") && !map.ContainsKey("Write")) map["Write"] = s;
+                    }
+                    sensors[lookup] = map;
+                }
+                else if (hw.HardwareType == HardwareType.Cpu)
+                {
+                    hardware[DeviceKeys.MakeLookupKey("CPU", DeviceKeys.GetToken(hw))] = hw;
+                }
+            }
+
+            _deviceHardware = hardware;
+            _deviceSensors = sensors;
+        }
+
+        private static float? ReadSensorValue(ISensor? sensor)
+        {
+            if (sensor?.Value is float v && !float.IsNaN(v) && !float.IsInfinity(v)) return v;
+            return null;
+        }
+
+        private float? GetDeviceValue(string key, string prefix, string token, string metric)
+        {
+            string lookup = DeviceKeys.MakeLookupKey(prefix, token);
+            if (!_deviceHardware.TryGetValue(lookup, out var hw)) return null;
+
+            if (prefix.Equals("GPU", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!_deviceSensors.TryGetValue(lookup, out var map)) return null;
+                if (metric.Equals("VRAM", StringComparison.OrdinalIgnoreCase))
+                {
+                    float? used = ReadSensorValue(map.TryGetValue("VRAM.Used", out var su) ? su : null);
+                    float? total = ReadSensorValue(map.TryGetValue("VRAM.Total", out var st) ? st : null);
+                    if (used.HasValue && total.HasValue && total.Value > 0f)
+                    {
+                        double totalGB = total.Value > 10485760f
+                            ? total.Value / 1073741824.0
+                            : total.Value / 1024.0;
+                        if (totalGB > 0) Settings.DetectedGpuVramTotalsByKey[key] = (float)totalGB;
+                        return used.Value / total.Value * 100f;
+                    }
+                    return ReadSensorValue(map.TryGetValue("VRAM.Load", out var sl) ? sl : null);
+                }
+                if (map.TryGetValue(metric, out var s)) return ReadSensorValue(s);
+                return null;
+            }
+
+            if (prefix.Equals("DISK", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!_deviceSensors.TryGetValue(lookup, out var map)) return null;
+                if (map.TryGetValue(metric, out var s)) return ReadSensorValue(s);
+                return null;
+            }
+
+            if (prefix.Equals("CPU", StringComparison.OrdinalIgnoreCase))
+            {
+                return ReadCpuDeviceValue(hw, metric);
+            }
+            return null;
+        }
+
+        private float? ReadCpuDeviceValue(IHardware hw, string metric)
+        {
+            if (metric.Equals("Load", StringComparison.OrdinalIgnoreCase))
+            {
+                double sum = 0; int count = 0;
+                foreach (var s in hw.Sensors)
+                {
+                    if (s.SensorType != SensorType.Load) continue;
+                    if (SensorMap.Has(s.Name, "Core") && SensorMap.Has(s.Name, "#") &&
+                        !SensorMap.Has(s.Name, "Total") && !SensorMap.Has(s.Name, "SOC") &&
+                        !SensorMap.Has(s.Name, "Max") && !SensorMap.Has(s.Name, "Average"))
+                    {
+                        float? v = ReadSensorValue(s);
+                        if (v.HasValue) { sum += v.Value; count++; }
+                    }
+                }
+                if (count > 0) return (float)(sum / count);
+                foreach (var s in hw.Sensors)
+                {
+                    if (s.SensorType == SensorType.Load && (SensorMap.Has(s.Name, "total") || SensorMap.Has(s.Name, "package")))
+                    {
+                        float? v = ReadSensorValue(s);
+                        if (v.HasValue) return v;
+                    }
+                }
+                return null;
+            }
+
+            if (metric.Equals("Temp", StringComparison.OrdinalIgnoreCase))
+            {
+                float? max = null;
+                foreach (var s in hw.Sensors)
+                {
+                    if (s.SensorType != SensorType.Temperature) continue;
+                    if (SensorMap.Has(s.Name, "Distance") || SensorMap.Has(s.Name, "Average") || SensorMap.Has(s.Name, "Max")) continue;
+                    float? v = ReadSensorValue(s);
+                    if (v.HasValue && v.Value > 0 && (!max.HasValue || v.Value > max.Value)) max = v;
+                }
+                return max;
+            }
+            return null;
         }
 
         public void Dispose()

@@ -232,6 +232,7 @@
     "Refresh": "重新整理頻率",
     "IgnoreSMBTraffic": "不統計局域網SMB流量",
     "MemoryDisplayMode": "記憶體/顯示記憶體顯示",
+    "ShowAllDevices": "??????",
     "UsedOfMax": "?? / ??",
     "MaxSize": "???",
 

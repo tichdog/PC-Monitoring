@@ -260,7 +260,10 @@ namespace LiteMonitor
                     // 1. Is it a standard item?
                     if (whitelist.Contains(item.Key)) continue;
 
-                    // 2. Is it a valid Plugin item?
+                    // 2. Is it a device item (GPU.<id>.*, DISK.<id>.*, CPU.<id>.*)?
+                    if (DeviceKeys.IsAnyDeviceKey(item.Key)) continue;
+
+                    // 3. Is it a valid Plugin item?
 
                     if (item.Key.StartsWith("DASH.", StringComparison.OrdinalIgnoreCase))
                     {
@@ -321,7 +324,7 @@ namespace LiteMonitor
 
 
             migratedList.AddRange(settings.MonitorItems
-                .Where(x => x.Key.StartsWith("DASH.", StringComparison.OrdinalIgnoreCase) && !standardKeys.Contains(x.Key))
+                .Where(x => (x.Key.StartsWith("DASH.", StringComparison.OrdinalIgnoreCase) || DeviceKeys.IsAnyDeviceKey(x.Key)) && !standardKeys.Contains(x.Key))
                 .Select(x => {
                     if (x.TaskbarSortIndex == 0) x.TaskbarSortIndex = x.SortIndex;
                     return x;

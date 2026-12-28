@@ -234,6 +234,7 @@
     "Refresh": "刷新频率",
     "IgnoreSMBTraffic": "不统计局域网SMB流量",
     "MemoryDisplayMode": "内存/显存显示",
+    "ShowAllDevices": "??????",
     "UsedOfMax": "?? / ??",
     "MaxSize": "???",
     
