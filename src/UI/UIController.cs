@@ -33,8 +33,95 @@ namespace LiteMonitor
 
         public bool IsLayoutHorizontal => _hxLayout != null;
 
+        public enum HitKind { None, Item, GroupTitle, MainTitle }
+
+        public sealed class HitResult
+        {
+            public HitKind Kind { get; set; }
+            public MonitorItemConfig? Config { get; set; }
+            public string Label { get; set; } = "";
+            public string GroupKey { get; set; } = "";
+            public string GroupLabel { get; set; } = "";
+            public bool TaskbarMode { get; set; }
+        }
+
         public List<Column> GetTaskbarColumns() => _hxColsTaskbar;
         public List<GroupLayoutInfo> GetMainGroups() => _groups;
+
+        public HitResult? HitTest(Point point, bool taskbarMode = false)
+        {
+            if (taskbarMode || _cfg.HorizontalMode)
+            {
+                var cols = taskbarMode ? _hxColsTaskbar : _hxColsHorizontal;
+                foreach (var col in cols)
+                {
+                    HitResult? TryItem(MetricItem? item, Rectangle rc)
+                    {
+                        if (item == null || rc.IsEmpty || !rc.Contains(point)) return null;
+                        var config = item.BoundConfig;
+                        return new HitResult
+                        {
+                            Kind = HitKind.Item,
+                            Config = config,
+                            Label = !string.IsNullOrEmpty(item.Label) ? item.Label : item.Key,
+                            GroupKey = config?.UIGroup ?? "",
+                            GroupLabel = config != null ? GetGroupDisplayName(config.UIGroup) : "",
+                            TaskbarMode = taskbarMode
+                        };
+                    }
+
+                    var hit = TryItem(col.Top, col.BoundsTop) ?? TryItem(col.Bottom, col.BoundsBottom);
+                    if (hit != null) return hit;
+                }
+                return null;
+            }
+
+            foreach (var gr in _groups)
+            {
+                foreach (var it in gr.Items)
+                {
+                    if (!it.Bounds.Contains(point)) continue;
+                    return new HitResult
+                    {
+                        Kind = HitKind.Item,
+                        Config = it.BoundConfig,
+                        Label = !string.IsNullOrEmpty(it.Label) ? it.Label : it.Key,
+                        GroupKey = gr.GroupName,
+                        GroupLabel = !string.IsNullOrEmpty(gr.Label) ? gr.Label : gr.GroupName,
+                        TaskbarMode = false
+                    };
+                }
+
+                var titleRect = UIRenderer.GetGroupTitleRect(gr, ThemeManager.Current);
+                if (!gr.Bounds.IsEmpty && titleRect.Contains(point))
+                {
+                    return new HitResult
+                    {
+                        Kind = HitKind.GroupTitle,
+                        GroupKey = gr.GroupName,
+                        GroupLabel = !string.IsNullOrEmpty(gr.Label) ? gr.Label : gr.GroupName,
+                        TaskbarMode = false
+                    };
+                }
+            }
+
+            if (Settings.Load().ShowMainTitle)
+            {
+                var mainRect = UIRenderer.GetMainTitleRect(ThemeManager.Current);
+                if (mainRect.Contains(point))
+                    return new HitResult { Kind = HitKind.MainTitle };
+            }
+
+            return null;
+        }
+
+        private string GetGroupDisplayName(string groupKey)
+        {
+            if (_cfg.GroupAliases.TryGetValue(groupKey, out var alias) && !string.IsNullOrEmpty(alias))
+                return alias;
+            string name = LanguageManager.T(UIUtils.Intern("Groups." + groupKey));
+            return string.IsNullOrEmpty(name) || name == "Groups." + groupKey ? groupKey : name;
+        }
 
         public UIController(Settings cfg, Form form)
         {
@@ -307,6 +394,7 @@ namespace LiteMonitor
                     if (_cfg.GroupAliases.ContainsKey(currentGroupKey)) gName = _cfg.GroupAliases[currentGroupKey];
 
                     gr.Label = gName;
+                    gr.HideTitle = _cfg.HiddenGroupTitles.Any(g => g.Equals(currentGroupKey, StringComparison.OrdinalIgnoreCase));
                     _groups.Add(gr);
                     currentGroupList = new List<MetricItem>();
                 }
@@ -355,6 +443,7 @@ namespace LiteMonitor
                  if (_cfg.GroupAliases.ContainsKey(currentGroupKey)) gName = _cfg.GroupAliases[currentGroupKey];
 
                 gr.Label = gName;
+                gr.HideTitle = _cfg.HiddenGroupTitles.Any(g => g.Equals(currentGroupKey, StringComparison.OrdinalIgnoreCase));
                 _groups.Add(gr);
             }
         }

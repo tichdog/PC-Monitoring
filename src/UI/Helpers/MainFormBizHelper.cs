@@ -22,6 +22,7 @@ namespace LiteMonitor.src.UI.Helpers
         private readonly UIController _ui;
         private readonly MainFormWinHelper _winHelper;
         private readonly NotifyIcon _tray;
+        private ContextMenuStrip? _currentMenu;
 
 
         private System.Windows.Forms.Timer? _autoHideTimer;
@@ -35,6 +36,7 @@ namespace LiteMonitor.src.UI.Helpers
 
         public bool IsHidden => _isHidden;
         public bool IsDragging { get; set; } = false;
+        public bool IsMenuOpen => _currentMenu != null && !_currentMenu.IsDisposed && _currentMenu.Visible;
 
         public MainFormBizHelper(Form form, Settings cfg, UIController ui, MainFormWinHelper winHelper)
         {
@@ -109,7 +111,7 @@ namespace LiteMonitor.src.UI.Helpers
         {
             if (!_cfg.AutoHide) return;
             if (!_form.Visible) return;
-            if (IsDragging || _form.ContextMenuStrip?.Visible == true) return;
+            if (IsDragging || IsMenuOpen) return;
             if (DateTime.Now < _keepVisibleUntil) return;
 
             var center = new Point(_form.Left + _form.Width / 2, _form.Top + _form.Height / 2);
@@ -168,7 +170,7 @@ namespace LiteMonitor.src.UI.Helpers
                 if (e.Button == MouseButtons.Right)
                 {
                     MainFormWinHelper.ActivateWindow(_form.Handle);
-                    _form.ContextMenuStrip?.Show(Cursor.Position);
+                    ShowMainMenu(Cursor.Position, null);
                 }
             };
 
@@ -184,13 +186,24 @@ namespace LiteMonitor.src.UI.Helpers
 
         public void RebuildMenus()
         {
-            if (_form.ContextMenuStrip != null)
+            if (_currentMenu != null)
             {
-                _form.ContextMenuStrip.Dispose();
-                _form.ContextMenuStrip = null;
+                _currentMenu.Dispose();
+                _currentMenu = null;
             }
-            _form.ContextMenuStrip = MenuManager.Build((MainForm)_form, _cfg, _ui);
+            _form.ContextMenuStrip = null;
             UIUtils.ClearBrushCache();
+        }
+
+        public void ShowMainMenu(Point screenPosition, UIController.HitResult? hit)
+        {
+            if (_currentMenu != null)
+            {
+                _currentMenu.Dispose();
+                _currentMenu = null;
+            }
+            _currentMenu = MenuManager.Build((MainForm)_form, _cfg, _ui, null, hit);
+            _currentMenu.Show(screenPosition);
         }
 
         public void ShowNotification(string title, string text, ToolTipIcon icon)

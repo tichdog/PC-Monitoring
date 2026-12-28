@@ -145,7 +145,7 @@ namespace LiteMonitor
                 _currentMenu = null;
             }
 
-            _currentMenu = MenuManager.Build(_mainForm, _cfg, _ui, "Taskbar");
+            _currentMenu = MenuManager.Build(_mainForm, _cfg, _ui, "Taskbar", _ui.HitTest(PointToClient(Cursor.Position), taskbarMode: true));
 
             TaskbarWinHelper.ActivateWindow(this.Handle);
             _currentMenu.Show(Cursor.Position);

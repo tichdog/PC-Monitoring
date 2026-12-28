@@ -105,6 +105,9 @@ namespace LiteMonitor
         public int MainFormDoubleClickAction { get; set; } = 0;
         public int TaskbarDoubleClickAction { get; set; } = 0;
 
+        public bool ShowMainTitle { get; set; } = true;
+        public List<string> HiddenGroupTitles { get; set; } = new List<string>();
+
 
         public const int MemoryModePercent = 0;
         public const int MemoryModeUsed = 1;

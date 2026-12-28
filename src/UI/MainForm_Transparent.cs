@@ -233,27 +233,31 @@ namespace LiteMonitor
             MouseUp += (_, e) =>
             {
                 if (e.Button == MouseButtons.Left)
+            {
+                if (_resizingWidth)
                 {
-                    if (_resizingWidth)
-                    {
-                        _resizingWidth = false;
-                        Capture = false;
-                        Cursor = Cursors.Default;
-                        _ui?.SetDragging(false);
-                        _uiDragging = false;
-                        _bizHelper.IsDragging = false;
-                        _cfg.Save();
-                        _bizHelper.ClampToScreen();
-                        _bizHelper.SavePos();
-                        return;
-                    }
+                    _resizingWidth = false;
+                    Capture = false;
+                    Cursor = Cursors.Default;
                     _ui?.SetDragging(false);
                     _uiDragging = false;
                     _bizHelper.IsDragging = false;
+                    _cfg.Save();
                     _bizHelper.ClampToScreen();
                     _bizHelper.SavePos();
+                    return;
                 }
-            };
+                _ui?.SetDragging(false);
+                _uiDragging = false;
+                _bizHelper.IsDragging = false;
+                _bizHelper.ClampToScreen();
+                _bizHelper.SavePos();
+            }
+            else if (e.Button == MouseButtons.Right)
+            {
+                _bizHelper.ShowMainMenu(Cursor.Position, _ui?.HitTest(e.Location));
+            }
+        };
             MouseLeave += (_, __) => { if (!_uiDragging && !_resizingWidth) Cursor = Cursors.Default; };
 
 

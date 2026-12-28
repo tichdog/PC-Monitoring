@@ -54,19 +54,28 @@ namespace LiteMonitor
             }
         }
 
+        public static Rectangle GetMainTitleRect(Theme t)
+        {
+            int titleH = t.FontTitle.Height;
+            int titlePadding = (int)(4 * t.Layout.LayoutScale);
+            return new Rectangle(t.Layout.Padding, t.Layout.Padding, t.Layout.Width - t.Layout.Padding * 2, titleH + titlePadding);
+        }
+
+        public static Rectangle GetGroupTitleRect(GroupLayoutInfo gr, Theme t)
+        {
+            int gp = t.Layout.GroupPadding;
+            int titleH = t.FontGroup.Height;
+            int titleY = gr.Bounds.Y - t.Layout.GroupTitleOffset - titleH;
+            int extraH = (int)(8 * t.Layout.LayoutScale);
+            return new Rectangle(gr.Bounds.X + gp, System.Math.Max(0, titleY - extraH / 2), gr.Bounds.Width - gp * 2, titleH + extraH);
+        }
+
         private static void DrawMainTitle(Graphics g, Theme t)
         {
+            if (!Settings.Load().ShowMainTitle) return;
             string title = LanguageManager.T("Title");
             if (string.IsNullOrEmpty(title) || title == "Title") return;
-
-
-            int titleH = t.FontTitle.Height;
-
-
-            int titlePadding = (int)(4 * t.Layout.LayoutScale);
-
-            var titleRect = new Rectangle(t.Layout.Padding, t.Layout.Padding, t.Layout.Width - t.Layout.Padding * 2, titleH + titlePadding);
-
+            var titleRect = GetMainTitleRect(t);
             TextRenderer.DrawText(g, title, t.FontTitle, titleRect,
                 ThemeManager.ParseColor(t.Color.TextTitle),
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
@@ -75,27 +84,11 @@ namespace LiteMonitor
         private static void DrawGroupBackground(Graphics g, GroupLayoutInfo gr, Theme t)
         {
             int gp = t.Layout.GroupPadding;
-
-
             UIUtils.FillRoundRect(g, gr.Bounds, t.Layout.GroupRadius, ThemeManager.ParseColor(t.Color.GroupBackground));
-
-
+            if (gr.HideTitle) return;
 
             string label = string.IsNullOrEmpty(gr.Label) ? gr.GroupName : gr.Label;
-
-            int titleH = t.FontGroup.Height;
-            int titleY = gr.Bounds.Y - t.Layout.GroupTitleOffset - titleH;
-
-
-
-
-            int extraH = (int)(8 * t.Layout.LayoutScale);
-
-
-            var rectTitle = new Rectangle(gr.Bounds.X + gp,
-                System.Math.Max(0, titleY - extraH / 2),
-                gr.Bounds.Width - gp * 2,
-                titleH + extraH);
+            var rectTitle = GetGroupTitleRect(gr, t);
 
             TextRenderer.DrawText(g, label, t.FontGroup, rectTitle,
                 ThemeManager.ParseColor(t.Color.TextGroup),

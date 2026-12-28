@@ -32,6 +32,7 @@ namespace LiteMonitor
             }
 
             if (s.GroupAliases == null) s.GroupAliases = new Dictionary<string, string>();
+            if (s.HiddenGroupTitles == null) s.HiddenGroupTitles = new List<string>();
 
             // 1. Check if new install
             if (s.MonitorItems == null || s.MonitorItems.Count == 0)

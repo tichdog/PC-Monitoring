@@ -19,11 +19,78 @@ namespace LiteMonitor
         /// <summary>
 
         /// </summary>
-        public static ContextMenuStrip Build(MainForm form, Settings cfg, UIController? ui, string targetPage = null)
+        public static ContextMenuStrip Build(MainForm form, Settings cfg, UIController? ui, string targetPage = null, UIController.HitResult? hit = null)
         {
             var menu = new ContextMenuStrip();
 
             bool isTaskbarMode = targetPage == "Taskbar";
+
+            if (hit != null)
+            {
+                if (hit.Kind == UIController.HitKind.Item && hit.Config != null)
+                {
+                    var cfgItem = cfg.MonitorItems.FirstOrDefault(x => x.Key.Equals(hit.Config.Key, StringComparison.OrdinalIgnoreCase)) ?? hit.Config;
+                    string itemLabel = string.IsNullOrEmpty(hit.Label) ? cfgItem.Key : hit.Label;
+                    var hideItem = new ToolStripMenuItem($"{LanguageManager.T("Menu.HideItem")}: {itemLabel}");
+                    hideItem.Click += (_, __) =>
+                    {
+                        if (isTaskbarMode) cfgItem.VisibleInTaskbar = false;
+                        else cfgItem.VisibleInPanel = false;
+                        cfg.Save();
+                        if (ui != null) AppActions.ApplyMonitorLayout(ui, form, rebuildMenus: false);
+                        else form.Invalidate();
+                    };
+                    menu.Items.Add(hideItem);
+
+                    if (!cfg.HorizontalMode && !string.IsNullOrEmpty(hit.GroupKey))
+                    {
+                        bool groupHidden = cfg.HiddenGroupTitles.Any(g => g.Equals(hit.GroupKey, StringComparison.OrdinalIgnoreCase));
+                        string groupLabel = string.IsNullOrEmpty(hit.GroupLabel) ? hit.GroupKey : hit.GroupLabel;
+                        string key = groupHidden ? "Menu.ShowGroupTitle" : "Menu.HideGroupTitle";
+                        var toggleGroupTitle = new ToolStripMenuItem($"{LanguageManager.T(key)}: {groupLabel}");
+                        toggleGroupTitle.Click += (_, __) =>
+                        {
+                            cfg.HiddenGroupTitles.RemoveAll(g => g.Equals(hit.GroupKey, StringComparison.OrdinalIgnoreCase));
+                            if (!groupHidden) cfg.HiddenGroupTitles.Add(hit.GroupKey);
+                            cfg.Save();
+                            ui?.RebuildLayout();
+                            form.Invalidate();
+                        };
+                        menu.Items.Add(toggleGroupTitle);
+                    }
+                    menu.Items.Add(new ToolStripSeparator());
+                }
+                else if (hit.Kind == UIController.HitKind.GroupTitle && !string.IsNullOrEmpty(hit.GroupKey))
+                {
+                    bool groupHidden = cfg.HiddenGroupTitles.Any(g => g.Equals(hit.GroupKey, StringComparison.OrdinalIgnoreCase));
+                    string groupLabel = string.IsNullOrEmpty(hit.GroupLabel) ? hit.GroupKey : hit.GroupLabel;
+                    string key = groupHidden ? "Menu.ShowGroupTitle" : "Menu.HideGroupTitle";
+                    var toggleGroupTitle = new ToolStripMenuItem($"{LanguageManager.T(key)}: {groupLabel}");
+                    toggleGroupTitle.Click += (_, __) =>
+                    {
+                        cfg.HiddenGroupTitles.RemoveAll(g => g.Equals(hit.GroupKey, StringComparison.OrdinalIgnoreCase));
+                        if (!groupHidden) cfg.HiddenGroupTitles.Add(hit.GroupKey);
+                        cfg.Save();
+                        ui?.RebuildLayout();
+                        form.Invalidate();
+                    };
+                    menu.Items.Add(toggleGroupTitle);
+                    menu.Items.Add(new ToolStripSeparator());
+                }
+                else if (hit.Kind == UIController.HitKind.MainTitle)
+                {
+                    var hideTitle = new ToolStripMenuItem(LanguageManager.T("Menu.HideTitle"));
+                    hideTitle.Click += (_, __) =>
+                    {
+                        cfg.ShowMainTitle = false;
+                        cfg.Save();
+                        ui?.RebuildLayout();
+                        form.Invalidate();
+                    };
+                    menu.Items.Add(hideTitle);
+                    menu.Items.Add(new ToolStripSeparator());
+                }
+            }
 
             // ==================================================================================
 
@@ -96,6 +163,36 @@ namespace LiteMonitor
             };
 
             modeRoot.DropDownItems.Add(taskbarMode);
+
+            if (!cfg.HorizontalMode)
+            {
+                var showTitle = new ToolStripMenuItem(LanguageManager.T("Menu.ShowTitle"))
+                {
+                    Checked = cfg.ShowMainTitle,
+                    CheckOnClick = true
+                };
+                showTitle.CheckedChanged += (_, __) =>
+                {
+                    cfg.ShowMainTitle = showTitle.Checked;
+                    cfg.Save();
+                    ui?.RebuildLayout();
+                    form.Invalidate();
+                };
+                modeRoot.DropDownItems.Add(showTitle);
+            }
+
+            if (cfg.HiddenGroupTitles.Count > 0)
+            {
+                var showGroupTitles = new ToolStripMenuItem($"{LanguageManager.T("Menu.ShowGroupTitle")} ({cfg.HiddenGroupTitles.Count})");
+                showGroupTitles.Click += (_, __) =>
+                {
+                    cfg.HiddenGroupTitles.Clear();
+                    cfg.Save();
+                    ui?.RebuildLayout();
+                    form.Invalidate();
+                };
+                modeRoot.DropDownItems.Add(showGroupTitles);
+            }
 
 
             // =========================================================

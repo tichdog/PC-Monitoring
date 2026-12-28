@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿using LiteMonitor.src.Core;
+﻿using LiteMonitor.src.Core;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -15,6 +15,7 @@ namespace LiteMonitor
         public string GroupName { get; set; }
 
         public string Label { get; set; } = "";
+        public bool HideTitle { get; set; } = false;
         public Rectangle Bounds { get; set; }
         public List<MetricItem> Items { get; set; }
 
@@ -57,7 +58,7 @@ namespace LiteMonitor
 
 
             string title = LanguageManager.T("Title");
-            if (!string.IsNullOrEmpty(title) && title != "Title")
+            if (Settings.Load().ShowMainTitle && !string.IsNullOrEmpty(title) && title != "Title")
                 y += rowH + _t.Layout.Padding;
 
 
