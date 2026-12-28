@@ -52,6 +52,7 @@ namespace LiteMonitor
         private Brush? _panelBackgroundBrush;
         private Color _panelBackgroundColor;
         private ResolvedSkin? _panelBackgroundSkin;
+        private bool _panelBackgroundHorizontal;
 
         public event Action? TaskbarCreated;
         public event Action? DisplayChanged;
@@ -145,11 +146,15 @@ namespace LiteMonitor
 
             RootBorder.CornerRadius = new CornerRadius(Math.Min(Math.Max(0, snap.Style.CornerRadius), 32));
             var activeSkin = SkinManager.Current;
-            if (_panelBackgroundBrush == null || !ReferenceEquals(_panelBackgroundSkin, activeSkin) || _panelBackgroundColor != snap.Style.Background)
+            if (_panelBackgroundBrush == null || !ReferenceEquals(_panelBackgroundSkin, activeSkin) ||
+                _panelBackgroundColor != snap.Style.Background || _panelBackgroundHorizontal != snap.IsHorizontal)
             {
                 _panelBackgroundSkin = activeSkin;
                 _panelBackgroundColor = snap.Style.Background;
-                _panelBackgroundBrush = SkinManager.CreatePanelBackgroundBrush(snap.Style.Background);
+                _panelBackgroundHorizontal = snap.IsHorizontal;
+                _panelBackgroundBrush = snap.IsHorizontal && activeSkin.Bevel && activeSkin.Config.PanelPattern != "none"
+                    ? SkinManager.GetSurfaceBrush(activeSkin.Config.PanelPattern, snap.Style.Background, activeSkin.Config.PatternOpacity, activeSkin.Config.PatternPixelSize)
+                    : SkinManager.CreatePanelBackgroundBrush(snap.Style.Background);
             }
             RootBorder.Background = _panelBackgroundBrush;
             ResizeGrip.Foreground = ThemeWpf.GetBrush(snap.Style.TextGroup);

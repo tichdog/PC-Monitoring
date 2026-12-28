@@ -20,8 +20,8 @@ namespace LiteMonitor.src.UI.Wpf.Views
         public InputDialogWindow(string title, string defaultText)
         {
             Title = title;
-            Width = 440;
-            Height = 200;
+            Width = 460;
+            Height = 235;
             ResizeMode = ResizeMode.NoResize;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             ShowInTaskbar = false;
@@ -31,7 +31,7 @@ namespace LiteMonitor.src.UI.Wpf.Views
             FontSize = 13;
             ApplyThemeSurface();
 
-            var root = new Grid { Margin = new Thickness(24, 22, 24, 22) };
+            var root = new Grid { Margin = new Thickness(18, 16, 18, 16) };
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             _tb = new TextBox
@@ -52,8 +52,18 @@ namespace LiteMonitor.src.UI.Wpf.Views
             buttons.Children.Add(cancel);
             Grid.SetRow(buttons, 1);
             root.Children.Add(buttons);
-            Content = root;
+            Content = WrapInCard(root);
             Loaded += (_, __) => { _tb.Focus(); _tb.SelectAll(); };
+        }
+
+        private static Border WrapInCard(UIElement child)
+        {
+            var card = new Border { Margin = new Thickness(16), Child = child };
+            card.SetResourceReference(Border.BackgroundProperty, "CardBrush");
+            card.SetResourceReference(Border.BorderBrushProperty, "BorderBrushLight");
+            card.SetResourceReference(Border.BorderThicknessProperty, "SkinCardBorderThickness");
+            card.SetResourceReference(Border.CornerRadiusProperty, "SkinCardCornerRadius");
+            return card;
         }
 
         private void ApplyThemeSurface()
@@ -91,8 +101,8 @@ namespace LiteMonitor.src.UI.Wpf.Views
         public ColorEditorDialog(string initialHex)
         {
             Title = "LiteMonitor";
-            Width = 380;
-            Height = 240;
+            Width = 420;
+            Height = 275;
             ResizeMode = ResizeMode.NoResize;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             ShowInTaskbar = false;
@@ -112,18 +122,19 @@ namespace LiteMonitor.src.UI.Wpf.Views
             UseLayoutRounding = true;
             WindowThemeHelper.ApplyDarkTitleBar(this);
 
-            var root = new Grid { Margin = new Thickness(22, 20, 22, 20) };
+            var root = new Grid { Margin = new Thickness(18, 16, 18, 16) };
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
             _swatch = new Border
             {
-                Height = 64,
-                CornerRadius = new CornerRadius(10),
+                Height = 72,
                 Margin = new Thickness(0, 0, 0, 14),
                 BorderBrush = borderBrush,
                 BorderThickness = new Thickness(1)
             };
+            _swatch.SetResourceReference(Border.CornerRadiusProperty, "SkinInputCornerRadius");
+            _swatch.SetResourceReference(Border.BorderThicknessProperty, "SkinBorderThickness");
             root.Children.Add(_swatch);
             _hex = new TextBox { Text = initialHex, Height = 36, Margin = new Thickness(0, 0, 0, 4) };
             Grid.SetRow(_hex, 1);
@@ -141,7 +152,12 @@ namespace LiteMonitor.src.UI.Wpf.Views
             buttons.Children.Add(cancel);
             Grid.SetRow(buttons, 2);
             root.Children.Add(buttons);
-            Content = root;
+            var card = new Border { Margin = new Thickness(16), Child = root };
+            card.SetResourceReference(Border.BackgroundProperty, "CardBrush");
+            card.SetResourceReference(Border.BorderBrushProperty, "BorderBrushLight");
+            card.SetResourceReference(Border.BorderThicknessProperty, "SkinCardBorderThickness");
+            card.SetResourceReference(Border.CornerRadiusProperty, "SkinCardCornerRadius");
+            Content = card;
         }
 
         private void UpdateSwatch()

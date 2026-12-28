@@ -470,7 +470,8 @@
     "SkinPatternCardHeader": "Узор заголовков карточек / Card header pattern",
     "SkinPatternElevated": "Узор всплывающих панелей / Elevated pattern",
     "SkinCardHeaderBackground": "Фон заголовков карточек / Card header background",
-    "SkinCardHeaderText": "Текст заголовков карточек / Card header text"
+    "SkinCardHeaderText": "Текст заголовков карточек / Card header text",
+    "Preview": "Просмотр / Preview"
   },
   "AutoStart": {
     "ErrorTitle": "Ошибка",

@@ -20,11 +20,11 @@ namespace LiteMonitor.src.UI.Wpf.Views
 
         public ThemePreviewControl()
         {
-            SetResourceReference(BackgroundProperty, "SidebarBrush");
+            SetResourceReference(BackgroundProperty, "CardBrush");
             SetResourceReference(BorderBrushProperty, "BorderBrushLight");
             SetResourceReference(BorderThicknessProperty, "SkinCardBorderThickness");
-            SetResourceReference(CornerRadiusProperty, "SkinWindowCornerRadius");
-            Padding = new Thickness(10);
+            SetResourceReference(CornerRadiusProperty, "SkinCardCornerRadius");
+            Padding = new Thickness(12);
             HorizontalAlignment = System.Windows.HorizontalAlignment.Left;
             VerticalAlignment = System.Windows.VerticalAlignment.Top;
             _panelBorder.Child = _surface;

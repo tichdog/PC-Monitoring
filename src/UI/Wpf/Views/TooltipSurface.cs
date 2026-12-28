@@ -6,6 +6,7 @@ using System.Windows.Media;
 using LiteMonitor.src.UI.Wpf.Services;
 using LiteMonitor.src.UI.Wpf.ViewModels;
 using MediaColor = System.Windows.Media.Color;
+using MediaBrush = System.Windows.Media.Brush;
 using Point = System.Windows.Point;
 using Pen = System.Windows.Media.Pen;
 
@@ -77,9 +78,20 @@ namespace LiteMonitor.src.UI.Wpf.Views
 
             MediaColor bg = style.GroupBackground;
             MediaColor border = style.BarBackground;
-            dc.DrawRectangle(ThemeWpf.GetBrush(bg), null, new Rect(0, 0, ContentWidth, ContentHeight));
-            var borderPen = new Pen(ThemeWpf.GetBrush(border), 1);
-            dc.DrawRectangle(null, borderPen, new Rect(0.5, 0.5, Math.Max(1, ContentWidth - 1), Math.Max(1, ContentHeight - 1)));
+            var skin = SkinManager.Current;
+            MediaBrush bgBrush = ThemeWpf.GetBrush(bg);
+            MediaBrush borderBrush = ThemeWpf.GetBrush(border);
+            double borderWidth = 1;
+            if (skin.Bevel)
+            {
+                var cfg = skin.Config;
+                bgBrush = SkinManager.GetSurfaceBrush("stone", bg, cfg.PatternOpacity, cfg.PatternPixelSize);
+                borderBrush = ThemeWpf.GetBrush(skin.Border);
+                borderWidth = 2;
+            }
+            dc.DrawRectangle(bgBrush, null, new Rect(0, 0, ContentWidth, ContentHeight));
+            var borderPen = new Pen(borderBrush, borderWidth);
+            dc.DrawRectangle(null, borderPen, new Rect(borderWidth / 2, borderWidth / 2, Math.Max(1, ContentWidth - borderWidth), Math.Max(1, ContentHeight - borderWidth)));
 
             if (groups == null) return;
 

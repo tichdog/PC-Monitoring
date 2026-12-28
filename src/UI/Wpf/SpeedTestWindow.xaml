@@ -8,38 +8,48 @@
         ResizeMode="NoResize"
         ShowInTaskbar="False"
         Topmost="True"
-        Width="440" Height="320"
+        Width="450" Height="340"
         WindowStartupLocation="CenterScreen"
         FontFamily="{DynamicResource AppFontFamily}"
         UseLayoutRounding="True"
         MouseLeftButtonDown="Window_MouseLeftButtonDown">
     <Grid Margin="14">
-        <Border x:Name="RootBorder" CornerRadius="{DynamicResource SkinWindowCornerRadius}" BorderThickness="{DynamicResource SkinCardBorderThickness}"
+        <Border x:Name="RootBorder" CornerRadius="{DynamicResource SkinWindowCornerRadius}"
+                BorderThickness="{DynamicResource SkinCardBorderThickness}"
                 Background="{DynamicResource CardBrush}"
                 BorderBrush="{DynamicResource BorderBrushLight}">
             <Border.Effect>
                 <DropShadowEffect BlurRadius="30" ShadowDepth="10" Direction="270"
                                   Opacity="0.45" Color="Black" />
             </Border.Effect>
-            <StackPanel Margin="26,26,26,22">
-                <TextBlock x:Name="TitleText" Text="{Binding Status}" HorizontalAlignment="Center"
-                           FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextSubBrush}" />
-                <TextBlock x:Name="LocalSpeedText" Text="{Binding LocalSpeed}" HorizontalAlignment="Center"
-                           FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}"
-                           TextWrapping="Wrap" TextAlignment="Center" Margin="0,14,0,0" />
-                <TextBlock x:Name="SpeedLineText" Text="{Binding SpeedLine}" HorizontalAlignment="Center"
-                           FontSize="13" Foreground="{DynamicResource TextSubBrush}" Margin="0,8,0,0" />
-                <ProgressBar x:Name="Bar" Minimum="0" Maximum="100"
-                             Value="{Binding Progress, Mode=OneWay}" Height="8" Margin="10,22,10,0"
-                             BorderThickness="0" Background="{DynamicResource ProgressTrackBrush}"
-                             Foreground="{DynamicResource PrimaryBrush}" />
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,24,0,0">
-                    <Button Content="{loc:Loc SpeedTest.Retry}" Style="{StaticResource ModernButton}"
-                            Width="104" Margin="0,0,8,0" IsEnabled="{Binding CanRetry}" Click="Retry_Click" />
-                    <Button Content="{loc:Loc SpeedTest.Exit}" Style="{StaticResource ModernButton}"
-                            Width="104" Margin="0" Click="Close_Click" />
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Border Grid.Row="0" Background="{DynamicResource CardHeaderBrush}"
+                        CornerRadius="{DynamicResource SkinCardTopCornerRadius}" Padding="20,11">
+                    <TextBlock x:Name="TitleText" Text="{Binding Status}" HorizontalAlignment="Center"
+                               FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource CardHeaderTextBrush}" />
+                </Border>
+                <StackPanel Grid.Row="1" Margin="24,16,24,20">
+                    <TextBlock x:Name="LocalSpeedText" Text="{Binding LocalSpeed}" HorizontalAlignment="Center"
+                               FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}"
+                               TextWrapping="Wrap" TextAlignment="Center" />
+                    <TextBlock x:Name="SpeedLineText" Text="{Binding SpeedLine}" HorizontalAlignment="Center"
+                               FontSize="13" Foreground="{DynamicResource TextSubBrush}" Margin="0,8,0,0" />
+                    <ProgressBar x:Name="Bar" Minimum="0" Maximum="100"
+                                 Value="{Binding Progress, Mode=OneWay}" Height="8" Margin="10,20,10,0"
+                                 BorderThickness="0" Background="{DynamicResource ProgressTrackBrush}"
+                                 Foreground="{DynamicResource PrimaryBrush}" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,22,0,0">
+                        <Button Content="{loc:Loc SpeedTest.Retry}" Style="{StaticResource ModernButton}"
+                                Width="104" Margin="0,0,8,0" IsEnabled="{Binding CanRetry}" Click="Retry_Click" />
+                        <Button Content="{loc:Loc SpeedTest.Exit}" Style="{StaticResource ModernButton}"
+                                Width="104" Margin="0" Click="Close_Click" />
+                    </StackPanel>
                 </StackPanel>
-            </StackPanel>
+            </Grid>
         </Border>
     </Grid>
 </Window>

@@ -16,35 +16,40 @@
             <Setter Property="Foreground" Value="{DynamicResource TextMainBrush}" />
         </Style>
         <Style x:Key="DarkColHeader" TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{DynamicResource TextSubBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardHeaderBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource CardHeaderTextBrush}" />
             <Setter Property="FontFamily" Value="{DynamicResource AppFontFamily}" />
             <Setter Property="FontSize" Value="11.5" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="Padding" Value="12,12" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
-            <Setter Property="BorderThickness" Value="0,0,1,1" />
+            <Setter Property="Padding" Value="12,11" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushLight}" />
+            <Setter Property="BorderThickness" Value="0,0,1,0" />
         </Style>
         <Style x:Key="PeriodItemStyle" TargetType="ListBoxItem">
             <Setter Property="Padding" Value="14,6" />
-            <Setter Property="Margin" Value="0,0,4,0" />
-            <Setter Property="Foreground" Value="{DynamicResource TextSubBrush}" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMainBrush}" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="Bd" Background="Transparent" CornerRadius="{DynamicResource SkinButtonCornerRadius}" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="Bd" Background="{DynamicResource ChipBackgroundBrush}"
+                                BorderBrush="{DynamicResource ChipBorderBrush}"
+                                BorderThickness="{DynamicResource ChipBorderThickness}"
+                                CornerRadius="{DynamicResource SkinButtonCornerRadius}"
+                                Padding="{TemplateBinding Padding}">
                             <ContentPresenter />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBrush}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ButtonHoverBrush}" />
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
-                                <Setter Property="Foreground" Value="{DynamicResource TextMainBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryForegroundBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -107,45 +112,70 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
+        <!-- Header -->
+        <Border Grid.Row="0" Margin="20,18,20,10" Padding="16,10"
+                Background="{DynamicResource CardHeaderBrush}"
+                BorderBrush="{DynamicResource BorderBrushLight}"
+                BorderThickness="{DynamicResource SkinCardBorderThickness}"
+                CornerRadius="{DynamicResource SkinButtonCornerRadius}">
+            <TextBlock Text="{loc:Loc Traffic.Title}" FontSize="18" FontWeight="SemiBold"
+                       Foreground="{DynamicResource CardHeaderTextBrush}" />
+        </Border>
+
         <!-- Dashboard cards -->
-        <Grid Grid.Row="0" Margin="20,18,20,10">
+        <Grid Grid.Row="1" Margin="20,0,20,10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <Border Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,8,0" Padding="18,16">
+            <Border Grid.Column="0" Background="{DynamicResource CardBrush}"
+                    BorderBrush="{DynamicResource BorderBrushLight}"
+                    BorderThickness="{DynamicResource SkinCardBorderThickness}"
+                    CornerRadius="{DynamicResource SkinCardCornerRadius}" Margin="0,0,6,0">
                 <StackPanel>
-                    <TextBlock Text="{loc:Loc Traffic.CurrentSession}" Foreground="{DynamicResource TextSubBrush}" FontSize="12" />
-                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <Border Background="{DynamicResource CardHeaderBrush}" Padding="14,8"
+                            CornerRadius="{DynamicResource SkinCardTopCornerRadius}">
+                        <TextBlock Text="{loc:Loc Traffic.CurrentSession}" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource CardHeaderTextBrush}" />
+                    </Border>
+                    <StackPanel Orientation="Horizontal" Margin="16,10,16,12">
                         <StackPanel Margin="0,0,36,0">
                             <TextBlock Text="{Binding SessionUp}" Foreground="{DynamicResource ChartUpBrush}"
-                                       FontFamily="{DynamicResource MonoFontFamily}" FontSize="26" FontWeight="SemiBold" />
+                                       FontFamily="{DynamicResource MonoFontFamily}" FontSize="24" FontWeight="SemiBold" />
                             <TextBlock Text="{loc:Loc Traffic.Up}" Foreground="{DynamicResource ChartUpBrush}" FontSize="11.5" Margin="0,2,0,0" />
                         </StackPanel>
                         <StackPanel>
                             <TextBlock Text="{Binding SessionDown}" Foreground="{DynamicResource ChartDownBrush}"
-                                       FontFamily="{DynamicResource MonoFontFamily}" FontSize="26" FontWeight="SemiBold" />
+                                       FontFamily="{DynamicResource MonoFontFamily}" FontSize="24" FontWeight="SemiBold" />
                             <TextBlock Text="{loc:Loc Traffic.Down}" Foreground="{DynamicResource ChartDownBrush}" FontSize="11.5" Margin="0,2,0,0" />
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
             </Border>
-            <Border Grid.Column="1" Style="{StaticResource CardBorder}" Margin="8,0,0,0" Padding="18,16">
+            <Border Grid.Column="1" Background="{DynamicResource CardBrush}"
+                    BorderBrush="{DynamicResource BorderBrushLight}"
+                    BorderThickness="{DynamicResource SkinCardBorderThickness}"
+                    CornerRadius="{DynamicResource SkinCardCornerRadius}" Margin="6,0,0,0">
                 <StackPanel>
-                    <TextBlock Text="{loc:Loc Traffic.Today}" Foreground="{DynamicResource TextSubBrush}" FontSize="12" />
-                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <Border Background="{DynamicResource CardHeaderBrush}" Padding="14,8"
+                            CornerRadius="{DynamicResource SkinCardTopCornerRadius}">
+                        <TextBlock Text="{loc:Loc Traffic.Today}" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource CardHeaderTextBrush}" />
+                    </Border>
+                    <StackPanel Orientation="Horizontal" Margin="16,10,16,12">
                         <StackPanel Margin="0,0,36,0">
                             <TextBlock Text="{Binding TodayUp}" Foreground="{DynamicResource ChartUpBrush}"
-                                       FontFamily="{DynamicResource MonoFontFamily}" FontSize="26" FontWeight="SemiBold" />
+                                       FontFamily="{DynamicResource MonoFontFamily}" FontSize="24" FontWeight="SemiBold" />
                             <TextBlock Text="{loc:Loc Traffic.Up}" Foreground="{DynamicResource ChartUpBrush}" FontSize="11.5" Margin="0,2,0,0" />
                         </StackPanel>
                         <StackPanel>
                             <TextBlock Text="{Binding TodayDown}" Foreground="{DynamicResource ChartDownBrush}"
-                                       FontFamily="{DynamicResource MonoFontFamily}" FontSize="26" FontWeight="SemiBold" />
+                                       FontFamily="{DynamicResource MonoFontFamily}" FontSize="24" FontWeight="SemiBold" />
                             <TextBlock Text="{loc:Loc Traffic.Down}" Foreground="{DynamicResource ChartDownBrush}" FontSize="11.5" Margin="0,2,0,0" />
                         </StackPanel>
                     </StackPanel>
@@ -154,82 +184,86 @@
         </Grid>
 
         <!-- Period toolbar -->
-        <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="20,4,20,12">
-            <TextBlock Text="{loc:Loc Traffic.Period}" Foreground="{DynamicResource TextSubBrush}"
-                       VerticalAlignment="Center" Margin="0,0,12,0" />
+        <StackPanel Grid.Row="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="20,2,20,10">
+            <TextBlock Text="{loc:Loc Traffic.Period}" Foreground="{DynamicResource TextMainBrush}"
+                       FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
             <ListBox ItemsSource="{Binding Periods}" SelectedItem="{Binding SelectedPeriod, Mode=TwoWay}"
                      Style="{StaticResource TransparentList}" />
         </StackPanel>
 
         <!-- Grid card -->
-        <Border Grid.Row="2" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrushLight}"
-                BorderThickness="{DynamicResource SkinCardBorderThickness}" CornerRadius="{DynamicResource SkinCardCornerRadius}" Margin="20,0,20,12" Padding="4,6">
-            <DataGrid x:Name="Grid" Style="{StaticResource DarkGrid}"
-                      ItemsSource="{Binding Rows}" Sorting="Grid_Sorting">
-                <DataGrid.RowStyle>
-                    <Style TargetType="DataGridRow">
-                        <Setter Property="Background" Value="Transparent" />
-                        <Setter Property="Foreground" Value="{DynamicResource TextMainBrush}" />
-                        <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}" />
-                        <Setter Property="FontSize" Value="12.5" />
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding IsOutlier}" Value="True">
-                                <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" />
-                                <Setter Property="Foreground" Value="{DynamicResource TextWarnBrush}" />
-                            </DataTrigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
-                            </Trigger>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
-                                <Setter Property="Foreground" Value="{DynamicResource TextMainBrush}" />
-                            </Trigger>
-                        </Style.Triggers>
-                    </Style>
-                </DataGrid.RowStyle>
-                <DataGrid.Columns>
-                    <DataGridTemplateColumn Header="{loc:Loc Traffic.Date}" SortMemberPath="DateText" Width="*">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding DateText}" Style="{StaticResource DarkCellText}" HorizontalAlignment="Left" />
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="{loc:Loc Traffic.Up}" SortMemberPath="Upload" Width="*">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding UpText}" Style="{StaticResource BlueText}" />
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="{loc:Loc Traffic.Down}" SortMemberPath="Download" Width="*">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding DownText}" Style="{StaticResource GreenText}" />
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="{loc:Loc Traffic.Total}" SortMemberPath="Total" Width="*">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding TotalText}" Style="{StaticResource DarkCellText}" HorizontalAlignment="Right" FontFamily="{DynamicResource MonoFontFamily}" />
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="{loc:Loc Traffic.Share}" SortMemberPath="Total" Width="2*">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <views:TrafficBarControl Total="{Binding Total}" MaxTotal="{Binding MaxTotal}"
-                                                         Upload="{Binding Upload}" Download="{Binding Download}" Height="30" />
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
-                </DataGrid.Columns>
-            </DataGrid>
+        <Border Grid.Row="3" Style="{StaticResource CardBorder}" Margin="20,0,20,12" Padding="10">
+            <Border Background="{DynamicResource InputBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderBrushLight}"
+                    BorderThickness="{DynamicResource SkinBorderThickness}"
+                    CornerRadius="{DynamicResource SkinInputCornerRadius}">
+                <DataGrid x:Name="Grid" Style="{StaticResource DarkGrid}"
+                          ItemsSource="{Binding Rows}" Sorting="Grid_Sorting">
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow">
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="Foreground" Value="{DynamicResource TextMainBrush}" />
+                            <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}" />
+                            <Setter Property="FontSize" Value="12.5" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsOutlier}" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextWarnBrush}" />
+                                </DataTrigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextMainBrush}" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="{loc:Loc Traffic.Date}" SortMemberPath="DateText" Width="*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding DateText}" Style="{StaticResource DarkCellText}" HorizontalAlignment="Left" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="{loc:Loc Traffic.Up}" SortMemberPath="Upload" Width="*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding UpText}" Style="{StaticResource BlueText}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="{loc:Loc Traffic.Down}" SortMemberPath="Download" Width="*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding DownText}" Style="{StaticResource GreenText}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="{loc:Loc Traffic.Total}" SortMemberPath="Total" Width="*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding TotalText}" Style="{StaticResource DarkCellText}" HorizontalAlignment="Right" FontFamily="{DynamicResource MonoFontFamily}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="{loc:Loc Traffic.Share}" SortMemberPath="Total" Width="2*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <views:TrafficBarControl Total="{Binding Total}" MaxTotal="{Binding MaxTotal}"
+                                                             Upload="{Binding Upload}" Download="{Binding Download}" Height="30" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
         </Border>
 
         <!-- Footer -->
-        <Border Grid.Row="3" Style="{StaticResource CardBorder}" Margin="20,0,20,16" Padding="16,10">
+        <Border Grid.Row="4" Style="{StaticResource CardBorder}" Margin="20,0,20,16" Padding="16,10">
             <TextBlock Text="{Binding Summary}" HorizontalAlignment="Right" VerticalAlignment="Center"
                        Foreground="{DynamicResource TextMainBrush}" FontFamily="{DynamicResource MonoFontFamily}"
                        FontSize="14" FontWeight="SemiBold" />

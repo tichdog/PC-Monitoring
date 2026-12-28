@@ -60,7 +60,24 @@ namespace LiteMonitor.src.UI.Wpf.Views
                 if (bounds.Width > 0 && bounds.Height > 0)
                 {
                     double radius = Math.Min(s.GroupRadius, Math.Min(bounds.Width, bounds.Height) / 2.0);
-                    dc.DrawRoundedRectangle(ThemeWpf.GetBrush(s.GroupBackground), null, bounds, radius, radius);
+                    var skin = SkinManager.Current;
+                    if (skin.Bevel)
+                    {
+                        var skCfg = skin.Config;
+                        var groupBrush = SkinManager.GetSurfaceBrush("stone", s.GroupBackground, skCfg.PatternOpacity, skCfg.PatternPixelSize);
+                        dc.DrawRoundedRectangle(groupBrush, null, bounds, radius, radius);
+                        if (bounds.Width > 4 && bounds.Height > 4)
+                        {
+                            var borderPen = new Pen(ThemeWpf.GetBrush(skin.Border), 2);
+                            var inner = new Rect(bounds.X + 1, bounds.Y + 1, bounds.Width - 2, bounds.Height - 2);
+                            double br = Math.Max(0, Math.Min(radius, Math.Min(inner.Width, inner.Height) / 2.0) - 1);
+                            dc.DrawRoundedRectangle(null, borderPen, inner, br, br);
+                        }
+                    }
+                    else
+                    {
+                        dc.DrawRoundedRectangle(ThemeWpf.GetBrush(s.GroupBackground), null, bounds, radius, radius);
+                    }
                 }
 
                 if (!placedGroup.HideTitle && placedGroup.TitleRect.Width > 0)

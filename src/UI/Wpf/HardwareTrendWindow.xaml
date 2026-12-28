@@ -5,7 +5,7 @@
         xmlns:conv="clr-namespace:LiteMonitor.src.UI.Wpf"
         xmlns:views="clr-namespace:LiteMonitor.src.UI.Wpf.Views"
         Title="{loc:Loc Menu.MonitorHistory}"
-        Width="1080" Height="740" MinWidth="940" MinHeight="620"
+        Width="1080" Height="780" MinWidth="940" MinHeight="640"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource AppBackgroundBrush}"
         Foreground="{DynamicResource TextMainBrush}"
@@ -15,24 +15,28 @@
         <conv:MediaColorToBrushConverter x:Key="ColorToBrush" />
         <Style x:Key="PeriodItemStyle" TargetType="ListBoxItem">
             <Setter Property="Padding" Value="13,6" />
-            <Setter Property="Margin" Value="0,0,4,0" />
-            <Setter Property="Foreground" Value="{DynamicResource TextSubBrush}" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMainBrush}" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="Bd" Background="Transparent" CornerRadius="{DynamicResource SkinButtonCornerRadius}" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="Bd" Background="{DynamicResource ChipBackgroundBrush}"
+                                BorderBrush="{DynamicResource ChipBorderBrush}"
+                                BorderThickness="{DynamicResource ChipBorderThickness}"
+                                CornerRadius="{DynamicResource SkinButtonCornerRadius}"
+                                Padding="{TemplateBinding Padding}">
                             <ContentPresenter />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBrush}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ButtonHoverBrush}" />
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
-                                <Setter Property="Foreground" Value="{DynamicResource TextMainBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryForegroundBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -62,15 +66,15 @@
             </Setter>
         </Style>
         <Style x:Key="DarkColHeader" TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{DynamicResource TextSubBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardHeaderBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource CardHeaderTextBrush}" />
             <Setter Property="FontFamily" Value="{DynamicResource AppFontFamily}" />
             <Setter Property="FontSize" Value="11.5" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="Padding" Value="12,11" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
-            <Setter Property="BorderThickness" Value="0,0,1,1" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushLight}" />
+            <Setter Property="BorderThickness" Value="0,0,1,0" />
         </Style>
         <Style x:Key="DarkGrid" TargetType="DataGrid">
             <Setter Property="Background" Value="Transparent" />
@@ -99,33 +103,44 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="180" />
+            <RowDefinition Height="200" />
         </Grid.RowDefinitions>
 
+        <!-- Header -->
+        <Border Grid.Row="0" Margin="24,18,24,10" Padding="16,10"
+                Background="{DynamicResource CardHeaderBrush}"
+                BorderBrush="{DynamicResource BorderBrushLight}"
+                BorderThickness="{DynamicResource SkinCardBorderThickness}"
+                CornerRadius="{DynamicResource SkinButtonCornerRadius}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{loc:Loc Menu.MonitorHistory}" FontSize="18" FontWeight="SemiBold"
+                           Foreground="{DynamicResource CardHeaderTextBrush}" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Content="{loc:Loc Trend.ExportCsv}" Style="{StaticResource ModernButton}"
+                        Margin="0" Click="Export_Click" />
+            </Grid>
+        </Border>
+
         <!-- Toolbar -->
-        <Grid Grid.Row="0" Margin="24,18,24,12">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="{loc:Loc Trend.Category}" Foreground="{DynamicResource TextSubBrush}"
-                           VerticalAlignment="Center" Margin="0,0,10,0" />
-                <ListBox Style="{StaticResource TransparentList}" ItemsSource="{Binding Categories}"
-                         SelectedItem="{Binding SelectedCategory, Mode=TwoWay}" Margin="0,0,20,0" />
-                <TextBlock Text="{loc:Loc Trend.Period}" Foreground="{DynamicResource TextSubBrush}"
-                           VerticalAlignment="Center" Margin="0,0,10,0" />
-                <ListBox Style="{StaticResource TransparentList}" ItemsSource="{Binding Ranges}"
-                         SelectedItem="{Binding SelectedRange, Mode=TwoWay}" />
-            </StackPanel>
-            <Button Grid.Column="1" Content="{loc:Loc Trend.ExportCsv}" Style="{StaticResource ModernButton}"
-                    Click="Export_Click" />
-        </Grid>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="24,0,24,10">
+            <TextBlock Text="{loc:Loc Trend.Category}" Foreground="{DynamicResource TextMainBrush}" FontWeight="SemiBold"
+                       VerticalAlignment="Center" Margin="0,0,10,0" />
+            <ListBox Style="{StaticResource TransparentList}" ItemsSource="{Binding Categories}"
+                     SelectedItem="{Binding SelectedCategory, Mode=TwoWay}" Margin="0,0,22,0" />
+            <TextBlock Text="{loc:Loc Trend.Period}" Foreground="{DynamicResource TextMainBrush}" FontWeight="SemiBold"
+                       VerticalAlignment="Center" Margin="0,0,10,0" />
+            <ListBox Style="{StaticResource TransparentList}" ItemsSource="{Binding Ranges}"
+                     SelectedItem="{Binding SelectedRange, Mode=TwoWay}" />
+        </StackPanel>
 
         <!-- Summary cards -->
-        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
-                      Margin="24,0,24,12">
+        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                      Margin="24,0,24,10">
             <ItemsControl ItemsSource="{Binding Summary}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -135,15 +150,15 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Border Background="{DynamicResource CardBrush}"
-                                BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="{DynamicResource SkinBorderThickness}"
+                                BorderBrush="{DynamicResource BorderBrushLight}" BorderThickness="{DynamicResource SkinBorderThickness}"
                                 CornerRadius="{DynamicResource SkinCardCornerRadius}" Height="46" Margin="0,0,10,0" Width="220">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="3" />
+                                    <ColumnDefinition Width="4" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <Border Background="{Binding AccentColor, Converter={StaticResource ColorToBrush}}"
-                                        CornerRadius="{DynamicResource SkinNavIndicatorCornerRadius}" Margin="12,11,0,11" />
+                                        CornerRadius="{DynamicResource SkinNavIndicatorCornerRadius}" Margin="10,10,0,10" />
                                 <TextBlock Grid.Column="1" Text="{Binding Text}"
                                            Foreground="{DynamicResource TextMainBrush}" FontSize="11.5"
                                            VerticalAlignment="Center" Margin="10,0,10,0"
@@ -156,9 +171,7 @@
         </ScrollViewer>
 
         <!-- Chart card -->
-        <Border Grid.Row="2" Background="{DynamicResource CardBrush}"
-                BorderBrush="{DynamicResource BorderBrushLight}" BorderThickness="{DynamicResource SkinCardBorderThickness}"
-                CornerRadius="{DynamicResource SkinCardCornerRadius}" Margin="24,0,24,12" Padding="1">
+        <Border Grid.Row="3" Style="{StaticResource CardBorder}" Margin="24,0,24,12" Padding="10">
             <views:TrendChartControl x:Name="Chart"
                                      Series="{Binding Series}"
                                      Title="{Binding ChartTitle}"
@@ -168,48 +181,51 @@
         </Border>
 
         <!-- Table card -->
-        <Border Grid.Row="3" Background="{DynamicResource CardBrush}"
-                BorderBrush="{DynamicResource BorderBrushLight}" BorderThickness="{DynamicResource SkinCardBorderThickness}"
-                CornerRadius="{DynamicResource SkinCardCornerRadius}" Margin="24,0,24,20" Padding="4,6">
-            <DataGrid Style="{StaticResource DarkGrid}"
-                      ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
-                      SelectionMode="Single" SelectionUnit="FullRow"
-                      AutoGenerateColumns="False" CanUserSortColumns="False">
-                <DataGrid.RowStyle>
-                    <Style TargetType="DataGridRow">
-                        <Setter Property="Background" Value="Transparent" />
-                        <Setter Property="Foreground" Value="{DynamicResource TextMainBrush}" />
-                        <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}" />
-                        <Setter Property="FontSize" Value="12" />
-                        <Style.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
-                            </Trigger>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
-                                <Setter Property="Foreground" Value="{DynamicResource TextMainBrush}" />
-                            </Trigger>
-                        </Style.Triggers>
-                    </Style>
-                </DataGrid.RowStyle>
-                <DataGrid.Columns>
-                    <DataGridTemplateColumn Header="{loc:Loc Trend.Metric}" Width="*">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding Name}"
-                                           Foreground="{Binding Color, Converter={StaticResource ColorToBrush}}"
-                                           Margin="12,0" VerticalAlignment="Center"
-                                           FontFamily="{DynamicResource AppFontFamily}" />
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="{loc:Loc Trend.Current}" Binding="{Binding Current}" Width="100" />
-                    <DataGridTextColumn Header="{loc:Loc Trend.Average}" Binding="{Binding Avg}" Width="100" />
-                    <DataGridTextColumn Header="{loc:Loc Trend.Max}" Binding="{Binding Max}" Width="100" />
-                    <DataGridTextColumn Header="{loc:Loc Trend.Min}" Binding="{Binding Min}" Width="100" />
-                    <DataGridTextColumn Header="{loc:Loc Trend.Samples}" Binding="{Binding Count}" Width="90" />
-                </DataGrid.Columns>
-            </DataGrid>
+        <Border Grid.Row="4" Style="{StaticResource CardBorder}" Margin="24,0,24,16" Padding="10">
+            <Border Background="{DynamicResource InputBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderBrushLight}"
+                    BorderThickness="{DynamicResource SkinBorderThickness}"
+                    CornerRadius="{DynamicResource SkinInputCornerRadius}">
+                <DataGrid Style="{StaticResource DarkGrid}"
+                          ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
+                          SelectionMode="Single" SelectionUnit="FullRow"
+                          AutoGenerateColumns="False" CanUserSortColumns="False">
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow">
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="Foreground" Value="{DynamicResource TextMainBrush}" />
+                            <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}" />
+                            <Setter Property="FontSize" Value="12" />
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextMainBrush}" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="{loc:Loc Trend.Metric}" Width="*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name}"
+                                               Foreground="{Binding Color, Converter={StaticResource ColorToBrush}}"
+                                               Margin="12,0" VerticalAlignment="Center"
+                                               FontFamily="{DynamicResource AppFontFamily}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="{loc:Loc Trend.Current}" Binding="{Binding Current}" Width="100" />
+                        <DataGridTextColumn Header="{loc:Loc Trend.Average}" Binding="{Binding Avg}" Width="100" />
+                        <DataGridTextColumn Header="{loc:Loc Trend.Max}" Binding="{Binding Max}" Width="100" />
+                        <DataGridTextColumn Header="{loc:Loc Trend.Min}" Binding="{Binding Min}" Width="100" />
+                        <DataGridTextColumn Header="{loc:Loc Trend.Samples}" Binding="{Binding Count}" Width="90" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
         </Border>
     </Grid>
 </Window>

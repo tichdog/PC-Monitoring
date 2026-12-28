@@ -3,16 +3,15 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:LiteMonitor.src.UI.Wpf"
         Title="LiteMonitor"
-        Width="620" Height="500" MinWidth="540" MinHeight="440"
+        Width="620" Height="540" MinWidth="540" MinHeight="480"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource AppBackgroundBrush}"
         Foreground="{DynamicResource TextMainBrush}"
         FontFamily="{DynamicResource AppFontFamily}" FontSize="13"
         UseLayoutRounding="True"
         Topmost="True">
-    <Grid x:Name="RootGrid" Margin="26,22,26,22" Background="Transparent">
+    <Grid x:Name="RootGrid" Margin="22,20,22,20" Background="Transparent">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -21,30 +20,48 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <TextBlock x:Name="TitleLabel" Grid.Row="0" FontSize="22" FontWeight="SemiBold"
-                   Foreground="{DynamicResource TextMainBrush}" TextTrimming="CharacterEllipsis" />
-        <TextBlock x:Name="VersionLabel" Grid.Row="1" Margin="0,6,0,0" FontSize="12.5"
-                   Foreground="{DynamicResource PrimaryBrush}" />
-        <TextBlock x:Name="StatusLabel" Grid.Row="2" Margin="0,12,0,0" FontSize="12.5"
-                   Foreground="{DynamicResource TextSubBrush}" TextWrapping="Wrap" />
-
-        <Border Grid.Row="3" Margin="0,12,0,10" Background="{DynamicResource InputBackgroundBrush}"
-                BorderBrush="{DynamicResource BorderBrushLight}" BorderThickness="{DynamicResource SkinCardBorderThickness}" CornerRadius="{DynamicResource SkinCardCornerRadius}">
-            <RichTextBox x:Name="ChangelogBox" IsReadOnly="True"
-                         BorderThickness="0" Background="Transparent"
-                         Foreground="{DynamicResource TextMainBrush}"
-                         SelectionBrush="{DynamicResource PrimaryBrush}"
-                         Padding="10,8"
-                         VerticalScrollBarVisibility="Auto"
-                         FontFamily="{DynamicResource AppFontFamily}" FontSize="12.5" />
+        <!-- Header strip -->
+        <Border Grid.Row="0" Background="{DynamicResource CardHeaderBrush}"
+                BorderBrush="{DynamicResource BorderBrushLight}"
+                BorderThickness="{DynamicResource SkinCardBorderThickness}"
+                CornerRadius="{DynamicResource SkinButtonCornerRadius}" Padding="16,10">
+            <StackPanel>
+                <TextBlock x:Name="TitleLabel" FontSize="19" FontWeight="SemiBold"
+                           Foreground="{DynamicResource CardHeaderTextBrush}" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="VersionLabel" Margin="1,4,0,0" FontSize="12"
+                           Foreground="{DynamicResource CardHeaderTextBrush}" Opacity="0.8" />
+            </StackPanel>
         </Border>
 
-        <ProgressBar x:Name="Progress" Grid.Row="4" Height="8" Minimum="0" Maximum="100" BorderThickness="0"
+        <TextBlock x:Name="StatusLabel" Grid.Row="1" Margin="2,10,2,8" FontSize="12.5"
+                   Foreground="{DynamicResource TextSubBrush}" TextWrapping="Wrap" />
+
+        <!-- Changelog slot -->
+        <Border Grid.Row="2" Margin="0,0,0,10" Padding="8"
+                Background="{DynamicResource CardBrush}"
+                BorderBrush="{DynamicResource BorderBrushLight}"
+                BorderThickness="{DynamicResource SkinCardBorderThickness}"
+                CornerRadius="{DynamicResource SkinCardCornerRadius}">
+            <Border Background="{DynamicResource InputBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderBrushLight}"
+                    BorderThickness="{DynamicResource SkinBorderThickness}"
+                    CornerRadius="{DynamicResource SkinInputCornerRadius}">
+                <RichTextBox x:Name="ChangelogBox" IsReadOnly="True"
+                             BorderThickness="0" Background="Transparent"
+                             Foreground="{DynamicResource TextMainBrush}"
+                             SelectionBrush="{DynamicResource PrimaryBrush}"
+                             Padding="8,6"
+                             VerticalScrollBarVisibility="Auto"
+                             FontFamily="{DynamicResource AppFontFamily}" FontSize="12.5" />
+            </Border>
+        </Border>
+
+        <ProgressBar x:Name="Progress" Grid.Row="3" Height="8" Minimum="0" Maximum="100" BorderThickness="0"
                      Background="{DynamicResource ProgressTrackBrush}" Foreground="{DynamicResource PrimaryBrush}" />
-        <TextBlock x:Name="SpeedLabel" Grid.Row="5" Margin="0,8,0,0" FontSize="12"
+        <TextBlock x:Name="SpeedLabel" Grid.Row="4" Margin="0,8,0,0" FontSize="12"
                    Foreground="{DynamicResource TextSubBrush}" />
 
-        <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
             <Button x:Name="UpdateButton" Content="{loc:Loc Download.Install}" Style="{StaticResource PrimaryButton}"
                     MinWidth="130" Click="Update_Click" />
             <Button x:Name="CancelButton" Content="{loc:Loc Menu.Cancel}" Style="{StaticResource ModernButton}"

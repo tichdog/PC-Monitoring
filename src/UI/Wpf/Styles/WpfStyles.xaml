@@ -60,6 +60,9 @@
     <SolidColorBrush x:Key="CardHeaderBrush" Color="Transparent" />
     <SolidColorBrush x:Key="CardHeaderTextBrush" Color="#E6EDF7" />
     <SolidColorBrush x:Key="ProgressTrackBrush" Color="#0D131B" />
+    <SolidColorBrush x:Key="ChipBackgroundBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="ChipBorderBrush" Color="Transparent" />
+    <Thickness x:Key="ChipBorderThickness">0</Thickness>
     <SolidColorBrush x:Key="SkinBevelLightBrush" Color="#6EFFFFFF" />
     <SolidColorBrush x:Key="SkinBevelDarkBrush" Color="#73000000" />
 

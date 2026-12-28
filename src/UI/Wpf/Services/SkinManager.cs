@@ -53,6 +53,8 @@ namespace LiteMonitor.src.UI.Wpf.Services
 
         public static event Action? SkinChanged;
 
+        private static readonly Dictionary<(string Pattern, uint Color, int Opacity, int Pixel), MediaBrush> SurfaceCache = new();
+
         // 16x16 pixel-art block patterns inspired by classic voxel textures.
         private static readonly string[] DirtMap =
         {
@@ -229,12 +231,31 @@ namespace LiteMonitor.src.UI.Wpf.Services
             return CreateSurfaceBrush(baseColor, cfg.WindowPattern, cfg.PatternOpacity, cfg.PatternPixelSize);
         }
 
+        public static MediaBrush GetSurfaceBrush(string pattern, MediaColor color, double opacity, int pixelSize)
+        {
+            pattern = NormalizePattern(pattern);
+            int op = (int)Math.Round(Math.Clamp(opacity, 0.0, 1.5) * 100);
+            uint packed = ((uint)color.A << 24) | ((uint)color.R << 16) | ((uint)color.G << 8) | color.B;
+            var key = (pattern, packed, op, pixelSize);
+            lock (SurfaceCache)
+            {
+                if (SurfaceCache.TryGetValue(key, out var cached)) return cached;
+            }
+            var brush = CreateSurfaceBrush(color, pattern, opacity, pixelSize);
+            lock (SurfaceCache)
+            {
+                SurfaceCache[key] = brush;
+            }
+            return brush;
+        }
+
         public static void Apply(Theme? theme)
         {
             var cfg = theme?.Skin ?? new SkinConfig();
             Normalize(cfg);
             var resolved = Build(cfg, out var values);
             Current = resolved;
+            lock (SurfaceCache) SurfaceCache.Clear();
 
             var app = Application.Current;
             if (app != null)
@@ -367,6 +388,11 @@ namespace LiteMonitor.src.UI.Wpf.Services
                 : Solid(inputBg);
             values["InputBorderBrush"] = Solid(inputBorder);
             values["ProgressTrackBrush"] = Solid(Blend(inputBg, textMuted, 0.25));
+            values["ChipBackgroundBrush"] = cfg.Bevel
+                ? CreateSurfaceBrush(buttonBg, "stone", cfg.PatternOpacity, cfg.PatternPixelSize)
+                : Solid(Colors.Transparent);
+            values["ChipBorderBrush"] = cfg.Bevel ? Solid(buttonBorder) : Solid(Colors.Transparent);
+            values["ChipBorderThickness"] = new Thickness(cfg.Bevel ? Math.Max(1, cfg.ButtonBorderThickness - 1) : 0);
             values["HoverBrush"] = Solid(hover);
             values["SelectedBrush"] = Solid(selected);
 

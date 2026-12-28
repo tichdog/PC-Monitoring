@@ -473,7 +473,8 @@
     "SkinPatternCardHeader": "Card header pattern",
     "SkinPatternElevated": "Elevated pattern",
     "SkinCardHeaderBackground": "Card header background",
-    "SkinCardHeaderText": "Card header text"
+    "SkinCardHeaderText": "Card header text",
+    "Preview": "Preview"
   },
   "AutoStart": {
     "ErrorTitle": "Error",
