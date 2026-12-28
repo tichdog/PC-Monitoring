@@ -559,6 +559,7 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
         public string UiFontValueTip => Tr("FontValueTip");
         public string UiShowTitleTip => Tr("ShowTitleTip");
         public string UiShowBarTip => Tr("ShowBarTip");
+        public string UiCropToContent => Tr("CropToContent");
         public string EmptyHint => IsEditMode ? Tr("EmptyEditHint") : Tr("EmptyViewHint");
 
         public CustomMonitorViewModel(Settings cfg, PanelController? panel)
@@ -946,6 +947,61 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
             double nx = Math.Clamp(widget.X, 0, Math.Max(0, Layout.Width - nw));
             double ny = Math.Clamp(widget.Y, 0, Math.Max(0, Layout.Height - nh));
             widget.SetBounds(nx, ny, nw, nh);
+        }
+
+        /// <summary>
+        /// Trims empty canvas space around the placed widgets (keeping a small even padding)
+        /// and shifts widgets so the layout is tightly cropped. Returns true when anything changed.
+        /// </summary>
+        public bool FitCanvasToContent(double padding = 10)
+        {
+            if (Widgets.Count == 0) return false;
+            if (padding < 0) padding = 0;
+
+            double minX = Widgets.Min(w => w.X);
+            double minY = Widgets.Min(w => w.Y);
+            double maxX = Widgets.Max(w => w.X + w.Width);
+            double maxY = Widgets.Max(w => w.Y + w.Height);
+            double contentW = Math.Max(1, maxX - minX);
+            double contentH = Math.Max(1, maxY - minY);
+
+            double targetW = contentW + padding * 2;
+            double targetH = contentH + padding * 2;
+            if (Layout.SnapToGrid)
+            {
+                double g = Math.Max(1, Layout.GridSize);
+                targetW = Math.Ceiling(targetW / g) * g;
+                targetH = Math.Ceiling(targetH / g) * g;
+            }
+
+            int iw = Math.Clamp((int)Math.Round(targetW), (int)CustomMonitorLayoutStore.MinCanvasWidth, (int)CustomMonitorLayoutStore.MaxCanvasWidth);
+            int ih = Math.Clamp((int)Math.Round(targetH), (int)CustomMonitorLayoutStore.MinCanvasHeight, (int)CustomMonitorLayoutStore.MaxCanvasHeight);
+
+            double offsetX = padding - minX;
+            double offsetY = padding - minY;
+
+            bool changed = Math.Abs(Layout.Width - iw) > 0.5 ||
+                           Math.Abs(Layout.Height - ih) > 0.5 ||
+                           Math.Abs(offsetX) > 0.01 ||
+                           Math.Abs(offsetY) > 0.01;
+            if (!changed) return false;
+
+            Layout.Width = iw;
+            Layout.Height = ih;
+            foreach (var widget in Widgets)
+            {
+                double nw = Math.Min(widget.Width, iw);
+                double nh = Math.Min(widget.Height, ih);
+                double nx = Math.Clamp(widget.X + offsetX, 0, Math.Max(0, iw - nw));
+                double ny = Math.Clamp(widget.Y + offsetY, 0, Math.Max(0, ih - nh));
+                widget.SetBounds(nx, ny, nw, nh);
+            }
+
+            OnPropertyChanged(nameof(CanvasWidth));
+            OnPropertyChanged(nameof(CanvasHeight));
+            Persist();
+            CanvasSizeChanged?.Invoke();
+            return true;
         }
 
         private double ClampX(double x, double width) => Math.Clamp(x, 0, Math.Max(0, Layout.Width - width));

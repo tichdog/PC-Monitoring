@@ -358,7 +358,7 @@ internal static class Program
             Check(!string.IsNullOrWhiteSpace(title) && !title.StartsWith("CustomMonitor."), "Нет перевода CustomMonitor.Title для " + lang);
             string menu = LanguageManager.T("Menu.CustomMonitor");
             Check(!string.IsNullOrWhiteSpace(menu) && !menu.StartsWith("Menu."), "Нет перевода Menu.CustomMonitor для " + lang);
-            foreach (string key in new[] { "Configure", "PaletteTitle", "MoveTopLeft", "StyleTile", "SaveError", "CategoryPlugins", "CategoryElements", "FontTitle", "FontValue", "WindowSize", "SizeVertical" })
+            foreach (string key in new[] { "Configure", "PaletteTitle", "MoveTopLeft", "StyleTile", "SaveError", "CategoryPlugins", "CategoryElements", "FontTitle", "FontValue", "WindowSize", "SizeVertical", "CropToContent" })
             {
                 string v = LanguageManager.T("CustomMonitor." + key);
                 Check(!string.IsNullOrWhiteSpace(v) && !v.StartsWith("CustomMonitor."), $"Нет перевода CustomMonitor.{key} для {lang}");
@@ -649,7 +649,32 @@ internal static class Program
             try { File.Delete(path); } catch { }
         }
 
+        var shifted = new CustomMonitorLayout
+        {
+            Width = 700,
+            Height = 500,
+            GridSize = 10,
+            SnapToGrid = true,
+            Widgets = new List<CustomWidgetConfig>
+            {
+                new() { Kind = CustomWidgetKinds.Metric, MetricKey = "CPU.Load", X = 50, Y = 60, Width = 180, Height = 100 },
+                new() { Kind = CustomWidgetKinds.Metric, MetricKey = "CPU.Temp", X = 300, Y = 220, Width = 180, Height = 80 }
+            }
+        };
+        vm.ApplyLayout(shifted);
+        bool cropEvent = false;
+        vm.CanvasSizeChanged += () => cropEvent = true;
+        Check(vm.FitCanvasToContent(), "Холст должен обрезаться по содержимому");
+        Check(vm.CanvasWidth == 450 && vm.CanvasHeight == 260, "Размер холста равен bounding box + отступы");
+        Check(cropEvent, "Обрезка холста уведомляет об изменении размера");
+        Check(Math.Abs(vm.Widgets[0].X - 10) < 0.01 && Math.Abs(vm.Widgets[0].Y - 10) < 0.01, "Первый элемент сдвинут к отступу");
+        Check(Math.Abs(vm.Widgets[1].X - 260) < 0.01 && Math.Abs(vm.Widgets[1].Y - 170) < 0.01, "Второй элемент сохраняет взаимное расположение");
+        Check(!vm.FitCanvasToContent(), "Повторная обрезка уже обрезанного холста ничего не меняет");
+        vm.ResetToDefaultLayout();
+        Check(!vm.FitCanvasToContent(), "Стандартный макет уже плотно обрезан по содержимому");
+
         vm.ClearLayout();
+        Check(!vm.FitCanvasToContent(), "Пустой макет не обрезается");
         Check(vm.Widgets.Count == 0 && vm.Layout.Widgets.Count == 0 && vm.IsEmpty, "Очистка макета");
         Check(vm.EmptyHint == LanguageManager.T("CustomMonitor.EmptyViewHint"), "Подсказка пустого холста в режиме просмотра");
 

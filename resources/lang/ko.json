@@ -553,6 +553,7 @@
     "SizeVertical": "세로형 · 360×640",
     "SizeTall": "높은형 · 380×900",
     "SizeWide": "넓은형 · 1000×320",
-    "SizeSquare": "정사각형 · 560×560"
+    "SizeSquare": "정사각형 · 560×560",
+    "CropToContent": "내용에 맞게 자르기"
   }
 }

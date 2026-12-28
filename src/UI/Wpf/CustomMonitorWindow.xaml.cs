@@ -344,12 +344,22 @@ namespace PCMonitoring
         {
             if (_vm.IsEditMode == edit) return;
             if (_windowResizing) FinishWindowResize();
+            if (_vm.IsEditMode && !edit) _vm.FitCanvasToContent();
             _vm.SetEditMode(edit);
             if (edit) Cursor = Cursors.Arrow;
             UpdateWindowSize();
             UpdateLayout();
             if (IsVisible) EnsureOnScreen();
             Activate();
+        }
+
+        /// <summary>Trims unused canvas space around widgets and resizes the window to match.</summary>
+        public void FitCanvasToContent()
+        {
+            if (!_vm.FitCanvasToContent()) return;
+            UpdateWindowSize();
+            UpdateLayout();
+            if (IsVisible) EnsureOnScreen();
         }
 
         // -----------------------------------------------------------------
@@ -748,6 +758,8 @@ namespace PCMonitoring
             sizeRoot.Items.Add(Item(T("SizeTall"), () => ApplySizePreset(380, 900)));
             sizeRoot.Items.Add(Item(T("SizeWide"), () => ApplySizePreset(1000, 320)));
             sizeRoot.Items.Add(Item(T("SizeSquare"), () => ApplySizePreset(560, 560)));
+            sizeRoot.Items.Add(new Separator());
+            sizeRoot.Items.Add(Item(T("CropToContent"), FitCanvasToContent));
             menu.Items.Add(sizeRoot);
 
             menu.Items.Add(new Separator());
@@ -800,7 +812,16 @@ namespace PCMonitoring
             if (dlg.ShowDialog(this) != true) return;
             try
             {
+                // After the user has arranged elements, crop the empty canvas area before saving.
+                bool cropped = _vm.FitCanvasToContent();
+                if (cropped)
+                {
+                    UpdateWindowSize();
+                    UpdateLayout();
+                    if (IsVisible) EnsureOnScreen();
+                }
                 _vm.SaveLayoutToFile(dlg.FileName);
+                if (IsVisible) SaveWindowPosition();
                 ShowStatus(LanguageManager.T("CustomMonitor.SavedStatus"));
             }
             catch (Exception ex)

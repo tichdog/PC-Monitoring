@@ -553,6 +553,7 @@
     "SizeVertical": "Vertical · 360×640",
     "SizeTall": "Alto · 380×900",
     "SizeWide": "Ancho · 1000×320",
-    "SizeSquare": "Cuadrado · 560×560"
+    "SizeSquare": "Cuadrado · 560×560",
+    "CropToContent": "Ajustar al contenido"
   }
 }
