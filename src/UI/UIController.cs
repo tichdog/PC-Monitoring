@@ -133,6 +133,25 @@ namespace LiteMonitor
 
         public void SetDragging(bool dragging) => _dragging = dragging;
 
+        public void SetUserWidth(int pixelWidth)
+        {
+            var t = ThemeManager.Current;
+            float scale = t.Layout.LayoutScale;
+            if (scale <= 0f) scale = 1f;
+            int logical = Math.Max(60, (int)Math.Round(pixelWidth / scale));
+            if (_cfg.HorizontalMode)
+            {
+                _cfg.HorizontalWidth = logical;
+            }
+            else
+            {
+                _cfg.PanelWidth = logical;
+                t.Layout.Width = (int)Math.Round(logical * scale);
+            }
+            _layoutDirty = true;
+            _form.Invalidate();
+        }
+
         public void Render(Graphics g)
         {
             var t = ThemeManager.Current;

@@ -25,6 +25,7 @@ namespace LiteMonitor
         public bool AutoHide { get; set; } = true;
         public bool ClampToScreen { get; set; } = true;
         public int PanelWidth { get; set; } = 240;
+        public int HorizontalWidth { get; set; } = 0;
         public double UIScale { get; set; } = 1.0;
 
 

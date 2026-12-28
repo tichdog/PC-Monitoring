@@ -25,6 +25,12 @@ namespace LiteMonitor
 
         private Point _dragOffset;
         private bool _uiDragging = false;
+        private bool _resizingWidth = false;
+        private int _resizeStartScreenX = 0;
+        private int _resizeStartWidth = 0;
+
+        private int ResizeEdge => Math.Max(6, (int)(8 * DeviceDpi / 96f));
+        private bool IsOnResizeEdge(Point p) => p.X >= ClientSize.Width - ResizeEdge;
 
 
         protected override CreateParams CreateParams
@@ -185,6 +191,17 @@ namespace LiteMonitor
             {
                 if (e.Button == MouseButtons.Left)
                 {
+                    if (IsOnResizeEdge(e.Location))
+                    {
+                        _resizingWidth = true;
+                        _resizeStartScreenX = Cursor.Position.X;
+                        _resizeStartWidth = Width;
+                        _ui?.SetDragging(true);
+                        _uiDragging = true;
+                        _bizHelper.IsDragging = true;
+                        Capture = true;
+                        return;
+                    }
                     _ui?.SetDragging(true);
                     _uiDragging = true;
                     _bizHelper.IsDragging = true;
@@ -193,16 +210,43 @@ namespace LiteMonitor
             };
             MouseMove += (_, e) =>
             {
+                if (_resizingWidth && e.Button == MouseButtons.Left)
+                {
+                    int delta = Cursor.Position.X - _resizeStartScreenX;
+                    int newWidth = Math.Max(80, _resizeStartWidth + delta);
+                    var area = Screen.FromControl(this).WorkingArea;
+                    newWidth = Math.Min(newWidth, area.Width);
+                    _ui?.SetUserWidth(newWidth);
+                    return;
+                }
+
                 if (e.Button == MouseButtons.Left)
                 {
                     if (Math.Abs(e.X - _dragOffset.X) + Math.Abs(e.Y - _dragOffset.Y) < 1) return;
                     Location = new Point(Left + e.X - _dragOffset.X, Top + e.Y - _dragOffset.Y);
+                }
+                else if (!_uiDragging)
+                {
+                    Cursor = IsOnResizeEdge(e.Location) ? Cursors.SizeWE : Cursors.Default;
                 }
             };
             MouseUp += (_, e) =>
             {
                 if (e.Button == MouseButtons.Left)
                 {
+                    if (_resizingWidth)
+                    {
+                        _resizingWidth = false;
+                        Capture = false;
+                        Cursor = Cursors.Default;
+                        _ui?.SetDragging(false);
+                        _uiDragging = false;
+                        _bizHelper.IsDragging = false;
+                        _cfg.Save();
+                        _bizHelper.ClampToScreen();
+                        _bizHelper.SavePos();
+                        return;
+                    }
                     _ui?.SetDragging(false);
                     _uiDragging = false;
                     _bizHelper.IsDragging = false;
@@ -210,6 +254,7 @@ namespace LiteMonitor
                     _bizHelper.SavePos();
                 }
             };
+            MouseLeave += (_, __) => { if (!_uiDragging && !_resizingWidth) Cursor = Cursors.Default; };
 
 
             this.DoubleClick += (_, __) => _bizHelper.HandleDoubleClick();

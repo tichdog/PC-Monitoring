@@ -73,38 +73,54 @@ namespace LiteMonitor
             {
                 foreach (var col in cols)
                 {
-
-                    int widthTop = 0;
-                    int widthBottom = 0;
-
-
-
-
-                    widthTop = MeasureMetricItem(g, col.Top, s);
-                    widthBottom = MeasureMetricItem(g, col.Bottom, s);
-
-
-
-
+                    int widthTop = MeasureMetricItem(g, col.Top, s);
+                    int widthBottom = MeasureMetricItem(g, col.Bottom, s);
                     col.ColumnWidth = Math.Max(widthTop, widthBottom);
-
                     totalWidth += col.ColumnWidth;
                 }
             }
-
-
 
             int gapBase = (_mode == LayoutMode.Taskbar) ? s.Gap : _settings.HorizontalItemSpacing;
             int gap = (int)Math.Round(gapBase * dpi);
 
             if (cols.Count > 1) totalWidth += (cols.Count - 1) * gap;
-            PanelWidth = totalWidth;
+            int naturalWidth = totalWidth;
 
+            int visibleCount = cols.Count;
+            int targetWidth = naturalWidth;
+            if (_mode == LayoutMode.Horizontal && _settings.HorizontalWidth > 0)
+            {
+                float layoutScale = _t.Layout.LayoutScale;
+                if (layoutScale <= 0f) layoutScale = 1f;
+                targetWidth = Math.Max(pad * 2, (int)Math.Round(_settings.HorizontalWidth * layoutScale));
+
+                int WidthForCount(int count)
+                {
+                    if (count <= 0) return pad * 2;
+                    int w = pad * 2;
+                    for (int i = 0; i < count; i++) w += cols[i].ColumnWidth;
+                    if (count > 1) w += (count - 1) * gap;
+                    return w;
+                }
+
+                while (visibleCount > 0 && WidthForCount(visibleCount) > targetWidth)
+                    visibleCount--;
+            }
+            PanelWidth = targetWidth;
 
             int x = pad;
 
-            foreach (var col in cols)
+            for (int i = 0; i < cols.Count; i++)
             {
+                var col = cols[i];
+                if (i >= visibleCount)
+                {
+                    col.Bounds = Rectangle.Empty;
+                    col.BoundsTop = Rectangle.Empty;
+                    col.BoundsBottom = Rectangle.Empty;
+                    continue;
+                }
+
                 int colHeight;
                 if (isTaskbarSingle || isHorizontalSingle)
                     colHeight = _rowH;
@@ -121,32 +137,23 @@ namespace LiteMonitor
                         col.BoundsTop = new Rectangle(x, col.Bounds.Y + fixOffset, col.ColumnWidth, colHeight);
                         col.BoundsBottom = Rectangle.Empty;
                     } else {
-
                         col.BoundsTop = new Rectangle(x, col.Bounds.Y + s.VOff + fixOffset, col.ColumnWidth, _rowH - s.VOff);
                         col.BoundsBottom = new Rectangle(x, col.Bounds.Y + _rowH - s.VOff + fixOffset, col.ColumnWidth, _rowH);
                     }
                 }
                 else
                 {
-
                     if (isHorizontalSingle)
                     {
-
                         col.BoundsTop = new Rectangle(col.Bounds.X, col.Bounds.Y, col.Bounds.Width, _rowH);
                         col.BoundsBottom = Rectangle.Empty;
                     }
                     else
                     {
-
                         col.BoundsTop = new Rectangle(col.Bounds.X, col.Bounds.Y, col.Bounds.Width, _rowH);
                         col.BoundsBottom = new Rectangle(col.Bounds.X, col.Bounds.Y + _rowH, col.Bounds.Width, _rowH);
                     }
                 }
-
-
-
-
-
 
                 x += col.ColumnWidth + gap;
             }

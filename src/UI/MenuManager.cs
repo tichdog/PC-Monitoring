@@ -236,18 +236,29 @@ namespace LiteMonitor
 
             var widthRoot = new ToolStripMenuItem(LanguageManager.T("Menu.Width"));
             int[] presetWidths = { 180, 200, 220, 240, 260, 280, 300, 360, 420, 480, 540, 600, 660, 720, 780, 840, 900, 960, 1020, 1080, 1140, 1200 };
-            int currentW = cfg.PanelWidth;
+            int currentW = cfg.HorizontalMode ? cfg.HorizontalWidth : cfg.PanelWidth;
 
             // [Optimization] Shared handler
             EventHandler onWidthClick = (s, e) =>
             {
                 if (s is ToolStripMenuItem item && item.Tag is int w)
                 {
-                    cfg.PanelWidth = w;
+                    if (cfg.HorizontalMode) cfg.HorizontalWidth = w;
+                    else cfg.PanelWidth = w;
                     cfg.Save();
                     AppActions.ApplyThemeAndLayout(cfg, ui, form, retainData: true);
                 }
             };
+
+            if (cfg.HorizontalMode)
+            {
+                widthRoot.DropDownItems.Add(new ToolStripMenuItem(LanguageManager.T("Menu.Auto"))
+                {
+                    Checked = currentW <= 0,
+                    Tag = 0
+                });
+                widthRoot.DropDownItems[widthRoot.DropDownItems.Count - 1].Click += onWidthClick;
+            }
 
             foreach (var w in presetWidths)
             {
