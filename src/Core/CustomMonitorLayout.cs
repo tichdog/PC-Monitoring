@@ -75,8 +75,8 @@ namespace PCMonitoring.src.Core
         public const int CurrentVersion = 1;
         public const double DefaultWidth = 770;
         public const double DefaultHeight = 230;
-        public const double MinCanvasWidth = 320;
-        public const double MinCanvasHeight = 160;
+        public const double MinCanvasWidth = 130;
+        public const double MinCanvasHeight = 46;
         public const double MaxCanvasWidth = 2400;
         public const double MaxCanvasHeight = 1600;
         public const double DefaultWidgetWidth = 180;

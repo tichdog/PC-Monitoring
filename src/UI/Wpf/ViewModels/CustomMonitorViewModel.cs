@@ -944,7 +944,19 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
 
         public void SetCanvasSize(int width, int height)
         {
-            if (SetCanvasSizeLive(width, height))
+            int minW = (int)CustomMonitorLayoutStore.MinCanvasWidth;
+            int minH = (int)CustomMonitorLayoutStore.MinCanvasHeight;
+            if (TryGetContentBounds(out double contentRight, out double contentBottom))
+            {
+                minW = Math.Max(minW, (int)Math.Ceiling(contentRight));
+                minH = Math.Max(minH, (int)Math.Ceiling(contentBottom));
+            }
+            int hardMaxW = (int)CustomMonitorLayoutStore.MaxCanvasWidth;
+            int hardMaxH = (int)CustomMonitorLayoutStore.MaxCanvasHeight;
+            int w = Math.Clamp(width, Math.Min(minW, hardMaxW), hardMaxW);
+            int h = Math.Clamp(height, Math.Min(minH, hardMaxH), hardMaxH);
+
+            if (SetCanvasSizeLive(w, h))
             {
                 Persist();
                 CanvasSizeChanged?.Invoke();
@@ -954,6 +966,106 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
                 OnPropertyChanged(nameof(CanvasWidth));
                 OnPropertyChanged(nameof(CanvasHeight));
             }
+        }
+
+        /// <summary>
+        /// Returns the right/bottom edges of the occupied rectangle (at least 0).
+        /// Used to prevent shrinking the window/canvas below the placed elements.
+        /// </summary>
+        public bool TryGetContentBounds(out double contentRight, out double contentBottom)
+        {
+            contentRight = 0;
+            contentBottom = 0;
+            if (Widgets.Count == 0) return false;
+            foreach (var widget in Widgets)
+            {
+                contentRight = Math.Max(contentRight, widget.X + widget.Width);
+                contentBottom = Math.Max(contentBottom, widget.Y + widget.Height);
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Applies a canvas size preset and reflows widgets into rows that fit the new width,
+        /// so preset changes never produce overlapping elements.
+        /// </summary>
+        public void ApplySizePresetLayout(int width, int height, int maxWidth = (int)CustomMonitorLayoutStore.MaxCanvasWidth, int maxHeight = (int)CustomMonitorLayoutStore.MaxCanvasHeight)
+        {
+            int hardMaxW = Math.Clamp(maxWidth, (int)CustomMonitorLayoutStore.MinCanvasWidth, (int)CustomMonitorLayoutStore.MaxCanvasWidth);
+            int hardMaxH = Math.Clamp(maxHeight, (int)CustomMonitorLayoutStore.MinCanvasHeight, (int)CustomMonitorLayoutStore.MaxCanvasHeight);
+            int targetW = Math.Clamp(width, (int)CustomMonitorLayoutStore.MinCanvasWidth, hardMaxW);
+            int targetH = Math.Clamp(height, (int)CustomMonitorLayoutStore.MinCanvasHeight, hardMaxH);
+
+            if (Widgets.Count == 0)
+            {
+                Layout.Width = targetW;
+                Layout.Height = targetH;
+                OnPropertyChanged(nameof(CanvasWidth));
+                OnPropertyChanged(nameof(CanvasHeight));
+                Persist();
+                CanvasSizeChanged?.Invoke();
+                return;
+            }
+
+            const double padding = 10;
+            const double gap = 10;
+            var ordered = Widgets.OrderBy(w => w.Y).ThenBy(w => w.X).ToList();
+            double innerW = Math.Max(1, targetW - padding * 2);
+            double maxWidgetWidth = ordered.Max(w => w.Width);
+            double maxMinWidth = ordered.Max(w => CustomMonitorLayoutStore.GetMinWidth(w.Kind));
+            int preserveCols = Math.Max(1, (int)Math.Floor((innerW + gap) / (maxWidgetWidth + gap)));
+            int allowedCols = Math.Max(1, (int)Math.Floor((innerW + gap) / (maxMinWidth + gap)));
+
+            ((double X, double Y, double W, double H)[] Positions, double RequiredH) Build(int cols)
+            {
+                double slotW = cols <= 1 ? innerW : (innerW - gap * (cols - 1)) / cols;
+                var positions = new (double X, double Y, double W, double H)[ordered.Count];
+                double y = padding;
+                for (int rowStart = 0; rowStart < ordered.Count; rowStart += cols)
+                {
+                    double rowH = 0;
+                    for (int c = 0; c < cols && rowStart + c < ordered.Count; c++)
+                    {
+                        var widget = ordered[rowStart + c];
+                        double minW = Math.Min(CustomMonitorLayoutStore.GetMinWidth(widget.Kind), slotW);
+                        double w = Math.Max(minW, Math.Min(widget.Width, slotW));
+                        double x = padding + c * (slotW + gap);
+                        positions[rowStart + c] = (x, y, w, widget.Height);
+                        rowH = Math.Max(rowH, widget.Height);
+                    }
+                    y += rowH + gap;
+                }
+                return (positions, y - gap + padding);
+            }
+
+            var chosen = Build(preserveCols);
+            if (chosen.RequiredH > hardMaxH)
+            {
+                // Only when a single-width grid cannot fit even the available monitor height
+                // (e.g. 8 tiles in a narrow window on a small screen), fall back to denser columns.
+                for (int cols = preserveCols + 1; cols <= allowedCols; cols++)
+                {
+                    var candidate = Build(cols);
+                    if (candidate.RequiredH < chosen.RequiredH)
+                        chosen = candidate;
+                }
+            }
+
+            int finalH = (int)Math.Clamp(Math.Ceiling(Math.Max(targetH, chosen.RequiredH)),
+                CustomMonitorLayoutStore.MinCanvasHeight, hardMaxH);
+            Layout.Width = targetW;
+            Layout.Height = finalH;
+            for (int i = 0; i < ordered.Count; i++)
+            {
+                var p = chosen.Positions[i];
+                ordered[i].SetBounds(p.X, p.Y, p.W, p.H);
+            }
+            foreach (var widget in Widgets) ClampWidgetToCanvas(widget);
+
+            OnPropertyChanged(nameof(CanvasWidth));
+            OnPropertyChanged(nameof(CanvasHeight));
+            Persist();
+            CanvasSizeChanged?.Invoke();
         }
 
         private void ClampWidgetToCanvas(CustomWidgetViewModel widget)

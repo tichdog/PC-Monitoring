@@ -139,34 +139,24 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <Ellipse Width="8" Height="8" Fill="{DynamicResource PrimaryBrush}"
+                    <Ellipse x:Name="HeaderDot" Width="8" Height="8" Fill="{DynamicResource PrimaryBrush}"
                              VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <TextBlock Grid.Column="1" Text="{Binding UiTitle}" FontWeight="SemiBold" FontSize="13"
+                    <TextBlock x:Name="HeaderTitle" Grid.Column="1" Text="{Binding UiTitle}" FontWeight="SemiBold" FontSize="13"
                                Foreground="{DynamicResource TextMainBrush}" VerticalAlignment="Center"/>
 
-                    <Grid Grid.Column="2" Margin="10,0,4,0" VerticalAlignment="Center">
-                        <Border HorizontalAlignment="Left" Background="{DynamicResource AccentSoftBrush}"
-                                CornerRadius="8" Padding="8,2">
-                            <Border.Style>
-                                <Style TargetType="Border">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsEditMode}" Value="True">
-                                            <Setter Property="Visibility" Value="Visible"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
+                    <Grid x:Name="HeaderCenter" Grid.Column="2" Margin="10,0,4,0" VerticalAlignment="Center">
+                        <Border x:Name="HeaderBadge" HorizontalAlignment="Left" Background="{DynamicResource AccentSoftBrush}"
+                                CornerRadius="8" Padding="8,2" Visibility="Collapsed">
                             <TextBlock Text="{Binding UiEditBadge}" FontSize="11"
                                        Foreground="{DynamicResource TextSubBrush}"/>
                         </Border>
-                        <TextBlock Text="{Binding StatusMessage}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                   Foreground="{DynamicResource TextSuccessBrush}" FontSize="11.5"
-                                   Margin="8,0" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="HeaderStatusText" Text="{Binding StatusMessage}" HorizontalAlignment="Right"
+                                   VerticalAlignment="Center" Foreground="{DynamicResource TextSuccessBrush}"
+                                   FontSize="11.5" Margin="8,0" TextTrimming="CharacterEllipsis"/>
                     </Grid>
 
                     <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Content="{Binding UiConfigure}" Style="{StaticResource ViewOnlyPrimaryButton}"
+                        <Button x:Name="ConfigureButton" Style="{StaticResource ViewOnlyPrimaryButton}"
                                 Click="ConfigureButton_Click"/>
                         <Button Content="{Binding UiSave}" Style="{StaticResource EditOnlyButton}"
                                 Click="SaveButton_Click"/>
@@ -176,9 +166,9 @@
                                 Click="ClearButton_Click"/>
                         <Button Content="{Binding UiDone}" Style="{StaticResource EditOnlyPrimaryButton}"
                                 Click="DoneButton_Click"/>
-                        <Button Content="⋯" Style="{StaticResource HeaderButton}"
+                        <Button x:Name="OptionsButton" Content="⋯" Style="{StaticResource HeaderButton}"
                                 Click="OptionsButton_Click" ToolTip="{Binding UiOptions}"/>
-                        <Button Content="✕" Style="{StaticResource HeaderButton}"
+                        <Button x:Name="CloseButton" Content="✕" Style="{StaticResource HeaderButton}"
                                 Click="CloseButton_Click" ToolTip="{Binding UiHide}"/>
                     </StackPanel>
                 </Grid>

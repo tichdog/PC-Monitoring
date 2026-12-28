@@ -87,6 +87,7 @@ namespace PCMonitoring
             PreviewMouseLeftButtonUp += OnWindowPreviewMouseUp;
             PreviewMouseRightButtonUp += OnWindowPreviewMouseRightButtonUp;
             LostMouseCapture += OnWindowLostMouseCapture;
+            SizeChanged += (_, __) => UpdateHeaderResponsiveLayout();
             RootContent.SizeChanged += (_, __) => UpdateRootClip();
             _vm.CanvasSizeChanged += OnCanvasSizeChanged;
 
@@ -99,6 +100,7 @@ namespace PCMonitoring
             Topmost = _cfg.TopMost;
             _vm.RefreshTheme();
             ApplyHeaderVisibility();
+            UpdateHeaderResponsiveLayout();
         }
 
         internal Canvas WidgetCanvas => DesignCanvas;
@@ -118,6 +120,7 @@ namespace PCMonitoring
             {
                 Show();
                 UpdateLayout();
+                UpdateHeaderResponsiveLayout();
                 ApplyInitialPosition();
                 _clockTimer.Start();
                 _vm.UpdateMetrics();
@@ -324,6 +327,44 @@ namespace PCMonitoring
             bool show = _vm.IsEditMode || _cfg.CustomMonitor.ShowHeader;
             HeaderBar.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
             HeaderRow.Height = new GridLength(show ? HeaderHeight : 0);
+            UpdateHeaderResponsiveLayout();
+        }
+
+        /// <summary>
+        /// Adapts header chrome for narrow windows (e.g. when the canvas is cropped tightly to widgets):
+        /// hides title/badge and shrinks view buttons so they still fit.
+        /// </summary>
+        private void UpdateHeaderResponsiveLayout()
+        {
+            if (HeaderBar == null) return;
+
+            double width = ActualWidth;
+            if (double.IsNaN(width) || width <= 0)
+                width = double.IsNaN(Width) ? 0 : Width;
+
+            bool edit = _vm.IsEditMode;
+            bool showChromeLabels = edit ? width >= 700 : width >= 340;
+            bool showEditBadge = edit && width >= 820;
+            bool showStatus = edit ? width >= 820 : width >= 340;
+
+            HeaderDot.Visibility = showChromeLabels ? Visibility.Visible : Visibility.Collapsed;
+            HeaderTitle.Visibility = showChromeLabels ? Visibility.Visible : Visibility.Collapsed;
+            HeaderBadge.Visibility = showEditBadge ? Visibility.Visible : Visibility.Collapsed;
+            HeaderStatusText.Visibility = showStatus ? Visibility.Visible : Visibility.Collapsed;
+            HeaderCenter.Visibility = (showChromeLabels || showEditBadge || showStatus) ? Visibility.Visible : Visibility.Collapsed;
+
+            bool compactButtons = !edit && width < 340;
+            ConfigureButton.Content = compactButtons ? "✎" : LanguageManager.T("CustomMonitor.Configure");
+            ConfigureButton.ToolTip = LanguageManager.T("CustomMonitor.Configure");
+            ConfigureButton.MinWidth = compactButtons ? 26 : 0;
+            ConfigureButton.Padding = compactButtons ? new Thickness(6, 4, 6, 4) : new Thickness(12, 4, 12, 4);
+            ConfigureButton.Margin = compactButtons ? new Thickness(4, 0, 0, 0) : new Thickness(6, 0, 0, 0);
+            OptionsButton.MinWidth = compactButtons ? 26 : 0;
+            OptionsButton.Padding = compactButtons ? new Thickness(7, 4, 7, 4) : new Thickness(10, 4, 10, 4);
+            OptionsButton.Margin = compactButtons ? new Thickness(4, 0, 0, 0) : new Thickness(6, 0, 0, 0);
+            CloseButton.MinWidth = compactButtons ? 26 : 0;
+            CloseButton.Padding = compactButtons ? new Thickness(7, 4, 7, 4) : new Thickness(10, 4, 10, 4);
+            CloseButton.Margin = compactButtons ? new Thickness(4, 0, 0, 0) : new Thickness(6, 0, 0, 0);
         }
 
         private void SetShowHeader(bool show)
@@ -353,7 +394,7 @@ namespace PCMonitoring
                 double workW = SystemParameters.WorkArea.Width;
                 double workH = SystemParameters.WorkArea.Height;
                 double maxCanvasViewport = Math.Max(360, workW - PaletteWidth - 80);
-                double viewportW = Math.Min(canvasW, maxCanvasViewport);
+                double viewportW = Math.Max(Math.Min(canvasW, maxCanvasViewport), Math.Min(150, maxCanvasViewport));
                 double maxContentH = Math.Max(420, workH - HeaderHeight - 60);
                 double contentH = Math.Min(Math.Max(canvasH, EditMinContentHeight), maxContentH);
 
@@ -381,6 +422,7 @@ namespace PCMonitoring
             ApplyHeaderVisibility();
             UpdateWindowSize();
             UpdateLayout();
+            UpdateHeaderResponsiveLayout();
             if (IsVisible) EnsureOnScreen();
             Activate();
         }
@@ -391,6 +433,7 @@ namespace PCMonitoring
             if (!_vm.FitCanvasToContent()) return;
             UpdateWindowSize();
             UpdateLayout();
+            UpdateHeaderResponsiveLayout();
             if (IsVisible) EnsureOnScreen();
         }
 
@@ -552,9 +595,20 @@ namespace PCMonitoring
             if (top) newCanvasH = _windowResizeStartCanvasHeight - dyPx / dpi;
             else if (bottom) newCanvasH = _windowResizeStartCanvasHeight + dyPx / dpi;
 
+            double minCanvasW = CustomMonitorLayoutStore.MinCanvasWidth;
+            double minCanvasH = CustomMonitorLayoutStore.MinCanvasHeight;
+            if (_vm.TryGetContentBounds(out double contentRight, out double contentBottom))
+            {
+                // Never shrink the canvas below the placed widgets: otherwise they get clamped/squeezed
+                // and do not return to their original layout when the window is enlarged again.
+                minCanvasW = Math.Max(minCanvasW, contentRight);
+                minCanvasH = Math.Max(minCanvasH, contentBottom);
+            }
             GetMaxCanvasForCurrentMonitor(out double monitorMaxW, out double monitorMaxH);
-            newCanvasW = Math.Clamp(newCanvasW, CustomMonitorLayoutStore.MinCanvasWidth, monitorMaxW);
-            newCanvasH = Math.Clamp(newCanvasH, CustomMonitorLayoutStore.MinCanvasHeight, monitorMaxH);
+            double loW = Math.Min(minCanvasW, monitorMaxW);
+            double loH = Math.Min(minCanvasH, monitorMaxH);
+            newCanvasW = Math.Clamp(newCanvasW, loW, monitorMaxW);
+            newCanvasH = Math.Clamp(newCanvasH, loH, monitorMaxH);
 
             int iw = (int)Math.Round(newCanvasW);
             int ih = (int)Math.Round(newCanvasH);
@@ -599,11 +653,10 @@ namespace PCMonitoring
         public void ApplySizePreset(int width, int height)
         {
             GetMaxCanvasForCurrentMonitor(out double maxW, out double maxH);
-            int targetW = Math.Clamp((int)Math.Round(Math.Min(width, maxW)), (int)CustomMonitorLayoutStore.MinCanvasWidth, (int)CustomMonitorLayoutStore.MaxCanvasWidth);
-            int targetH = Math.Clamp((int)Math.Round(Math.Min(height, maxH)), (int)CustomMonitorLayoutStore.MinCanvasHeight, (int)CustomMonitorLayoutStore.MaxCanvasHeight);
-            _vm.SetCanvasSize(targetW, targetH);
+            _vm.ApplySizePresetLayout(width, height, (int)Math.Floor(maxW), (int)Math.Floor(maxH));
             UpdateWindowSize();
             UpdateLayout();
+            UpdateHeaderResponsiveLayout();
             if (IsVisible)
             {
                 EnsureOnScreen();
@@ -618,6 +671,7 @@ namespace PCMonitoring
             {
                 UpdateWindowSize();
                 UpdateLayout();
+                UpdateHeaderResponsiveLayout();
                 EnsureOnScreen();
             }), DispatcherPriority.Loaded);
         }
@@ -688,6 +742,7 @@ namespace PCMonitoring
             _vm.RefreshLanguage();
             _vm.UpdateMetrics();
             _vm.UpdateSpecialWidgets();
+            UpdateHeaderResponsiveLayout();
         }
 
         public void RefreshFromSettings()
@@ -908,6 +963,7 @@ namespace PCMonitoring
                 {
                     UpdateWindowSize();
                     UpdateLayout();
+                    UpdateHeaderResponsiveLayout();
                     if (IsVisible) EnsureOnScreen();
                 }
                 _vm.SaveLayoutToFile(dlg.FileName);

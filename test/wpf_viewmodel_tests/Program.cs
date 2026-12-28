@@ -506,6 +506,22 @@ internal static class Program
 
     private static void CustomMonitorViewModelTest()
     {
+        static bool HasOverlap(IReadOnlyList<CustomWidgetViewModel> widgets)
+        {
+            for (int i = 0; i < widgets.Count; i++)
+            {
+                for (int j = i + 1; j < widgets.Count; j++)
+                {
+                    var a = widgets[i];
+                    var b = widgets[j];
+                    if (a.X < b.X + b.Width - 0.01 && a.X + a.Width > b.X + 0.01 &&
+                        a.Y < b.Y + b.Height - 0.01 && a.Y + a.Height > b.Y + 0.01)
+                        return true;
+                }
+            }
+            return false;
+        }
+
         LanguageManager.Load("ru");
         var cfg = new Settings();
         cfg.InitDefaultItems();
@@ -615,13 +631,17 @@ internal static class Program
         vm.ValueFontSize = 24;
         Check(vm.TitleFontSize == 12 && vm.ValueFontSize == 24, "Размеры шрифтов можно вернуть к стандартным");
 
-        vm.SetCanvasSize(10, 99999);
-        Check(vm.CanvasWidth == (int)CustomMonitorLayoutStore.MinCanvasWidth, "Ширина холста ограничена минимумом");
-        Check(vm.CanvasHeight == (int)CustomMonitorLayoutStore.MaxCanvasHeight, "Высота холста ограничена максимумом");
-        Check(vm.Widgets.All(w => w.X >= 0 && w.Y >= 0 && w.X + w.Width <= vm.Layout.Width + 0.01 && w.Y + w.Height <= vm.Layout.Height + 0.01),
-            "Виджеты вписываются в новый холст");
-        vm.SetCanvasSize(800, 400);
-        Check(vm.CanvasWidth == 800 && vm.CanvasHeight == 400, "Размер холста задаётся");
+        Check(vm.TryGetContentBounds(out double contentRight, out double contentBottom), "Границы элементов определяются");
+        var boundsSnapshot = vm.Widgets.Select(w => (w.X, w.Y, w.Width, w.Height)).ToList();
+        vm.SetCanvasSize(10, 10);
+        Check(vm.CanvasWidth == (int)Math.Ceiling(contentRight) && vm.CanvasHeight == (int)Math.Ceiling(contentBottom),
+            "Холст нельзя уменьшить меньше границ элементов");
+        Check(vm.Widgets.Select(w => (w.X, w.Y, w.Width, w.Height)).SequenceEqual(boundsSnapshot),
+            "Уменьшение холста не сдвигает и не сжимает элементы");
+        vm.SetCanvasSize(1000, 1000);
+        Check(vm.CanvasWidth == 1000 && vm.CanvasHeight == 1000, "Размер холста задаётся");
+        Check(vm.Widgets.Select(w => (w.X, w.Y, w.Width, w.Height)).SequenceEqual(boundsSnapshot),
+            "После увеличения холста элементы остаются на своих местах");
 
         vm.SetEditMode(true);
         Check(vm.IsEditMode && vm.Widgets.All(w => w.IsEditing) && vm.EmptyHint == LanguageManager.T("CustomMonitor.EmptyEditHint"),
@@ -671,6 +691,14 @@ internal static class Program
             try { File.Delete(path); } catch { }
         }
 
+        vm.SetCanvasSize(50, 50);
+        Check(vm.CanvasWidth == 190 && vm.CanvasHeight == 110, "Холст нельзя сжать меньше одного элемента с отступами");
+        Check(vm.Widgets[0].X == 10 && vm.Widgets[0].Y == 10 && vm.Widgets[0].Width == 180 && vm.Widgets[0].Height == 100,
+            "Элемент не сжимается при уменьшении холста");
+        vm.SetCanvasSize(800, 400);
+        Check(vm.CanvasWidth == 800 && vm.CanvasHeight == 400 && vm.Widgets[0].X == 10 && vm.Widgets[0].Width == 180,
+            "После увеличения холста элемент сохраняет позицию и размер");
+
         var shifted = new CustomMonitorLayout
         {
             Width = 700,
@@ -694,6 +722,18 @@ internal static class Program
         Check(!vm.FitCanvasToContent(), "Повторная обрезка уже обрезанного холста ничего не меняет");
         vm.ResetToDefaultLayout();
         Check(!vm.FitCanvasToContent(), "Стандартный макет уже плотно обрезан по содержимому");
+
+        vm.ApplySizePresetLayout(360, 640, 360, 1000);
+        Check(vm.CanvasWidth == 360 && vm.CanvasHeight == 890, "Вертикальный пресет задаёт ширину и растёт по высоте под элементы");
+        Check(vm.Widgets.All(w => w.X >= 0 && w.Y >= 0 && w.X + w.Width <= 360.01 && w.Y + w.Height <= 890.01),
+            "Вертикальный пресет: элементы помещаются в холст");
+        Check(vm.Widgets.All(w => w.Width == 180), "Вертикальный пресет сохраняет ширину элементов");
+        Check(!HasOverlap(vm.Widgets), "Вертикальный пресет: элементы перестроены без наложений");
+        vm.ApplySizePresetLayout(1000, 320, 1000, 1000);
+        Check(vm.CanvasWidth == 1000 && vm.CanvasHeight == 320, "Широкий пресет задаёт размер холста");
+        Check(vm.Widgets.All(w => w.X >= 0 && w.Y >= 0 && w.X + w.Width <= 1000.01 && w.Y + w.Height <= 320.01 && w.Width == 180),
+            "Широкий пресет сохраняет ширину элементов и помещает их в холст");
+        Check(!HasOverlap(vm.Widgets), "Широкий пресет: элементы не перекрываются");
 
         vm.ClearLayout();
         Check(!vm.FitCanvasToContent(), "Пустой макет не обрезается");
