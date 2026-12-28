@@ -1024,7 +1024,7 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
                 return;
             }
 
-            const double padding = 10;
+            const double padding = 0;
             const double gap = 10;
             var ordered = Widgets.OrderBy(w => w.Y).ThenBy(w => w.X).ToList();
             double innerW = Math.Max(1, targetW - padding * 2);
@@ -1095,10 +1095,10 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
         }
 
         /// <summary>
-        /// Trims empty canvas space around the placed widgets (keeping a small even padding)
-        /// and shifts widgets so the layout is tightly cropped. Returns true when anything changed.
+        /// Trims empty canvas space around the placed widgets and shifts widgets so the layout is
+        /// tightly cropped to their bounding box (no extra outer margins). Returns true when changed.
         /// </summary>
-        public bool FitCanvasToContent(double padding = 10)
+        public bool FitCanvasToContent(double padding = 0)
         {
             if (Widgets.Count == 0) return false;
             if (padding < 0) padding = 0;
@@ -1110,14 +1110,9 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
             double contentW = Math.Max(1, maxX - minX);
             double contentH = Math.Max(1, maxY - minY);
 
-            double targetW = contentW + padding * 2;
-            double targetH = contentH + padding * 2;
-            if (Layout.SnapToGrid)
-            {
-                double g = Math.Max(1, Layout.GridSize);
-                targetW = Math.Ceiling(targetW / g) * g;
-                targetH = Math.Ceiling(targetH / g) * g;
-            }
+            // No grid rounding here: even a few pixels of rounding would look like a margin.
+            double targetW = Math.Ceiling(contentW + padding * 2);
+            double targetH = Math.Ceiling(contentH + padding * 2);
 
             int iw = Math.Clamp((int)Math.Round(targetW), (int)CustomMonitorLayoutStore.MinCanvasWidth, (int)CustomMonitorLayoutStore.MaxCanvasWidth);
             int ih = Math.Clamp((int)Math.Round(targetH), (int)CustomMonitorLayoutStore.MinCanvasHeight, (int)CustomMonitorLayoutStore.MaxCanvasHeight);

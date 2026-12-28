@@ -730,17 +730,33 @@ internal static class Program
         bool cropEvent = false;
         vm.CanvasSizeChanged += () => cropEvent = true;
         Check(vm.FitCanvasToContent(), "Холст должен обрезаться по содержимому");
-        Check(vm.CanvasWidth == 450 && vm.CanvasHeight == 260, "Размер холста равен bounding box + отступы");
+        Check(vm.CanvasWidth == 430 && vm.CanvasHeight == 240, "Размер холста точно равен области элементов, без отступов");
         Check(cropEvent, "Обрезка холста уведомляет об изменении размера");
-        Check(Math.Abs(vm.Widgets[0].X - 10) < 0.01 && Math.Abs(vm.Widgets[0].Y - 10) < 0.01, "Первый элемент сдвинут к отступу");
-        Check(Math.Abs(vm.Widgets[1].X - 260) < 0.01 && Math.Abs(vm.Widgets[1].Y - 170) < 0.01, "Второй элемент сохраняет взаимное расположение");
+        Check(vm.Widgets[0].X == 0 && vm.Widgets[0].Y == 0, "Первый элемент прижат к левому верхнему углу");
+        Check(vm.Widgets[1].X == 250 && vm.Widgets[1].Y == 160, "Второй элемент сохраняет взаимное расположение без отступов");
         Check(!vm.FitCanvasToContent(), "Повторная обрезка уже обрезанного холста ничего не меняет");
+
+        var flush = new CustomMonitorLayout
+        {
+            Width = 500,
+            Height = 300,
+            Widgets = new List<CustomWidgetConfig>
+            {
+                new() { Kind = CustomWidgetKinds.Metric, MetricKey = "CPU.Load", X = 0, Y = 0, Width = 110, Height = 100 },
+                new() { Kind = CustomWidgetKinds.Metric, MetricKey = "CPU.Temp", X = 110, Y = 0, Width = 110, Height = 100 }
+            }
+        };
+        vm.ApplyLayout(flush);
+        Check(vm.FitCanvasToContent(), "Холст с элементами вплотную к углу обрезается");
+        Check(vm.CanvasWidth == 220 && vm.CanvasHeight == 100, "Вплотную расположенные элементы не получают внешних отступов");
+        Check(vm.Widgets[0].X == 0 && vm.Widgets[0].Y == 0 && vm.Widgets[1].X == 110 && vm.Widgets[1].Y == 0,
+            "Элементы, прижатые к углу, остаются на месте");
         vm.ResetToDefaultLayout();
         Check(!vm.FitCanvasToContent(), "Стандартный макет уже плотно обрезан по содержимому");
 
         vm.ApplySizePresetLayout(360, 640, 360, 1000);
-        Check(vm.CanvasWidth == 360 && vm.CanvasHeight == 890, "Вертикальный пресет задаёт ширину и растёт по высоте под элементы");
-        Check(vm.Widgets.All(w => w.X >= 0 && w.Y >= 0 && w.X + w.Width <= 360.01 && w.Y + w.Height <= 890.01),
+        Check(vm.CanvasWidth == 360 && vm.CanvasHeight == 870, "Вертикальный пресет задаёт ширину и растёт по высоте под элементы");
+        Check(vm.Widgets.All(w => w.X >= 0 && w.Y >= 0 && w.X + w.Width <= 360.01 && w.Y + w.Height <= 870.01),
             "Вертикальный пресет: элементы помещаются в холст");
         Check(vm.Widgets.All(w => w.Width == 180), "Вертикальный пресет сохраняет ширину элементов");
         Check(!HasOverlap(vm.Widgets), "Вертикальный пресет: элементы перестроены без наложений");

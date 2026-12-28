@@ -923,7 +923,7 @@ namespace PCMonitoring
             menu.Items.Add(moveRoot);
 
             var sizeRoot = new MenuItem { Header = T("WindowSize") };
-            sizeRoot.Items.Add(Item(T("SizeDefault"), () => ApplySizePreset(770, 230)));
+            sizeRoot.Items.Add(Item(T("SizeDefault"), () => ApplySizePreset(750, 210)));
             sizeRoot.Items.Add(Item(T("SizeVertical"), () => ApplySizePreset(360, 640)));
             sizeRoot.Items.Add(Item(T("SizeTall"), () => ApplySizePreset(380, 900)));
             sizeRoot.Items.Add(Item(T("SizeWide"), () => ApplySizePreset(1000, 320)));

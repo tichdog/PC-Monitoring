@@ -75,8 +75,8 @@ namespace PCMonitoring.src.Core
     public static class CustomMonitorLayoutStore
     {
         public const int CurrentVersion = 1;
-        public const double DefaultWidth = 770;
-        public const double DefaultHeight = 230;
+        public const double DefaultWidth = 750;
+        public const double DefaultHeight = 210;
         public const double MinCanvasWidth = 130;
         public const double MinCanvasHeight = 46;
         public const double MaxCanvasWidth = 2400;
@@ -114,8 +114,8 @@ namespace PCMonitoring.src.Core
             };
 
             string[] keys = { "CPU.Load", "CPU.Temp", "GPU.Load", "GPU.Temp", "MEM.Load", "GPU.VRAM", "NET.Down", "NET.Up" };
-            double[] xs = { 10, 200, 390, 580 };
-            double[] ys = { 10, 120 };
+            double[] xs = { 0, 190, 380, 570 };
+            double[] ys = { 0, 110 };
             for (int i = 0; i < keys.Length; i++)
             {
                 layout.Widgets.Add(new CustomWidgetConfig
