@@ -344,6 +344,9 @@ namespace LiteMonitor.src.UI.Wpf.Services
             values["SidebarBrush"] = sidebarBrush;
             values["CardBrush"] = panelBrush;
             values["CardElevatedBrush"] = elevatedBrush;
+            values["MenuBackgroundBrush"] = cfg.Bevel
+                ? CreateSurfaceBrush(Blend(elevatedBg, inputBg, 0.55), "stone", 0.22, cfg.PatternPixelSize)
+                : Solid(elevatedBg);
             values["GroupHeaderBrush"] = CreateSurfaceBrush(groupHeaderBg, cfg.PanelPattern, cfg.PatternOpacity, cfg.PatternPixelSize);
             values["BorderBrushLight"] = Solid(border);
             values["BorderSubtleBrush"] = Solid(subtleBorder);

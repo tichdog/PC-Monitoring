@@ -11,6 +11,7 @@
     <SolidColorBrush x:Key="SidebarBrush" Color="#0E131A" />
     <SolidColorBrush x:Key="CardBrush" Color="#121922" />
     <SolidColorBrush x:Key="CardElevatedBrush" Color="#18212D" />
+    <SolidColorBrush x:Key="MenuBackgroundBrush" Color="#16202C" />
     <SolidColorBrush x:Key="GroupHeaderBrush" Color="#151D27" />
     <SolidColorBrush x:Key="BorderBrushLight" Color="#253142" />
     <SolidColorBrush x:Key="BorderSubtleBrush" Color="#1A2330" />
@@ -418,7 +419,7 @@
                                VerticalOffset="4">
                             <Border MinWidth="{Binding ActualWidth, ElementName=ToggleButton}"
                                     MaxHeight="{TemplateBinding MaxDropDownHeight}"
-                                    Background="{DynamicResource CardElevatedBrush}"
+                                    Background="{DynamicResource MenuBackgroundBrush}"
                                     BorderBrush="{DynamicResource BorderBrushLight}"
                                     BorderThickness="{DynamicResource SkinBorderThickness}"
                                     CornerRadius="{DynamicResource SkinMenuCornerRadius}" Padding="4">
@@ -775,7 +776,7 @@
          ============================================================ -->
     <Style TargetType="ContextMenu">
         <Setter Property="Foreground" Value="{DynamicResource TextMainBrush}" />
-        <Setter Property="Background" Value="{DynamicResource CardElevatedBrush}" />
+        <Setter Property="Background" Value="{DynamicResource MenuBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushLight}" />
         <Setter Property="BorderThickness" Value="{DynamicResource SkinBorderThickness}" />
         <Setter Property="MinWidth" Value="190" />
@@ -822,7 +823,7 @@
                         <Popup x:Name="PART_Popup" Placement="Right" AllowsTransparency="True"
                                Focusable="False" PopupAnimation="Fade"
                                IsOpen="{TemplateBinding IsSubmenuOpen}">
-                            <Border Background="{DynamicResource CardElevatedBrush}"
+                            <Border Background="{DynamicResource MenuBackgroundBrush}"
                                     BorderBrush="{DynamicResource BorderBrushLight}"
                                     BorderThickness="{DynamicResource SkinBorderThickness}"
                                     CornerRadius="{DynamicResource SkinMenuCornerRadius}" Padding="5" Margin="0,0,6,0">
@@ -863,7 +864,7 @@
 
     <Style TargetType="ToolTip">
         <Setter Property="Foreground" Value="{DynamicResource TextMainBrush}" />
-        <Setter Property="Background" Value="{DynamicResource CardElevatedBrush}" />
+        <Setter Property="Background" Value="{DynamicResource MenuBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushLight}" />
         <Setter Property="BorderThickness" Value="{DynamicResource SkinBorderThickness}" />
         <Setter Property="Padding" Value="10,6" />
