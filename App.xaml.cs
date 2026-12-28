@@ -15,7 +15,7 @@ namespace LiteMonitor
     public partial class App : Application
     {
         private Mutex? _mutex;
-        private MainForm? _legacyMain;
+        private AppController? _controller;
         private bool _singleInstance;
 
         protected override void OnStartup(StartupEventArgs e)
@@ -44,15 +44,9 @@ namespace LiteMonitor
                     return;
                 }
 
-                // Transitional stage: WPF owns application lifecycle, tray and exception handling,
-                // while the legacy WinForms main panel is still shown until stage 3 replaces it.
-                MainWindow = new MainWindow();
-                MainWindow.Show();
-                MainWindow.Hide();
-
-                _legacyMain = new MainForm();
-                _legacyMain.FormClosed += (_, __) => Shutdown(0);
-                _legacyMain.Show();
+                _controller = new AppController(cfg);
+                MainWindow = _controller.MainWin;
+                _controller.Start();
             }
             catch (Exception ex)
             {
@@ -63,6 +57,7 @@ namespace LiteMonitor
 
         protected override void OnExit(ExitEventArgs e)
         {
+            try { _controller?.Dispose(); } catch { }
             try { FpsCounter.ForceKillZombies(); } catch { }
 
             try

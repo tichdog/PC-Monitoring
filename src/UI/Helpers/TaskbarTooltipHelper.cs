@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows.Forms;
 using LiteMonitor.src.Core;
 using LiteMonitor;
+using LiteMonitor.src.UI.Wpf.ViewModels;
 using System.Diagnostics; // TaskbarForm
 using Debug = System.Diagnostics.Debug;
 
@@ -17,7 +18,7 @@ namespace LiteMonitor.src.UI.Helpers
     {
         private readonly Form _targetForm;
         private readonly Settings _cfg;
-        private readonly UIController _ui;
+        private readonly PanelController _ui;
 
 
         private LiteTooltipForm? _tooltipForm;
@@ -32,7 +33,7 @@ namespace LiteMonitor.src.UI.Helpers
         private int _cachedTargetWidth = 0;
         private const int HOVER_DELAY_MS = 400;
         private const int POLLING_INTERVAL_MS = 500;
-        public TaskbarTooltipHelper(Form targetForm, Settings cfg, UIController ui)
+        public TaskbarTooltipHelper(Form targetForm, Settings cfg, PanelController ui)
         {
             _targetForm = targetForm;
             _cfg = cfg;

@@ -231,10 +231,13 @@
     "PluginRemoveTarget": "Entfernen",
     "PluginTargetTitle": "# Ziel",
     "PluginAddTarget": "+ Ziel hinzufügen",
-    "PluginDeleteConfirm": "Kopie löschen?"
+    "PluginDeleteConfirm": "Kopie löschen?",
+    "MaxLimitReminder": "Erster Start: {0}.\n\nLegen Sie den tatsächlichen Höchstwert fest, damit der Fortschrittsbalken genauer ist.\n\nJetzt die Einstellungen öffnen?\n\nBei „Nein“ erscheint dieser Hinweis nicht mehr und die App erkennt das Maximum automatisch."
   },
   "App": {
     "CrashTitle": "LiteMonitor — Kritischer Fehler",
-    "CrashMessage": "Ein kritischer Fehler ist aufgetreten.\nFehlerprotokoll gespeichert unter: {0}\n\nUrsache: {1}"
+    "CrashMessage": "Ein kritischer Fehler ist aufgetreten.\nFehlerprotokoll gespeichert unter: {0}\n\nUrsache: {1}",
+    "WebServerErrorTitle": "Webserver-Fehler",
+    "WebServerError": "Webserver konnte nicht gestartet werden: {0}"
   }
 }

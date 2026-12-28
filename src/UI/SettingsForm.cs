@@ -6,6 +6,7 @@ using LiteMonitor.src.Core;
 using LiteMonitor.src.Core.Actions;
 using LiteMonitor.src.UI.Controls;
 using LiteMonitor.src.UI.SettingsPage;
+using LiteMonitor.src.UI.Wpf.Services;
 
 namespace LiteMonitor.src.UI
 {
@@ -13,8 +14,7 @@ namespace LiteMonitor.src.UI
     {
         private Settings _cfg; // Live Settings
         private Settings _draftCfg; // Draft Settings
-        private UIController _ui;
-        private MainForm _mainForm;
+        private AppController _app;
 
         private FlowLayoutPanel _pnlNavContainer;
         private BufferedPanel _pnlContent;
@@ -46,11 +46,10 @@ namespace LiteMonitor.src.UI
             this.ResumeLayout(true);
         }
 
-        public SettingsForm(Settings cfg, UIController ui, MainForm mainForm)
+        public SettingsForm(Settings cfg, AppController app)
         {
             _cfg = cfg;
-            _ui = ui;
-            _mainForm = mainForm;
+            _app = app;
 
 
             _draftCfg = _cfg.DeepClone();
@@ -156,7 +155,7 @@ namespace LiteMonitor.src.UI
         private void AddNav(string key, string text, SettingsPageBase page)
         {
 
-            page.SetContext(_draftCfg, _mainForm, _ui);
+            page.SetContext(_draftCfg, _app);
             _pages[key] = page;
             var btn = new LiteNavBtn(text) { Tag = key };
             btn.Click += (s, e) => SwitchPage(key);
@@ -243,7 +242,7 @@ namespace LiteMonitor.src.UI
             _cfg.Save();
 
 
-            AppActions.ApplyAllSettings(_cfg, _mainForm, _ui, autoStartChanged);
+            _app.ApplyAllSettings(autoStartChanged);
 
             // 5. [Fix] Rebase Draft to match Live
 

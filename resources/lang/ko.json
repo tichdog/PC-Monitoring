@@ -231,10 +231,13 @@
     "PluginRemoveTarget": "제거",
     "PluginTargetTitle": "# 타겟",
     "PluginAddTarget": "+ 타겟 추가",
-    "PluginDeleteConfirm": "사본을 삭제하시겠습니까?"
+    "PluginDeleteConfirm": "사본을 삭제하시겠습니까?",
+    "MaxLimitReminder": "첫 실행: {0}.\n\n진행 표시줄을 더 정확하게 표시하려면 실제 최대값을 설정하는 것이 좋습니다.\n\n지금 설정을 여시겠습니까?\n\n아니요를 선택하면 이 안내가 다시 표시되지 않으며 앱이 최대값을 자동으로 감지합니다."
   },
   "App": {
     "CrashTitle": "LiteMonitor — 치명적 오류",
-    "CrashMessage": "치명적인 오류가 발생했습니다.\n오류 로그 저장 위치: {0}\n\n원인: {1}"
+    "CrashMessage": "치명적인 오류가 발생했습니다.\n오류 로그 저장 위치: {0}\n\n원인: {1}",
+    "WebServerErrorTitle": "웹 서버 오류",
+    "WebServerError": "웹 서버를 시작하지 못했습니다: {0}"
   }
 }

@@ -231,10 +231,13 @@
     "PluginRemoveTarget": "削除",
     "PluginTargetTitle": "# ターゲット",
     "PluginAddTarget": "+ ターゲット追加",
-    "PluginDeleteConfirm": "このコピーを削除しますか？"
+    "PluginDeleteConfirm": "このコピーを削除しますか？",
+    "MaxLimitReminder": "初回起動: {0}。\n\nプログレスバーを正確に表示するため、実際の最大値を設定することをおすすめします。\n\n今すぐ設定を開きますか？\n\n「いいえ」を選ぶとこのヒントは再表示されず、高負荷時に最大値を自動検出します。"
   },
   "App": {
     "CrashTitle": "LiteMonitor — 致命的なエラー",
-    "CrashMessage": "致命的なエラーが発生しました。\nエラーログの保存先: {0}\n\n原因: {1}"
+    "CrashMessage": "致命的なエラーが発生しました。\nエラーログの保存先: {0}\n\n原因: {1}",
+    "WebServerErrorTitle": "Webサーバーエラー",
+    "WebServerError": "Webサーバーを起動できませんでした: {0}"
   }
 }

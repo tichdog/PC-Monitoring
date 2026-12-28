@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using LiteMonitor.src.Core;
 using LiteMonitor.src.UI.Controls;
+using LiteMonitor.src.UI.Wpf.Services;
 
 namespace LiteMonitor.src.UI.SettingsPage
 {
@@ -16,8 +17,7 @@ namespace LiteMonitor.src.UI.SettingsPage
     public class SettingsPageBase : UserControl, ISettingsPage
     {
         protected Settings Config;
-        protected MainForm MainForm;
-        protected UIController UI;
+        protected AppController App;
 
         // ★★★ Refresh Mechanism for Deferred Load ★★★
         protected List<Action> _refreshActions = new List<Action>();
@@ -31,11 +31,10 @@ namespace LiteMonitor.src.UI.SettingsPage
             this.DoubleBuffered = true;
         }
 
-        public void SetContext(Settings cfg, MainForm form, UIController ui)
+        public void SetContext(Settings cfg, AppController app)
         {
             Config = cfg;
-            MainForm = form;
-            UI = ui;
+            App = app;
 
             // ★★★ Fix: Ensure UI controls reflect the Config values immediately ★★★
             // This prevents controls from defaulting to false/0 and overwriting the config on Save()

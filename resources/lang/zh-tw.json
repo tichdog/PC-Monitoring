@@ -231,10 +231,13 @@
     "PluginRemoveTarget": "移除",
     "PluginTargetTitle": "# 監控目標",
     "PluginAddTarget": "+ 新增監控目標",
-    "PluginDeleteConfirm": "確定要刪除此插件副本嗎？"
+    "PluginDeleteConfirm": "確定要刪除此插件副本嗎？",
+    "MaxLimitReminder": "首次啟動：{0}。\n\n建議設定實際最大值，讓進度條顯示更準確。\n\n現在開啟設定嗎？\n\n選擇「否」後不再顯示此提示，程式會在高負載時自動偵測最大值。"
   },
   "App": {
     "CrashTitle": "LiteMonitor — 嚴重錯誤",
-    "CrashMessage": "發生嚴重錯誤。\n錯誤日誌已儲存至：{0}\n\n原因：{1}"
+    "CrashMessage": "發生嚴重錯誤。\n錯誤日誌已儲存至：{0}\n\n原因：{1}",
+    "WebServerErrorTitle": "Web 伺服器錯誤",
+    "WebServerError": "無法啟動 Web 伺服器：{0}"
   }
 }

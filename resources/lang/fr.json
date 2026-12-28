@@ -231,10 +231,13 @@
     "PluginRemoveTarget": "Retirer",
     "PluginTargetTitle": "# Cible",
     "PluginAddTarget": "+ Ajouter Cible",
-    "PluginDeleteConfirm": "Supprimer copie ?"
+    "PluginDeleteConfirm": "Supprimer copie ?",
+    "MaxLimitReminder": "Premier lancement : {0}.\n\nIl est recommandé de définir la valeur maximale réelle pour que la barre de progression soit plus précise.\n\nOuvrir les paramètres maintenant ?\n\nSi vous choisissez Non, cette astuce ne réapparaîtra plus et l’application détectera automatiquement le maximum."
   },
   "App": {
     "CrashTitle": "LiteMonitor — Erreur critique",
-    "CrashMessage": "Une erreur critique s'est produite.\nJournal enregistré dans : {0}\n\nCause : {1}"
+    "CrashMessage": "Une erreur critique s'est produite.\nJournal enregistré dans : {0}\n\nCause : {1}",
+    "WebServerErrorTitle": "Erreur du serveur web",
+    "WebServerError": "Impossible de démarrer le serveur web : {0}"
   }
 }

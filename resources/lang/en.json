@@ -231,10 +231,13 @@
     "PluginRemoveTarget": "Remove",
     "PluginTargetTitle": "# Target",
     "PluginAddTarget": "+ Add Target",
-    "PluginDeleteConfirm": "Delete this plugin copy?"
+    "PluginDeleteConfirm": "Delete this plugin copy?",
+    "MaxLimitReminder": "First launch: {0}.\n\nSet the real maximum value so the progress bar is more accurate.\n\nOpen settings now?\n\nIf you choose No, this tip will not appear again and the app will auto-detect the maximum under high load."
   },
   "App": {
     "CrashTitle": "LiteMonitor — Critical Error",
-    "CrashMessage": "A critical error occurred.\nError log saved to: {0}\n\nReason: {1}"
+    "CrashMessage": "A critical error occurred.\nError log saved to: {0}\n\nReason: {1}",
+    "WebServerErrorTitle": "Web server error",
+    "WebServerError": "Failed to start web server: {0}"
   }
 }

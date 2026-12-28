@@ -1,5 +1,7 @@
 using LiteMonitor.src.Core;
 using LiteMonitor.src.UI.Helpers;
+using LiteMonitor.src.UI.Wpf.Services;
+using LiteMonitor.src.UI.Wpf.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -11,8 +13,8 @@ namespace LiteMonitor
     public class TaskbarForm : Form
     {
         private readonly Settings _cfg;
-        private readonly UIController _ui;
-        private readonly MainForm _mainForm;
+        private readonly PanelController _panel;
+        private readonly AppController _app;
         private readonly System.Windows.Forms.Timer _timer = new();
 
 
@@ -21,7 +23,6 @@ namespace LiteMonitor
 
         private HorizontalLayout _layout;
         private List<Column>? _cols;
-        private ContextMenuStrip? _currentMenu;
         private DateTime _lastFindHandleTime = DateTime.MinValue;
         private string _lastLayoutSignature = "";
         private readonly TaskbarTooltipHelper _tooltipHelper;
@@ -30,18 +31,18 @@ namespace LiteMonitor
         public string TargetDevice { get; private set; } = "";
 
 
-        public bool IsMenuOpen => _currentMenu != null && !_currentMenu.IsDisposed && _currentMenu.Visible;
+        public bool IsMenuOpen => _app.IsMenuOpen;
 
         private const int WM_RBUTTONDOWN = 0x0204;
         private const int WM_RBUTTONUP = 0x0205;
         private const int WM_LBUTTONDBLCLK = 0x0203;
         private bool _isWin11;
 
-        public TaskbarForm(Settings cfg, UIController ui, MainForm mainForm)
+        public TaskbarForm(Settings cfg, PanelController panel, AppController app)
         {
             _cfg = cfg;
-            _ui = ui;
-            _mainForm = mainForm;
+            _panel = panel;
+            _app = app;
             TargetDevice = _cfg.TaskbarMonitorDevice;
 
             _isWin11 = Environment.OSVersion.Version >= new Version(10, 0, 22000);
@@ -70,7 +71,7 @@ namespace LiteMonitor
             _timer.Start();
 
 
-            _tooltipHelper = new TaskbarTooltipHelper(this, _cfg, _ui);
+            _tooltipHelper = new TaskbarTooltipHelper(this, _cfg, _panel);
 
             Tick();
         }
@@ -103,7 +104,6 @@ namespace LiteMonitor
                 _winHelper?.RestoreTaskbar();
                 _timer.Stop();
                 _timer.Dispose();
-                _currentMenu?.Dispose();
                 _tooltipHelper?.Dispose();
             }
             base.Dispose(disposing);
@@ -130,7 +130,7 @@ namespace LiteMonitor
 
             if (m.Msg == WM_LBUTTONDBLCLK)
             {
-                _bizHelper.HandleDoubleClick(_mainForm, _ui);
+                _app.HandleTaskbarDoubleClick();
                 return;
             }
 
@@ -139,16 +139,9 @@ namespace LiteMonitor
 
         private void ShowContextMenu()
         {
-            if (_currentMenu != null)
-            {
-                _currentMenu.Dispose();
-                _currentMenu = null;
-            }
-
-            _currentMenu = MenuManager.Build(_mainForm, _cfg, _ui, "Taskbar", _ui.HitTest(PointToClient(Cursor.Position), taskbarMode: true));
-
+            var hit = _panel.HitTestLegacyTaskbarColumns(PointToClient(Cursor.Position));
             TaskbarWinHelper.ActivateWindow(this.Handle);
-            _currentMenu.Show(Cursor.Position);
+            _app.ShowContextMenu(hit, isTaskbar: true);
         }
 
         protected override void OnMouseUp(MouseEventArgs e)
@@ -165,7 +158,7 @@ namespace LiteMonitor
             base.OnMouseDoubleClick(e);
             if (e.Button == MouseButtons.Left)
             {
-                _bizHelper.HandleDoubleClick(_mainForm, _ui);
+                _app.HandleTaskbarDoubleClick();
             }
         }
 
@@ -187,7 +180,7 @@ namespace LiteMonitor
 
 
 
-            var nextCols = _ui.GetTaskbarColumns();
+            var nextCols = _panel.GetTaskbarColumns();
             if (nextCols == null || nextCols.Count == 0) return;
 
             _cols = nextCols;

@@ -548,47 +548,15 @@ namespace LiteMonitor.ThemeEditor
         /// </summary>
         private void RefreshMainFormThemeMenu()
         {
-
-            var mainForm = Application.OpenForms.OfType<MainForm>().FirstOrDefault();
-            if (mainForm != null)
-            {
-
-                mainForm.RebuildMenus();
-            }
+            // WPF menus are built on demand, nothing persistent to rebuild.
         }
 
         /// <summary>
-
+        /// Applies a saved theme to the running WPF application.
         /// </summary>
         private void ApplyCurrentThemeToMainForm()
         {
-
-            var mainForm = Application.OpenForms.OfType<MainForm>().FirstOrDefault();
-            if (mainForm != null)
-            {
-
-                var uiControllerField = typeof(MainForm).GetField("_ui",
-                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                var settingsField = typeof(MainForm).GetField("_cfg",
-                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-
-                if (uiControllerField != null && settingsField != null)
-                {
-                    var uiController = uiControllerField.GetValue(mainForm) as UIController;
-                    var settings = settingsField.GetValue(mainForm) as Settings;
-
-                    if (uiController != null && settings != null)
-                    {
-
-                        settings.Skin = _currentThemeName;
-                        settings.Save();
-
-
-                        uiController.ApplyTheme(_currentThemeName);
-
-                    }
-                }
-            }
+            LiteMonitor.src.UI.Wpf.Services.AppController.Current?.ApplyThemeFromEditor(_currentThemeName);
         }
 
 
