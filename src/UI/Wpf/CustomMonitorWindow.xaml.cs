@@ -38,6 +38,7 @@ namespace PCMonitoring
         private readonly Settings _cfg;
         private readonly PanelController? _panel;
         private readonly CustomMonitorViewModel _vm;
+        private readonly AppController? _app;
         private readonly DispatcherTimer _clockTimer;
         private readonly DispatcherTimer _statusTimer;
 
@@ -62,11 +63,13 @@ namespace PCMonitoring
         {
             _cfg = cfg ?? throw new ArgumentNullException(nameof(cfg));
             _panel = panel;
+            _app = app;
 
             InitializeComponent();
 
             _vm = new CustomMonitorViewModel(_cfg, _panel);
             DataContext = _vm;
+            WindowOpacity.Apply(this, _cfg.Opacity);
 
             _clockTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
             _clockTimer.Tick += (_, __) => _vm.UpdateSpecialWidgets();
@@ -115,6 +118,7 @@ namespace PCMonitoring
             else if (editMode) _vm.SetEditMode(true);
             ApplyHeaderVisibility();
             ApplyWindowBackground();
+            WindowOpacity.Apply(this, _cfg.Opacity);
 
             UpdateWindowSize();
 
@@ -396,6 +400,14 @@ namespace PCMonitoring
             ApplyWindowBackground();
             if (IsVisible) SaveWindowPosition();
             else _cfg.Save();
+        }
+
+        private void SetOpacity(double opacity)
+        {
+            _cfg.Opacity = WindowOpacity.Normalize(opacity);
+            _cfg.Save();
+            if (_app != null) _app.ApplyWindowAttributes();
+            else WindowOpacity.Apply(this, _cfg.Opacity);
         }
 
         private void SetShowHeader(bool show)
@@ -951,6 +963,22 @@ namespace PCMonitoring
             };
             backgroundItem.Click += (_, __) => SetShowWindowBackground(backgroundItem.IsChecked);
             menu.Items.Add(backgroundItem);
+
+            // Global opacity setting (applies to all app windows except Settings).
+            var opacityRoot = new MenuItem { Header = LanguageManager.T("Menu.Opacity") };
+            foreach (double value in WindowOpacity.Presets)
+            {
+                double local = value;
+                var opacityItem = new MenuItem
+                {
+                    Header = $"{local * 100:0}%",
+                    IsCheckable = true,
+                    IsChecked = Math.Abs(_cfg.Opacity - local) < 0.01
+                };
+                opacityItem.Click += (_, __) => SetOpacity(local);
+                opacityRoot.Items.Add(opacityItem);
+            }
+            menu.Items.Add(opacityRoot);
 
             menu.Items.Add(new Separator());
             menu.Items.Add(Item(T("Save"), SaveLayoutWithDialog));

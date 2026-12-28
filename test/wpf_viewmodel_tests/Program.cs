@@ -324,7 +324,21 @@ internal static class Program
         _ = new TooltipWindow();
 
         var cmVm = new CustomMonitorViewModel(cfg, null);
-        _ = new CustomMonitorWindow(cfg, null, null);
+        cfg.Opacity = 0.6;
+        var cmWindow = new CustomMonitorWindow(cfg, null, null);
+        Check(Math.Abs(cmWindow.Opacity - 0.6) < 0.001, "Пользовательский монитор получает прозрачность из настроек");
+        var aboutForOpacity = new AboutWindow();
+        var settingsForOpacity = new SettingsWindow(settingsVm);
+        WindowOpacity.Apply(aboutForOpacity, 0.55);
+        Check(Math.Abs(aboutForOpacity.Opacity - 0.55) < 0.001, "Прозрачность применяется к окнам приложения");
+        WindowOpacity.Apply(settingsForOpacity, 0.55);
+        Check(Math.Abs(settingsForOpacity.Opacity - 1.0) < 0.001, "Окно настроек не становится прозрачным");
+        WindowOpacity.ApplyToOpenWindows(0.45);
+        Check(Math.Abs(aboutForOpacity.Opacity - 0.45) < 0.001 && Math.Abs(cmWindow.Opacity - 0.45) < 0.001,
+            "Общая прозрачность применяется ко всем открытым окнам");
+        Check(Math.Abs(settingsForOpacity.Opacity - 1.0) < 0.001, "Общая прозрачность не применяется к окну настроек");
+        Check(WindowOpacity.Normalize(0.05) == 0.1 && WindowOpacity.Normalize(5.0) == 1.0, "Прозрачность ограничивается диапазоном 10–100%");
+        Check(WindowOpacity.Presets.Contains(0.3) && WindowOpacity.Presets.Contains(1.0), "Пресеты прозрачности доступны всем меню");
         var widgetView = new PCMonitoring.src.UI.Wpf.Views.CustomWidgetView { DataContext = cmVm.Widgets[0] };
         widgetView.Measure(new System.Windows.Size(180, 100));
         widgetView.Arrange(new System.Windows.Rect(0, 0, 180, 100));

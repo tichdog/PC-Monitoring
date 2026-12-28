@@ -50,6 +50,7 @@ namespace PCMonitoring.src.UI.Wpf.Services
         public AppController(Settings cfg)
         {
             Current = this;
+            WindowOpacity.EnsureRegistered();
             Cfg = cfg;
             Panel = new PanelController(cfg);
             MainWin = new MainWindow();
@@ -216,6 +217,7 @@ namespace PCMonitoring.src.UI.Wpf.Services
         public void ApplyWindowAttributes()
         {
             MainWin.ApplyWindowState();
+            WindowOpacity.ApplyToOpenWindows(Cfg.Opacity);
             _customMonitorWindow?.SetTopMost(Cfg.TopMost);
         }
 

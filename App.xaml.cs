@@ -27,6 +27,8 @@ namespace PCMonitoring
             AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
             TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
 
+            try { WindowOpacity.EnsureRegistered(); } catch { }
+
             if (!AcquireSingleInstance())
             {
                 Shutdown(0);

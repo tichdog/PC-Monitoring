@@ -18,7 +18,6 @@ namespace PCMonitoring.src.UI.Wpf.Services
 {
     public static class MenuBuilderService
     {
-        private static readonly double[] PresetOpacities = { 1.0, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.6, 0.5, 0.4, 0.3 };
         private static readonly int[] PresetWidths = { 180, 200, 220, 240, 260, 280, 300, 360, 420, 480, 540, 600, 660, 720, 780, 840, 900, 960, 1020, 1080, 1140, 1200 };
         private static readonly (double Value, string Label)[] PresetScales =
         {
@@ -173,7 +172,7 @@ namespace PCMonitoring.src.UI.Wpf.Services
             modeRoot.Items.Add(new Separator());
 
             var opacityRoot = Item(LanguageManager.T("Menu.Opacity"));
-            foreach (var val in PresetOpacities)
+            foreach (var val in WindowOpacity.Presets)
             {
                 double local = val;
                 opacityRoot.Items.Add(Item($"{local * 100:0}%", _ =>
