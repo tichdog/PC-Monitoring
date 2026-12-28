@@ -68,7 +68,7 @@ namespace PCMonitoring
             _autoHideTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
             _autoHideTimer.Tick += (_, __) => CheckAutoHide();
 
-            _topMostTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
+            _topMostTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
             _topMostTimer.Tick += (_, __) => TopMostTick();
 
             SourceInitialized += OnSourceInitialized;
@@ -282,7 +282,8 @@ namespace PCMonitoring
             if (_cfg == null || !IsVisible) return;
             if (_cfg.TopMost)
             {
-                if (!IsTopMostStyleApplied()) RefreshTopMost(true, forceReinsert: true);
+                // Re-assert periodically so games and other topmost windows do not cover the panel.
+                RefreshTopMost(true, forceReinsert: true);
             }
             else if (IsTopMostStyleApplied())
             {

@@ -41,6 +41,7 @@ namespace PCMonitoring
         private readonly AppController? _app;
         private readonly DispatcherTimer _clockTimer;
         private readonly DispatcherTimer _statusTimer;
+        private readonly DispatcherTimer _topMostTimer;
 
         private IntPtr _hwnd;
         private bool _allowClose;
@@ -86,6 +87,9 @@ namespace PCMonitoring
                 _statusTimer.Stop();
                 _vm.StatusMessage = "";
             };
+
+            _topMostTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+            _topMostTimer.Tick += (_, __) => EnsureTopMost();
 
             SourceInitialized += OnSourceInitialized;
             Closing += OnClosing;
@@ -135,9 +139,11 @@ namespace PCMonitoring
                 UpdateHeaderResponsiveLayout();
                 ApplyInitialPosition();
                 _clockTimer.Start();
+                _topMostTimer.Start();
                 _vm.UpdateMetrics();
                 _vm.UpdateSpecialWidgets();
                 RefreshAppearance();
+                EnsureTopMost();
             }
             else
             {
@@ -153,7 +159,25 @@ namespace PCMonitoring
             _allowClose = true;
             _clockTimer.Stop();
             _statusTimer.Stop();
+            _topMostTimer.Stop();
             Close();
+        }
+
+        /// <summary>
+        /// Periodically re-inserts the overlay at the top of the topmost z-order so borderless games
+        /// and other topmost windows do not cover it. (Exclusive fullscreen is controlled by the game.)
+        /// </summary>
+        private void EnsureTopMost()
+        {
+            if (!IsVisible || !_cfg.TopMost) return;
+            EnsureHandle();
+            if (_hwnd == IntPtr.Zero) return;
+            try
+            {
+                SetWindowPos(_hwnd, HWND_TOPMOST, 0, 0, 0, 0,
+                    SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
+            }
+            catch { }
         }
 
         // -----------------------------------------------------------------
@@ -739,6 +763,7 @@ namespace PCMonitoring
             try { _windowMenu?.SetCurrentValue(ContextMenu.IsOpenProperty, false); } catch { }
             _clockTimer.Stop();
             _statusTimer.Stop();
+            _topMostTimer.Stop();
             Hide();
             _cfg.CustomMonitor.Visible = false;
             _cfg.Save();
@@ -750,6 +775,7 @@ namespace PCMonitoring
             _windowMenu = null;
             _clockTimer.Stop();
             _statusTimer.Stop();
+            _topMostTimer.Stop();
             if (_hooked && _panel != null)
             {
                 _panel.AfterTick -= OnPanelAfterTick;
@@ -809,7 +835,23 @@ namespace PCMonitoring
             }
         }
 
-        public void SetTopMost(bool topMost) => Topmost = topMost;
+        public void SetTopMost(bool topMost)
+        {
+            Topmost = topMost;
+            if (topMost)
+            {
+                EnsureTopMost();
+            }
+            else if (_hwnd != IntPtr.Zero)
+            {
+                try
+                {
+                    SetWindowPos(_hwnd, HWND_NOTOPMOST, 0, 0, 0, 0,
+                        SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
+                }
+                catch { }
+            }
+        }
 
         // -----------------------------------------------------------------
         // Header / buttons / keyboard

@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Threading.Tasks;
 using Microsoft.Win32;
@@ -43,24 +44,25 @@ namespace PCMonitoring.src.SystemServices
         private readonly DriverInstaller _driverInstaller;
 
 
-        private Stopwatch _cycleTimer = new Stopwatch();
+        private sealed class FpsHistory
+        {
+            public readonly object Sync = new();
+            public readonly Queue<FrameTimingSample> Samples = new();
+            public double LastTimeSeconds;
+            public DateTime LastDataUtc = DateTime.MinValue;
+        }
 
-
-        private readonly ConcurrentDictionary<int, int> _processFrameCounts = new();
-
-
-
-        private readonly ConcurrentDictionary<int, Queue<FrameSample>> _accumulatorHistory = new();
-
-
-        private readonly ConcurrentDictionary<int, Queue<float>> _olympicHistory = new();
-
-
+        private readonly ConcurrentDictionary<int, FpsHistory> _fpsHistories = new();
         private readonly ConcurrentDictionary<int, float> _calculatedProcessFps = new();
-
+        private volatile PresentMonColumns? _csvColumns;
 
         private readonly ConcurrentDictionary<int, string> _processNameCache = new();
 
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetForegroundWindow();
+
+        [DllImport("user32.dll")]
+        private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
 
         private static readonly HashSet<string> ExcludedProcesses = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -75,28 +77,11 @@ namespace PCMonitoring.src.SystemServices
 
         private const string SESSION_NAME = "PC-Monitoring_Golden_Session";
 
-
-        private const int ACCUMULATOR_SIZE = 4;
-
-
-        private const int OLYMPIC_SIZE = 6;
-
-
         private static readonly string BaseDir = AppDomain.CurrentDomain.BaseDirectory;
 
         private static readonly string AssetDir = Path.Combine(BaseDir, "resources");
         private static readonly string ExePath = Path.Combine(AssetDir, "PC-MonitoringFPS.exe");
         private static readonly string LogPath = Path.Combine(BaseDir, "fps_debug.log");
-
-        /// <summary>
-
-
-        /// </summary>
-        private struct FrameSample
-        {
-            public int Count;
-            public double Duration;
-        }
 
         /// <summary>
 
@@ -116,7 +101,6 @@ namespace PCMonitoring.src.SystemServices
 
             Task.Run(async () =>
             {
-                _cycleTimer.Start();
                 while (true)
                 {
                     await Task.Delay(500);
@@ -166,6 +150,19 @@ namespace PCMonitoring.src.SystemServices
                 return 0f;
             }
 
+            // Prefer the FPS of the actual foreground application/game (same source of truth as
+            // Steam/in-game counters) instead of picking whichever process renders the most frames.
+            int foregroundPid = GetForegroundProcessId();
+            if (foregroundPid > 0 &&
+                _calculatedProcessFps.TryGetValue(foregroundPid, out float foregroundFps) &&
+                foregroundFps >= 1f &&
+                !ExcludedProcesses.Contains(GetProcessName(foregroundPid)))
+            {
+                _currentFocusPid = foregroundPid;
+                _pendingPid = 0;
+                _pendingCount = 0;
+                return foregroundFps;
+            }
 
             int challengerPid = 0;
             float challengerFps = -1f;
@@ -254,6 +251,18 @@ namespace PCMonitoring.src.SystemServices
             return GetProcessName(pid).Equals("dwm", StringComparison.OrdinalIgnoreCase);
         }
 
+        private static int GetForegroundProcessId()
+        {
+            try
+            {
+                IntPtr hwnd = GetForegroundWindow();
+                if (hwnd == IntPtr.Zero) return 0;
+                GetWindowThreadProcessId(hwnd, out uint pid);
+                return (int)pid;
+            }
+            catch { return 0; }
+        }
+
         /// <summary>
 
         /// </summary>
@@ -320,6 +329,10 @@ namespace PCMonitoring.src.SystemServices
 
                 if (!File.Exists(ExePath)) return;
 
+                _csvColumns = null;
+                _fpsHistories.Clear();
+                _calculatedProcessFps.Clear();
+                _processNameCache.Clear();
 
                 ForceKillZombies();
 
@@ -384,57 +397,72 @@ namespace PCMonitoring.src.SystemServices
         {
             try
             {
+                if (string.IsNullOrWhiteSpace(line)) return;
 
-                if (line.Length == 0 || line[0] == 'A') return;
-
-
-                int firstComma = line.IndexOf(',');
-                if (firstComma == -1) return;
-
-                int secondComma = line.IndexOf(',', firstComma + 1);
-                int length = (secondComma == -1) ? line.Length - firstComma - 1 : secondComma - firstComma - 1;
-
-                if (length > 0)
+                var columns = _csvColumns;
+                if (columns == null)
                 {
+                    if (PresentMonCsv.TryParseHeader(line, out var parsed) && parsed != null)
+                        _csvColumns = parsed;
+                    return;
+                }
 
-                    ReadOnlySpan<char> pidSpan = line.AsMemory(firstComma + 1, length).Span;
-                    if (int.TryParse(pidSpan, out int pid))
+                if (!PresentMonCsv.TryParseFrame(line, columns, out PresentMonFrame frame))
+                    return;
+                // Dropped presents never reached the display; counting them inflated FPS above the real value.
+                if (frame.Dropped) return;
+
+                var history = _fpsHistories.GetOrAdd(frame.ProcessId, _ => new FpsHistory());
+                double frameMs = frame.MsBetweenDisplayChange;
+                if (!(frameMs > 0.05 && frameMs < 1000.0)) frameMs = 0;
+
+                lock (history.Sync)
+                {
+                    if (frame.TimeSeconds + 0.5 < history.LastTimeSeconds)
+                        history.Samples.Clear();
+                    history.Samples.Enqueue(new FrameTimingSample
                     {
-                        _processFrameCounts.AddOrUpdate(pid, 1, (k, v) => v + 1);
-                    }
+                        TimeSeconds = frame.TimeSeconds,
+                        FrameMs = frameMs
+                    });
+                    while (history.Samples.Count > 0 && frame.TimeSeconds - history.Samples.Peek().TimeSeconds > 2.5)
+                        history.Samples.Dequeue();
+                    while (history.Samples.Count > 5000)
+                        history.Samples.Dequeue();
+                    history.LastTimeSeconds = Math.Max(history.LastTimeSeconds, frame.TimeSeconds);
+                    history.LastDataUtc = DateTime.UtcNow;
                 }
             }
             catch { }
         }
 
-        /// <summary>
-
-
-        /// </summary>
         private void CalculateFps()
         {
             if (!_isRunning) return;
 
-
-            double elapsedSeconds = _cycleTimer.Elapsed.TotalSeconds;
-            _cycleTimer.Restart();
-
-            if (elapsedSeconds <= 0) return;
-
-
-            if (_processFrameCounts.IsEmpty)
-            {
-                 if (!_calculatedProcessFps.IsEmpty) _calculatedProcessFps.Clear();
-                 return;
-            }
-
-
-            foreach (var kv in _processFrameCounts)
+            DateTime nowUtc = DateTime.UtcNow;
+            foreach (var kv in _fpsHistories)
             {
                 int pid = kv.Key;
-                int currentCount = kv.Value;
-                _processFrameCounts[pid] = 0;
+                var history = kv.Value;
+                bool stale;
+                double fps = 0;
+                lock (history.Sync)
+                {
+                    stale = (nowUtc - history.LastDataUtc).TotalSeconds > 2.5 || history.Samples.Count == 0;
+                    if (!stale)
+                    {
+                        fps = PresentMonCsv.ComputeRollingFps(history.Samples, history.LastTimeSeconds, 1.25);
+                    }
+                }
 
+                if (stale)
+                {
+                    _fpsHistories.TryRemove(pid, out _);
+                    _calculatedProcessFps.TryRemove(pid, out _);
+                    _processNameCache.TryRemove(pid, out _);
+                    continue;
+                }
 
                 string pName = GetProcessName(pid);
                 if (ExcludedProcesses.Contains(pName))
@@ -443,80 +471,16 @@ namespace PCMonitoring.src.SystemServices
                     continue;
                 }
 
-
-                var accHistory = _accumulatorHistory.GetOrAdd(pid, new Queue<FrameSample>());
-
-
-                accHistory.Enqueue(new FrameSample { Count = currentCount, Duration = elapsedSeconds });
-                while (accHistory.Count > ACCUMULATOR_SIZE) accHistory.Dequeue();
-
-
-                long totalCount = 0;
-                double totalTime = 0;
-                foreach (var sample in accHistory)
-                {
-                    totalCount += sample.Count;
-                    totalTime += sample.Duration;
-                }
-
-
-                float rawStableFps = 0;
-                if (totalTime > 0) rawStableFps = (float)(totalCount / totalTime);
-
-
-                if (accHistory.Count < 2 && (currentCount / elapsedSeconds) > 100)
-                {
-                    rawStableFps = (float)(currentCount / elapsedSeconds);
-                }
-
-
-                var olyHistory = _olympicHistory.GetOrAdd(pid, new Queue<float>());
-                olyHistory.Enqueue(rawStableFps);
-                while (olyHistory.Count > OLYMPIC_SIZE) olyHistory.Dequeue();
-
-
-                float finalFps = 0;
-                int count = olyHistory.Count;
-                if (count >= 4)
-                {
-                    float min = float.MaxValue;
-                    float max = float.MinValue;
-                    float sum = 0;
-                    foreach (var f in olyHistory)
-                    {
-                        if (f < min) min = f;
-                        if (f > max) max = f;
-                        sum += f;
-                    }
-
-                    finalFps = (sum - min - max) / (count - 2);
-                }
+                if (fps >= 1.0)
+                    _calculatedProcessFps[pid] = (float)fps;
                 else
-                {
-
-                    float sum = 0;
-                    foreach (var f in olyHistory) sum += f;
-                    finalFps = sum / count;
-                }
-
-
-                if (finalFps < 1.0f)
-                {
-
                     _calculatedProcessFps.TryRemove(pid, out _);
-                    _processNameCache.TryRemove(pid, out _);
-                    if (currentCount == 0 && totalCount == 0)
-                    {
+            }
 
-                        _accumulatorHistory.TryRemove(pid, out _);
-                        _olympicHistory.TryRemove(pid, out _);
-                    }
-                }
-                else
-                {
-
-                    _calculatedProcessFps[pid] = finalFps;
-                }
+            foreach (var pid in _calculatedProcessFps.Keys)
+            {
+                if (!_fpsHistories.ContainsKey(pid))
+                    _calculatedProcessFps.TryRemove(pid, out _);
             }
         }
 

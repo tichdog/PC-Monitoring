@@ -6,6 +6,7 @@ using PCMonitoring;
 using PCMonitoring.src.Core;
 using PCMonitoring.src.Core.Actions;
 using PCMonitoring.src.Plugins;
+using PCMonitoring.src.SystemServices;
 using PCMonitoring.src.UI.Wpf.Services;
 using PCMonitoring.src.UI.Wpf.ViewModels;
 
@@ -34,6 +35,7 @@ internal static class Program
         Run("Пользовательский монитор: макет, JSON, категории и переводы", CustomMonitorLayoutTest);
         Run("Пользовательский монитор: ViewModel, палитра, drag/resize и файлы", CustomMonitorViewModelTest);
         Run("Пользовательский монитор: мультивыделение и групповое перемещение", CustomMonitorMultiSelectTest);
+        Run("FPS: разбор PresentMon CSV и расчёт по отображаемым кадрам", FpsParsingTest);
 
         Console.WriteLine($"ViewModel-тесты: пройдено {_passed}, провалено {_failed}.");
         return _failed == 0 ? 0 : 1;
@@ -913,5 +915,51 @@ internal static class Program
         vm.SelectWidget(a);
         vm.SetEditMode(false);
         Check(!vm.HasSelection && !a.IsSelected && !a.IsEditing, "Выход из редактора снимает выделение");
+    }
+
+    private static void FpsParsingTest()
+    {
+        const string header = "Application,ProcessID,SwapChainAddress,Runtime,SyncInterval,PresentFlags,Dropped,TimeInSeconds,msInPresentAPI,msBetweenPresents,AllowsTearing,PresentMode,msUntilRenderComplete,msUntilDisplayed,msBetweenDisplayChange";
+        Check(PresentMonCsv.TryParseHeader(header, out var cols) && cols != null, "Заголовок PresentMon CSV распознаётся");
+        Check(PresentMonCsv.TryParseFrame(
+            @"C:\Games\game.exe,1234,0x1,DXGI,1,0,0,10.500000,0.150,6.060,0,Hardware Composed: Independent Flip,1.0,1.5,6.061",
+            cols!, out var frame), "Строка кадра PresentMon разбирается");
+        Check(frame.ProcessId == 1234 && Math.Abs(frame.TimeSeconds - 10.5) < 0.0001 && !frame.Dropped &&
+              Math.Abs(frame.MsBetweenPresents - 6.06) < 0.0001 && Math.Abs(frame.MsBetweenDisplayChange - 6.061) < 0.0001,
+            "Поля кадра PresentMon разобраны");
+        Check(!PresentMonCsv.TryParseFrame("Application,ProcessID", cols!, out _), "Короткая/битая строка отклоняется");
+
+        Check(PresentMonCsv.TryParseFrame(
+            "\"C:\\Games\\My, Game\\game.exe\",4321,0x1,DXGI,1,0,1,10.500000,0.1,5.0,0,Hardware: Legacy Flip,0.1,0.1,0",
+            cols!, out var droppedFrame), "Строка с запятой в имени приложения разбирается");
+        Check(droppedFrame.ProcessId == 4321 && droppedFrame.Dropped, "Флаг Dropped распознаётся");
+        Check(!PresentMonCsv.TryParseHeader("<error>,2088,0x0,Other,-1,0,0,0.01,0,5.8,0,Hardware: Legacy Flip,0.2,5.4,6.0", out _),
+            "Служебные строки <error> не принимаются за заголовок");
+
+        // 179 present attempts with 14 dropped frames = 165 displayed frames at 165 Hz.
+        var samples = new List<FrameTimingSample>();
+        for (int i = 0; i < 179; i++)
+        {
+            if ((i % 12) == 11) continue;
+            samples.Add(new FrameTimingSample { TimeSeconds = i / 179.0, FrameMs = 1000.0 / 165.0 });
+        }
+        double fps = PresentMonCsv.ComputeRollingFps(samples, samples[^1].TimeSeconds, 1.25);
+        Check(Math.Abs(fps - 165.0) < 1.5, "FPS считается по отображаемым кадрам, а не по числу Present-событий (165, не 179)");
+
+        var fallback = new List<FrameTimingSample>();
+        for (int i = 0; i < 120; i++)
+            fallback.Add(new FrameTimingSample { TimeSeconds = i / 120.0, FrameMs = 0 });
+        double fallbackFps = PresentMonCsv.ComputeRollingFps(fallback, fallback[^1].TimeSeconds, 1.25);
+        Check(Math.Abs(fallbackFps - 120.0) < 1.5, "Резервный расчёт FPS по временным меткам кадров");
+
+        var old = new List<FrameTimingSample>
+        {
+            new() { TimeSeconds = 0, FrameMs = 100 },
+            new() { TimeSeconds = 0.5, FrameMs = 100 },
+            new() { TimeSeconds = 2.0, FrameMs = 10 },
+            new() { TimeSeconds = 2.01, FrameMs = 10 }
+        };
+        double recentFps = PresentMonCsv.ComputeRollingFps(old, 2.01, 1.25);
+        Check(Math.Abs(recentFps - 100.0) < 2.0, "Старые кадры вне окна не влияют на FPS");
     }
 }
