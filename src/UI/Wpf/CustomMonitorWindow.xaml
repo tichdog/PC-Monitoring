@@ -329,14 +329,17 @@
                                               ItemsSource="{Binding SelectedWidget.StyleOptions}"
                                               SelectedIndex="{Binding SelectedWidget.SelectedStyleIndex}"/>
                                 </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
+                                <WrapPanel Margin="0,7,0,0">
                                     <CheckBox Content="{Binding UiShowTitle}" IsChecked="{Binding SelectedWidget.ShowTitle}"
                                               Visibility="{Binding SelectedWidget.CanToggleTitle, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
-                                              ToolTip="{Binding UiShowTitleTip}" Margin="0,0,12,0"/>
+                                              ToolTip="{Binding UiShowTitleTip}" Margin="0,0,10,4"/>
                                     <CheckBox Content="{Binding UiShowBar}" IsChecked="{Binding SelectedWidget.ShowBar}"
                                               Visibility="{Binding SelectedWidget.CanShowBar, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
-                                              ToolTip="{Binding UiShowBarTip}" Margin="0,0,12,0"/>
-                                </StackPanel>
+                                              ToolTip="{Binding UiShowBarTip}" Margin="0,0,10,4"/>
+                                    <CheckBox Content="{Binding UiShowBorder}" IsChecked="{Binding SelectedWidget.ShowBorder}"
+                                              Visibility="{Binding SelectedWidget.CanToggleBorder, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
+                                              ToolTip="{Binding UiShowBorderTip}" Margin="0,0,10,4"/>
+                                </WrapPanel>
                             </StackPanel>
                         </Border>
 

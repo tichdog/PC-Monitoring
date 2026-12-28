@@ -555,6 +555,8 @@
     "SizeWide": "Ancho · 1000×320",
     "SizeSquare": "Cuadrado · 560×560",
     "CropToContent": "Ajustar al contenido",
-    "ShowHeader": "Encabezado de ventana"
+    "ShowHeader": "Encabezado de ventana",
+    "ShowBorder": "Borde",
+    "ShowBorderTip": "Mostrar borde de la tarjeta"
   }
 }

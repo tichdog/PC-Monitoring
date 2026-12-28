@@ -90,6 +90,7 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
         public bool IsNumericMetric => IsMetric && !MetricKey.StartsWith("DASH.", StringComparison.OrdinalIgnoreCase);
         public bool CanChooseStyle => IsMetric;
         public bool CanToggleTitle => IsMetric || IsClock || IsDate;
+        public bool CanToggleBorder => IsCardWidget;
         public bool CanShowBar => IsNumericMetric && (Config.Style == CustomWidgetStyles.Tile || Config.Style == CustomWidgetStyles.Compact);
 
         public bool UsesTileLayout => IsMetric && Config.Style == CustomWidgetStyles.Tile;
@@ -174,6 +175,18 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
                 Config.ShowBar = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(HasBar));
+                _owner.Persist();
+            }
+        }
+
+        public bool ShowBorder
+        {
+            get => Config.ShowBorder;
+            set
+            {
+                if (Config.ShowBorder == value) return;
+                Config.ShowBorder = value;
+                OnPropertyChanged();
                 _owner.Persist();
             }
         }
@@ -559,6 +572,8 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
         public string UiFontValueTip => Tr("FontValueTip");
         public string UiShowTitleTip => Tr("ShowTitleTip");
         public string UiShowBarTip => Tr("ShowBarTip");
+        public string UiShowBorder => Tr("ShowBorder");
+        public string UiShowBorderTip => Tr("ShowBorderTip");
         public string UiCropToContent => Tr("CropToContent");
         public string EmptyHint => IsEditMode ? Tr("EmptyEditHint") : Tr("EmptyViewHint");
 
@@ -831,6 +846,7 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
                 Style = c.Style,
                 ShowTitle = c.ShowTitle,
                 ShowBar = c.ShowBar,
+                ShowBorder = c.ShowBorder,
                 X = ClampX(nx, c.Width),
                 Y = ClampY(ny, c.Height),
                 Width = c.Width,

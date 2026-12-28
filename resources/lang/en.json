@@ -555,6 +555,8 @@
     "SizeWide": "Wide · 1000×320",
     "SizeSquare": "Square · 560×560",
     "CropToContent": "Fit to content",
-    "ShowHeader": "Window header"
+    "ShowHeader": "Window header",
+    "ShowBorder": "Border",
+    "ShowBorderTip": "Show card border"
   }
 }

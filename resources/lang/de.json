@@ -555,6 +555,8 @@
     "SizeWide": "Breit · 1000×320",
     "SizeSquare": "Quadratisch · 560×560",
     "CropToContent": "An Inhalt anpassen",
-    "ShowHeader": "Fensterkopfzeile"
+    "ShowHeader": "Fensterkopfzeile",
+    "ShowBorder": "Rahmen",
+    "ShowBorderTip": "Kartenrahmen anzeigen"
   }
 }

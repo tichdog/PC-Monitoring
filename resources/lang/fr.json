@@ -555,6 +555,8 @@
     "SizeWide": "Large · 1000×320",
     "SizeSquare": "Carré · 560×560",
     "CropToContent": "Ajuster au contenu",
-    "ShowHeader": "En-tête de la fenêtre"
+    "ShowHeader": "En-tête de la fenêtre",
+    "ShowBorder": "Bordure",
+    "ShowBorderTip": "Afficher la bordure de la carte"
   }
 }
