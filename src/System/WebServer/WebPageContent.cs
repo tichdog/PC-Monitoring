@@ -1,3 +1,8 @@
+using System.IO;
+using System.Linq;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+
 namespace LiteMonitor.src.WebServer
 {
     public static class WebPageContent
@@ -7,19 +12,27 @@ namespace LiteMonitor.src.WebServer
             if (_cachedFaviconBase64 != null) return _cachedFaviconBase64;
             try
             {
-                using var icon = System.Drawing.Icon.ExtractAssociatedIcon(System.Windows.Forms.Application.ExecutablePath);
-                if (icon != null)
+                string iconPath = Path.Combine(AppContext.BaseDirectory, "resources", "assets", "app.ico");
+                if (File.Exists(iconPath))
                 {
-                    using var ms = new System.IO.MemoryStream();
-                    icon.ToBitmap().Save(ms, System.Drawing.Imaging.ImageFormat.Png);
-                    _cachedFaviconBase64 = Convert.ToBase64String(ms.ToArray());
-                    return _cachedFaviconBase64;
+                    using var stream = File.OpenRead(iconPath);
+                    var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
+                    var frame = decoder.Frames.OrderByDescending(f => f.PixelWidth).FirstOrDefault();
+                    if (frame != null)
+                    {
+                        var encoder = new PngBitmapEncoder();
+                        encoder.Frames.Add(BitmapFrame.Create(frame));
+                        using var ms = new MemoryStream();
+                        encoder.Save(ms);
+                        _cachedFaviconBase64 = Convert.ToBase64String(ms.ToArray());
+                        return _cachedFaviconBase64;
+                    }
                 }
             }
             catch { }
             return "";
         }
-        private static string _cachedFaviconBase64 = null;
+        private static string? _cachedFaviconBase64 = null;
 
         public const string IndexHtml = @"
 <!DOCTYPE html>

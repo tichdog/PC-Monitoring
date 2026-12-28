@@ -2,8 +2,8 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Security.Principal;
-using System.Windows.Forms;
 using System.Xml.Linq;
+using LiteMonitor.src.Core;
 
 namespace LiteMonitor.src.SystemServices
 {
@@ -21,7 +21,7 @@ namespace LiteMonitor.src.SystemServices
                 string root = Path.GetPathRoot(exePath)!;
                 if ((!string.IsNullOrEmpty(root) && new DriveInfo(root).DriveType == DriveType.Network) || new Uri(exePath).IsUnc)
                 {
-                    MessageBox.Show("Планировщик заданий Windows не поддерживает запуск с сетевого пути.\nПереместите программу на локальный диск.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    UiDialogs.ShowMessage(LanguageManager.T("AutoStart.NetworkPathError"), LanguageManager.T("AutoStart.ErrorTitle"), UiMessageKind.Warning);
                     return;
                 }
             }
@@ -65,7 +65,7 @@ namespace LiteMonitor.src.SystemServices
                 catch (Exception ex)
                 {
 
-                    MessageBox.Show($"Ошибка настройки: {ex.Message}", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    UiDialogs.ShowMessage(string.Format(LanguageManager.T("AutoStart.SetupError"), ex.Message), LanguageManager.T("AutoStart.ErrorTitle"), UiMessageKind.Error);
                 }
                 finally
                 {

@@ -3,7 +3,6 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
-    <UseWindowsForms>true</UseWindowsForms>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -11,71 +10,51 @@
     <ApplicationIcon>resources\assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <DebugType>none</DebugType>
-		<DebugSymbols>false</DebugSymbols>
+    <DebugSymbols>false</DebugSymbols>
 
     <Version>1.3.7</Version><!-- основная версия программы (About) -->
     <AssemblyVersion>1.0.0.0</AssemblyVersion><!-- не изменяется -->
     <FileVersion>1.3.7.0</FileVersion><!-- отображается в свойствах файла -->
   </PropertyGroup>
 
-
-	<ItemGroup>
+  <ItemGroup>
     <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
     <PackageReference Include="System.Text.Json" Version="9.0.10" />
   </ItemGroup>
 
-    <!-- Автоматическое копирование файлов из каталогов themes и lang -->
-    <ItemGroup>
-        <Content Include="resources\themes\*.json">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-            <CopyToPublishDirectory>Always</CopyToPublishDirectory>
-        </Content>
+  <!-- Автоматическое копирование файлов из каталогов themes, lang и plugins -->
+  <ItemGroup>
+    <Content Include="resources\themes\*.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToPublishDirectory>Always</CopyToPublishDirectory>
+    </Content>
 
-        <Content Include="resources\lang\*.json">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-            <CopyToPublishDirectory>Always</CopyToPublishDirectory>
-        </Content>
+    <Content Include="resources\lang\*.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToPublishDirectory>Always</CopyToPublishDirectory>
+    </Content>
 
-        <Content Include="resources\plugins\*.json">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-            <CopyToPublishDirectory>Always</CopyToPublishDirectory>
-        </Content>
+    <Content Include="resources\plugins\*.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToPublishDirectory>Always</CopyToPublishDirectory>
+    </Content>
 
-        <Content Include="resources\assets\app.ico">
-            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-            <CopyToPublishDirectory>Always</CopyToPublishDirectory>
-        </Content>
-    </ItemGroup>
-	<ItemGroup>
+    <Content Include="resources\assets\app.ico">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToPublishDirectory>Always</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
     <Content Include="ИНСТРУКЦИЯ.txt">
-			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
-		</Content>
-	</ItemGroup>
-
-
-<ItemGroup>
-  <Compile Remove="test\**" />
-  <Compile Remove="LiteMonitor.Wpf\**" />
-  <EmbeddedResource Remove="LiteMonitor.Wpf\**" />
-  <None Remove="LiteMonitor.Wpf\**" />
-</ItemGroup>
-
-<!-- Подключение менеджера файловых ресурсов -->
-  <ItemGroup>
-    <Compile Update="Properties\Resources.Designer.cs">
-      <DesignTime>True</DesignTime>
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Resources.resx</DependentUpon>
-    </Compile>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
-<!-- Подключение менеджера файловых ресурсов -->
+
   <ItemGroup>
-    <EmbeddedResource Update="Properties\Resources.resx">
-      <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-    </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
-    <Folder Include="src\UI\Settings\" />
+    <Compile Remove="test\**" />
+    <Compile Remove="LiteMonitor.Wpf\**" />
+    <EmbeddedResource Remove="LiteMonitor.Wpf\**" />
+    <None Remove="LiteMonitor.Wpf\**" />
   </ItemGroup>
 </Project>

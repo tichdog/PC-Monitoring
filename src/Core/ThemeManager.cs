@@ -1,26 +1,14 @@
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Windows.Media;
+using MediaColor = System.Windows.Media.Color;
 
 namespace LiteMonitor.src.Core
 {
-    /// <summary>
-
-
-
-
-
-
-
-
-
-
-
-    /// </summary>
     public class LayoutConfig
     {
         public int Width { get; set; } = 240;
@@ -38,8 +26,6 @@ namespace LiteMonitor.src.Core
         public int ItemGap { get; set; } = 6;
         public int GroupTitleOffset { get; set; } = 6;
 
-
-
         public void Scale(float s)
         {
             if (s <= 0f || Math.Abs(s - 1f) < 0.01f)
@@ -56,18 +42,8 @@ namespace LiteMonitor.src.Core
             GroupTitleOffset = (int)(GroupTitleOffset * s);
             ItemGap = (int)(ItemGap * s);
         }
-
-
     }
 
-    /// <summary>
-
-
-
-
-
-
-    /// </summary>
     public class FontConfig
     {
         public string Family { get; set; } = "Microsoft YaHei UI";
@@ -82,18 +58,12 @@ namespace LiteMonitor.src.Core
         public int ItemSize { get; internal set; }
     }
 
-    /// <summary>
-
-    /// </summary>
     public class ThresholdSet
     {
         public double Warn { get; set; } = 70;
         public double Crit { get; set; } = 90;
     }
 
-    /// <summary>
-
-    /// </summary>
     public class ThresholdConfig
     {
         public ThresholdSet Load { get; set; } = new() { Warn = 65, Crit = 85 };
@@ -103,13 +73,6 @@ namespace LiteMonitor.src.Core
         public ThresholdSet NetKBps { get; set; } = new() { Warn = 2048 * 1024, Crit = 8192 * 1024 };
     }
 
-    /// <summary>
-
-    /// - Background / GroupBackground
-    /// - TextTitle / TextGroup / TextPrimary
-    /// - ValueSafe / ValueWarn / ValueCrit
-    /// - BarBackground / BarLow / BarMid / BarHigh
-    /// </summary>
     public class ColorConfig
     {
         public string Background { get; set; } = "#202225";
@@ -130,10 +93,6 @@ namespace LiteMonitor.src.Core
         public string GroupBackground { get; set; } = "#2B2D31";
     }
 
-    /// <summary>
-
-
-    /// </summary>
     public class Theme
     {
         public string Name { get; set; } = "Default";
@@ -143,78 +102,14 @@ namespace LiteMonitor.src.Core
         public FontConfig Font { get; set; } = new();
         public ThresholdConfig Thresholds { get; set; } = new();
         public ColorConfig Color { get; set; } = new();
-
-
-        [JsonIgnore] public Font FontTitle = SystemFonts.CaptionFont;
-        [JsonIgnore] public Font FontGroup = SystemFonts.CaptionFont;
-        [JsonIgnore] public Font FontItem = SystemFonts.CaptionFont;
-        [JsonIgnore] public Font FontValue = SystemFonts.CaptionFont;
-        [JsonIgnore] public Font FontTaskbar = SystemFonts.CaptionFont;
-
-
-
-        /// <summary>
-
-        /// </summary>
-        public void BuildFonts()
-        {
-            try
-            {
-                var style = Font.Bold ? FontStyle.Bold : FontStyle.Regular;
-                FontTitle = new Font(Font.Family, (float)Font.Title, style);
-                FontGroup = new Font(Font.Family, (float)Font.Group, style);
-                FontItem = new Font(Font.Family, (float)Font.Item, style);
-
-                var valueFamily = string.IsNullOrWhiteSpace(Font.ValueFamily) ? Font.Family : Font.ValueFamily;
-                FontValue = new Font(valueFamily, (float)Font.Value, style);
-            }
-            catch
-            {
-                FontTitle = FontGroup = FontItem = FontValue = SystemFonts.CaptionFont;
-            }
-        }
-        public void Scale(float dpiScale, float userScale)
-        {
-            Layout.LayoutScale = dpiScale * userScale;
-            Layout.Scale(Layout.LayoutScale);
-
-            var style = Font.Bold ? FontStyle.Bold : FontStyle.Regular;
-            var valueFamily = string.IsNullOrWhiteSpace(Font.ValueFamily) ? Font.Family : Font.ValueFamily;
-            float f = userScale <= 0 ? 1.0f : userScale;
-
-
-            DisposeFonts();
-
-
-            FontTitle = new Font(Font.Family, (float)Font.Title * f, style);
-            FontGroup = new Font(Font.Family, (float)Font.Group * f, style);
-            FontItem = new Font(Font.Family, (float)Font.Item * f, style);
-            FontValue = new Font(valueFamily, (float)Font.Value * f, style);
-        }
-        public void DisposeFonts()
-        {
-
-            if (FontTitle != null && !FontTitle.IsSystemFont) FontTitle.Dispose();
-            if (FontGroup != null && !FontGroup.IsSystemFont) FontGroup.Dispose();
-            if (FontItem != null && !FontItem.IsSystemFont) FontItem.Dispose();
-            if (FontValue != null && !FontValue.IsSystemFont) FontValue.Dispose();
-        }
-
     }
 
-
-    /// <summary>
-
-
-    /// </summary>
     public static class ThemeManager
     {
         public static Theme Current { get; private set; } = new Theme();
 
-
-
-        private static readonly Dictionary<string, Color> _colorCache = new(32);
-        private static readonly object _lock = new object();
+        private static readonly Dictionary<string, MediaColor> _colorCache = new(32);
+        private static readonly object _lock = new();
 
         public static string ThemeDir
         {
@@ -226,9 +121,6 @@ namespace LiteMonitor.src.Core
             }
         }
 
-        /// <summary>
-
-        /// </summary>
         public static IEnumerable<string> GetAvailableThemes()
         {
             try
@@ -236,7 +128,7 @@ namespace LiteMonitor.src.Core
                 return Directory.EnumerateFiles(ThemeDir, "*.json")
                                 .Select(Path.GetFileNameWithoutExtension)
                                 .OrderBy(n => n)
-                                .ToArray();
+                                .ToArray()!;
             }
             catch
             {
@@ -244,9 +136,6 @@ namespace LiteMonitor.src.Core
             }
         }
 
-        /// <summary>
-
-        /// </summary>
         public static Theme Load(string name)
         {
             try
@@ -274,73 +163,80 @@ namespace LiteMonitor.src.Core
                         theme.Font.ValueFamily = UIUtils.Intern(theme.Font.ValueFamily);
                     }
                 }
-
-                theme.BuildFonts();
+                theme.Layout ??= new LayoutConfig();
+                theme.Font ??= new FontConfig();
+                theme.Color ??= new ColorConfig();
+                theme.Thresholds ??= new ThresholdConfig();
 
                 Current = theme;
-                Console.WriteLine($"[ThemeManager] Loaded theme: {theme.Name} (v{theme.Version})");
-
                 return theme;
             }
             catch (Exception ex)
             {
-
-                Console.WriteLine($"[ThemeManager] Load error: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"[ThemeManager] Load error: {ex.Message}");
                 var fallback = new Theme();
-                fallback.BuildFonts();
                 Current = fallback;
                 return fallback;
             }
         }
 
+        private static bool TryParseHex(string hexStr, out MediaColor color)
+        {
+            color = Colors.Transparent;
+            hexStr = hexStr.Trim();
+            if (!hexStr.StartsWith('#')) return false;
+            ReadOnlySpan<char> hex = hexStr.AsSpan(1);
+            try
+            {
+                if (hex.Length == 6)
+                {
+                    byte r = byte.Parse(hex.Slice(0, 2), System.Globalization.NumberStyles.HexNumber);
+                    byte g = byte.Parse(hex.Slice(2, 2), System.Globalization.NumberStyles.HexNumber);
+                    byte b = byte.Parse(hex.Slice(4, 2), System.Globalization.NumberStyles.HexNumber);
+                    color = MediaColor.FromRgb(r, g, b);
+                    return true;
+                }
+                if (hex.Length == 8)
+                {
+                    byte a = byte.Parse(hex.Slice(0, 2), System.Globalization.NumberStyles.HexNumber);
+                    byte r = byte.Parse(hex.Slice(2, 2), System.Globalization.NumberStyles.HexNumber);
+                    byte g = byte.Parse(hex.Slice(4, 2), System.Globalization.NumberStyles.HexNumber);
+                    byte b = byte.Parse(hex.Slice(6, 2), System.Globalization.NumberStyles.HexNumber);
+                    color = MediaColor.FromArgb(a, r, g, b);
+                    return true;
+                }
+            }
+            catch { }
+            return false;
+        }
 
-
-
-        public static Color ParseColor(string colorStr)
+        public static MediaColor ParseColor(string colorStr)
         {
             if (string.IsNullOrWhiteSpace(colorStr))
-                return Color.Transparent;
-
+                return Colors.Transparent;
 
             string key = UIUtils.Intern(colorStr);
-
             lock (_lock)
             {
                 if (_colorCache.TryGetValue(key, out var cached))
                     return cached;
             }
 
-            Color color;
-            if (colorStr.StartsWith('#'))
+            MediaColor color;
+            if (!TryParseHex(colorStr, out color))
             {
-                ReadOnlySpan<char> hex = colorStr.AsSpan(1);
-                try {
-                    if (hex.Length == 6)
-                    {
-                        int r = Convert.ToInt32(hex.Slice(0, 2).ToString(), 16);
-                        int g = Convert.ToInt32(hex.Slice(2, 2).ToString(), 16);
-                        int b = Convert.ToInt32(hex.Slice(4, 2).ToString(), 16);
-                        color = Color.FromArgb(r, g, b);
-                    }
-                    else if (hex.Length == 8)
-                    {
-                        int a = Convert.ToInt32(hex.Slice(0, 2).ToString(), 16);
-                        int r = Convert.ToInt32(hex.Slice(2, 2).ToString(), 16);
-                        int g = Convert.ToInt32(hex.Slice(4, 2).ToString(), 16);
-                        int b = Convert.ToInt32(hex.Slice(6, 2).ToString(), 16);
-                        color = Color.FromArgb(a, r, g, b);
-                    }
+                try
+                {
+                    if (ColorConverter.ConvertFromString(colorStr) is MediaColor parsed)
+                        color = parsed;
                     else
-                    {
-                        color = Color.Transparent;
-                    }
-                } catch { color = Color.Transparent; }
+                        color = Colors.Transparent;
+                }
+                catch
+                {
+                    color = Colors.Transparent;
+                }
             }
-            else
-            {
-                color = Color.FromName(colorStr);
-            }
-
 
             lock (_lock)
             {
@@ -354,10 +250,8 @@ namespace LiteMonitor.src.Core
             lock (_lock)
             {
                 _colorCache.Clear();
-
             }
-
-            UIUtils.ClearBrushCache();
+            UIUtils.ClearStringPool();
         }
     }
 }

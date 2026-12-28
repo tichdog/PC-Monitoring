@@ -138,18 +138,18 @@ namespace LiteMonitor.src.UI.Wpf.Services
                 GroupFont = MakeFont(font.Family, font.Group, font.Bold),
                 ItemFont = MakeFont(font.Family, font.Item, font.Bold),
                 ValueFont = MakeFont(valueFamily, font.Value, font.Bold),
-                Background = ThemeWpf.ToMedia(ThemeManager.ParseColor(color.Background)),
-                TextTitle = ThemeWpf.ToMedia(ThemeManager.ParseColor(color.TextTitle)),
-                TextGroup = ThemeWpf.ToMedia(ThemeManager.ParseColor(color.TextGroup)),
-                TextPrimary = ThemeWpf.ToMedia(ThemeManager.ParseColor(color.TextPrimary)),
-                ValueSafe = ThemeWpf.ToMedia(ThemeManager.ParseColor(color.ValueSafe)),
-                ValueWarn = ThemeWpf.ToMedia(ThemeManager.ParseColor(color.ValueWarn)),
-                ValueCrit = ThemeWpf.ToMedia(ThemeManager.ParseColor(color.ValueCrit)),
-                BarBackground = ThemeWpf.ToMedia(ThemeManager.ParseColor(color.BarBackground)),
-                BarLow = ThemeWpf.ToMedia(ThemeManager.ParseColor(color.BarLow)),
-                BarMid = ThemeWpf.ToMedia(ThemeManager.ParseColor(color.BarMid)),
-                BarHigh = ThemeWpf.ToMedia(ThemeManager.ParseColor(color.BarHigh)),
-                GroupBackground = ThemeWpf.ToMedia(ThemeManager.ParseColor(color.GroupBackground))
+                Background = ThemeWpf.FromHex(color.Background),
+                TextTitle = ThemeWpf.FromHex(color.TextTitle),
+                TextGroup = ThemeWpf.FromHex(color.TextGroup),
+                TextPrimary = ThemeWpf.FromHex(color.TextPrimary),
+                ValueSafe = ThemeWpf.FromHex(color.ValueSafe),
+                ValueWarn = ThemeWpf.FromHex(color.ValueWarn),
+                ValueCrit = ThemeWpf.FromHex(color.ValueCrit),
+                BarBackground = ThemeWpf.FromHex(color.BarBackground),
+                BarLow = ThemeWpf.FromHex(color.BarLow),
+                BarMid = ThemeWpf.FromHex(color.BarMid),
+                BarHigh = ThemeWpf.FromHex(color.BarHigh),
+                GroupBackground = ThemeWpf.FromHex(color.GroupBackground)
             };
         }
     }
@@ -160,17 +160,12 @@ namespace LiteMonitor.src.UI.Wpf.Services
         private static readonly Dictionary<(string, bool), Typeface> _typefaceCache = new();
         private static readonly object _lock = new();
 
-        public static MediaColor ToMedia(System.Drawing.Color c)
-        {
-            return MediaColor.FromArgb(c.A, c.R, c.G, c.B);
-        }
-
         public static MediaColor FromHex(string? hex)
         {
             if (string.IsNullOrWhiteSpace(hex)) return Colors.Transparent;
             try
             {
-                return ToMedia(ThemeManager.ParseColor(hex));
+                return ThemeManager.ParseColor(hex);
             }
             catch
             {
@@ -191,7 +186,6 @@ namespace LiteMonitor.src.UI.Wpf.Services
         }
 
         public static SolidColorBrush GetBrush(string? hex) => GetBrush(FromHex(hex));
-        public static SolidColorBrush GetBrush(System.Drawing.Color color) => GetBrush(ToMedia(color));
 
         public static Typeface GetTypeface(string family, bool bold)
         {

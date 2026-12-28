@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Runtime.InteropServices;
 using LiteMonitor.src.SystemServices.InfoService;
 
 namespace LiteMonitor.src.Core
@@ -38,6 +39,20 @@ namespace LiteMonitor.src.Core
 
 
         /// </summary>
+        [StructLayout(LayoutKind.Sequential)]
+        private struct SYSTEM_POWER_STATUS
+        {
+            public byte ACLineStatus;
+            public byte BatteryFlag;
+            public byte BatteryLifePercent;
+            public byte SystemStatusFlag;
+            public int BatteryLifeTime;
+            public int BatteryFullLifeTime;
+        }
+
+        [DllImport("kernel32.dll")]
+        private static extern bool GetSystemPowerStatus(out SYSTEM_POWER_STATUS status);
+
         public static (bool AcOnline, bool IsCharging) GetPowerStatus()
         {
             long now = Environment.TickCount64;
@@ -46,9 +61,11 @@ namespace LiteMonitor.src.Core
                 _lastPowerCheck = now;
                 try
                 {
-                    var s = System.Windows.Forms.SystemInformation.PowerStatus;
-                    _lastAc = s.PowerLineStatus == System.Windows.Forms.PowerLineStatus.Online;
-                    _lastCharging = (s.BatteryChargeStatus & System.Windows.Forms.BatteryChargeStatus.Charging) == System.Windows.Forms.BatteryChargeStatus.Charging;
+                    if (GetSystemPowerStatus(out var s))
+                    {
+                        _lastAc = s.ACLineStatus == 1;
+                        _lastCharging = (s.BatteryFlag & 8) == 8;
+                    }
                 }
                 catch { }
             }

@@ -1,12 +1,23 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Concurrent;
-using System.Drawing;
 using System.Text.Json.Serialization;
 using LiteMonitor.src.Core;
 using LiteMonitor.src.Plugins;
 namespace LiteMonitor
 {
+    public struct AppPoint
+    {
+        public int X { get; set; }
+        public int Y { get; set; }
+
+        public AppPoint(int x, int y)
+        {
+            X = x;
+            Y = y;
+        }
+    }
+
     public class Settings
     {
 
@@ -15,7 +26,7 @@ namespace LiteMonitor
         public bool AutoStart { get; set; } = false;
         public int RefreshMs { get; set; } = 1000;
         public double AnimationSpeed { get; set; } = 0.35;
-        public Point Position { get; set; } = new Point(-1, -1);
+        public AppPoint Position { get; set; } = new AppPoint(-1, -1);
 
 
         public bool HorizontalMode { get; set; } = false;

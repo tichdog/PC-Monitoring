@@ -36,9 +36,9 @@ namespace LiteMonitor
             _sortedUrls = new List<string>(context.Urls ?? Array.Empty<string>());
 
             var theme = ThemeManager.Current;
-            var bg = ThemeWpf.ToMedia(ThemeManager.ParseColor(theme.Color.Background));
-            var text = ThemeWpf.ToMedia(ThemeManager.ParseColor(theme.Color.TextPrimary));
-            var title = ThemeWpf.ToMedia(ThemeManager.ParseColor(theme.Color.TextTitle));
+            var bg = ThemeManager.ParseColor(theme.Color.Background);
+            var text = ThemeManager.ParseColor(theme.Color.TextPrimary);
+            var title = ThemeManager.ParseColor(theme.Color.TextTitle);
             RootGrid.Background = ThemeWpf.GetBrush(bg);
             Background = ThemeWpf.GetBrush(bg);
             TitleLabel.Foreground = ThemeWpf.GetBrush(title);

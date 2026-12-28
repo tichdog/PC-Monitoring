@@ -249,7 +249,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
         {
             if (string.IsNullOrEmpty(CurrentName)) return;
             string msg = string.Format(LanguageManager.T("ThemeEditor.DeleteConfirm"), CurrentName);
-            if (MessageBox.Show(msg, LanguageManager.T("Menu.Reset"), MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            if (MessageBox.Show(msg, LanguageManager.T("ThemeEditor.DeleteTheme"), MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
             try { ThemeFileService.DeleteTheme(CurrentName); RefreshList(); }
             catch (Exception ex) { MessageBox.Show(ex.Message); }
         }

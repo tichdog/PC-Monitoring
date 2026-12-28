@@ -1,8 +1,8 @@
 using System;
-using System.Drawing;
 using System.Linq;
 using LiteMonitor.src.Core;
 using LiteMonitor.src.SystemServices.InfoService; // [New] For Plugin Color Override
+using MediaColor = System.Windows.Media.Color;
 
 namespace LiteMonitor
 {
@@ -94,9 +94,11 @@ namespace LiteMonitor
         public int CachedColorState { get; private set; } = 0;
         public double CachedPercent { get; private set; } = 0.0;
 
-        public Color GetTextColor(Theme t)
+        public MediaColor GetTextColor(Theme t)
         {
-            return UIUtils.GetStateColor(CachedColorState, t, true);
+            if (CachedColorState == MetricUtils.STATE_CRIT) return ThemeManager.ParseColor(t.Color.ValueCrit);
+            if (CachedColorState == MetricUtils.STATE_WARN) return ThemeManager.ParseColor(t.Color.ValueWarn);
+            return ThemeManager.ParseColor(t.Color.ValueSafe);
         }
 
         public string GetFormattedText(bool isHorizontal)
@@ -217,12 +219,6 @@ namespace LiteMonitor
         }
 
         public MetricRenderStyle Style { get; set; } = MetricRenderStyle.StandardBar;
-        public Rectangle Bounds { get; set; } = Rectangle.Empty;
-
-        public Rectangle LabelRect;
-        public Rectangle ValueRect;
-        public Rectangle BarRect;
-        public Rectangle BackRect;
 
         public void TickSmooth(double speed)
         {

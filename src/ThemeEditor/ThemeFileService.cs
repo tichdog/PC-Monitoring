@@ -54,8 +54,6 @@ namespace LiteMonitor.ThemeEditor
             if (theme == null)
                 throw new Exception($"Не удалось разобрать JSON темы: {name}");
 
-            theme.BuildFonts();
-
             return theme;
         }
 

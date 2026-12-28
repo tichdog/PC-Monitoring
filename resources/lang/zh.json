@@ -415,5 +415,10 @@
     "SavedPrompt": "Theme saved: {0}\n\nApply this theme now?",
     "LoadError": "Failed to load theme:",
     "SaveError": "Save error:"
+  },
+  "AutoStart": {
+    "ErrorTitle": "Error",
+    "NetworkPathError": "Windows Task Scheduler does not support starting from a network path.\nMove the application to a local drive.",
+    "SetupError": "Setup error: {0}"
   }
 }

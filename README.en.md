@@ -122,17 +122,19 @@ Example:
 
 | File | Responsibility |
 |------|----------------|
-| `MainForm_Transparent.cs` | Window behavior, drag, menus, auto-hide, transparency |
-| `UIController.cs` | Theme loading, DPI/UIScale scaling, layout rebuilds, rendering |
-| `UIRenderer.cs` | Vertical-mode rendering (groups, bars, texts) |
-| `HorizontalRenderer.cs` | Horizontal-mode rendering (two-row layout) |
-| `UILayout.cs` | Dynamic vertical layout calculation |
-| `HorizontalLayout.cs` | Column width and total panel width calculation |
-| `ThemeManager.cs` | Load themes, parse colors, build fonts |
-| `LanguageManager.cs` | Localization loader with flattened key access |
-| `HardwareMonitor.cs` | Collects CPU/GPU/MEM/NET/DISK data; smart device auto-selection |
-| `AutoStart.cs` | Manages Windows Task Scheduler startup task |
-| `AboutForm.cs` | About dialog |
+| `App.xaml(.cs)` | WPF application startup, single-instance mutex, global exceptions, tray |
+| `src/UI/Wpf/MainWindow.xaml(.cs)` | Main WPF window: drag, width resize, auto-hide, transparency, click-through |
+| `src/UI/Wpf/TaskbarWindow.xaml(.cs)` | Taskbar widget (WPF + Win32 host), tooltip, multi-monitor, Win10/Win11 strategies |
+| `src/UI/Wpf/Views/PanelSurface.cs` | Panel rendering via WPF `DrawingContext` (vertical and horizontal modes) |
+| `src/UI/Wpf/ViewModels/PanelController.cs` | Background sensor updates, dispatcher UI updates, themes/language/layout |
+| `src/UI/Wpf/ViewModels/PanelLayoutEngine.cs` | Adaptive layout, hide-from-end, memory modes |
+| `src/UI/Wpf/ViewModels/Settings/*` | MVVM settings pages with Draft-Commit (`SettingsChanger.Merge`) |
+| `src/UI/Wpf/Services/AppController.cs` | App orchestrator: menus, tray, themes, language, web server, plugins |
+| `src/Core/ThemeManager.cs` | Loads JSON themes and parses colors to WPF `Color` (theme schema v3 kept) |
+| `src/Core/LanguageManager.cs` | Localization loader with flattened key access |
+| `src/System/HardwareMonitor.cs` | Collects CPU/GPU/MEM/NET/DISK data; smart device auto-selection |
+| `src/System/AutoStart.cs` | Manages Windows Task Scheduler startup task |
+| `src/UI/Wpf/AboutWindow.xaml(.cs)` | About dialog |
 
 ---
 
@@ -150,10 +152,19 @@ cd LiteMonitor
 dotnet build -c Release
 ```
 
-Output:
+Output (portable unpackaged x64 EXE with `requireAdministrator` manifest):
 ```
 /bin/Release/net8.0-windows/LiteMonitor.exe
 ```
+
+The UI is implemented in WPF (.NET 8, `UseWPF=true`, no WinForms). Regression checks:
+```bash
+dotnet run --project test/feedback_check/FeedbackCheck.csproj -c Release
+dotnet run --project test/release_review/ReleaseReview.csproj -c Release
+dotnet run --project test/security_fix_regression/SecurityFixRegression.csproj -c Release
+dotnet run --project test/wpf_viewmodel_tests/WpfViewModelTests.csproj -c Release
+```
+Set `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1` if needed for number formatting tests on a Russian locale.
 
 ---
 

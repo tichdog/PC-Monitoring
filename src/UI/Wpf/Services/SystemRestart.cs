@@ -14,7 +14,12 @@ namespace LiteMonitor.src.UI.Wpf.Services
                 string? exe = Environment.ProcessPath;
                 if (!string.IsNullOrEmpty(exe))
                 {
-                    Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true });
+                    App.ReleaseSingleInstance();
+                    Process.Start(new ProcessStartInfo(exe)
+                    {
+                        UseShellExecute = false,
+                        WorkingDirectory = System.IO.Path.GetDirectoryName(exe) ?? AppContext.BaseDirectory
+                    });
                 }
             }
             catch { }

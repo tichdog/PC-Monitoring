@@ -1,3 +1,4 @@
+using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
@@ -8,8 +9,7 @@ using LiteMonitor;
 using LiteMonitor.src.Core;
 using LiteMonitor.src.Plugins;
 using LiteMonitor.src.SystemServices;
-using LiteMonitor.src.UI.Controls;
-using LiteMonitor.src.UI.SettingsPage;
+using LiteMonitor.src.UI.Wpf.ViewModels;
 using LiteMonitor.src.WebServer;
 using LibreHardwareMonitor.Hardware;
 
@@ -147,31 +147,33 @@ internal static class Program
         LanguageManager.ClearOverrides();
         string original = LanguageManager.GetOriginal("Groups.CPU");
         LanguageManager.SetOverride("Groups.CPU", "Свой процессор");
-        using var defaultHeader = new MonitorGroupHeader("CPU", "");
-        Check(defaultHeader.InputAlias.Inner.Text == original, "Без псевдонима значение перекрыто старым переводом");
-        using var page = new MonitorPage();
+
+        var defaultCfg = new Settings();
+        defaultCfg.InitDefaultItems();
+        var defaultVm = new MonitorPageViewModel(defaultCfg);
+        defaultVm.LoadFromDraftForTests();
+        var defaultGroup = defaultVm.PanelGroups.First(g => g.GroupKey == "CPU");
+        Check(defaultGroup.AliasText == original, "Без псевдонима значение перекрыто старым переводом");
+
         var cfg = new Settings();
+        cfg.InitDefaultItems();
         cfg.GroupAliases["CPU"] = "Свой процессор";
-        SetField(page, typeof(SettingsPageBase), "Config", cfg);
-        SetField(page, typeof(MonitorPage), "_workingList", new List<MonitorItemConfig>());
-        using var header = new MonitorGroupHeader("CPU", "Свой процессор");
-        using var rows = new Panel();
-        var blockType = typeof(MonitorPage).GetNestedType("GroupBlock", BindingFlags.NonPublic)!;
-        using var block = (Control)Activator.CreateInstance(blockType, header, rows)!;
-        var container = (Panel)GetField(page, "_container");
-        container.Controls.Add(block);
-        var save = typeof(MonitorPage).GetMethod("SaveToWorkingList", Fields)!;
-        for (int i = 0; i < 3; i++) save.Invoke(page, new object?[] { null });
+        var page = new MonitorPageViewModel(cfg);
+        page.LoadFromDraftForTests();
+        var group = page.PanelGroups.First(g => g.GroupKey == "CPU");
+        Check(group.AliasText == "Свой процессор", "Псевдоним группы не отображается в редакторе");
+
+        for (int i = 0; i < 3; i++) page.SaveToWorkingList(null);
         Check(cfg.GroupAliases.GetValueOrDefault("CPU") == "Свой процессор", "Многократное сохранение удалило псевдоним");
-        header.InputAlias.Inner.Text = " Новое имя ";
-        save.Invoke(page, new object?[] { null });
+        group.AliasText = " Новое имя ";
+        page.SaveToWorkingList(null);
         Check(cfg.GroupAliases["CPU"] == "Новое имя", "Не удалось изменить или обрезать пробелы псевдонима");
-        header.InputAlias.Inner.Text = original;
-        save.Invoke(page, new object?[] { null });
+        group.AliasText = original;
+        page.SaveToWorkingList(null);
         Check(!cfg.GroupAliases.ContainsKey("CPU"), "Значение по умолчанию не удалило пользовательский псевдоним");
-        header.InputAlias.Inner.Text = " ";
+        group.AliasText = " ";
         cfg.GroupAliases["CPU"] = "Старое имя";
-        save.Invoke(page, new object?[] { null });
+        page.SaveToWorkingList(null);
         Check(!cfg.GroupAliases.ContainsKey("CPU"), "Пустой псевдоним не восстановил значение по умолчанию");
         LanguageManager.ClearOverrides();
     }

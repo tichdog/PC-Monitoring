@@ -361,7 +361,7 @@ namespace LiteMonitor
             var rect = MonitorHelper.GetWindowRect(_hwnd);
             var monitor = MonitorHelper.GetMonitorFromRect(rect);
             _cfg.ScreenDevice = monitor.DeviceName;
-            _cfg.Position = new System.Drawing.Point(rect.Left, rect.Top);
+            _cfg.Position = new AppPoint(rect.Left, rect.Top);
             _cfg.Save();
         }
 

@@ -17,6 +17,7 @@ namespace LiteMonitor
         private Mutex? _mutex;
         private AppController? _controller;
         private bool _singleInstance;
+        private bool _mutexReleased;
 
         protected override void OnStartup(StartupEventArgs e)
         {
@@ -84,19 +85,28 @@ namespace LiteMonitor
             try { _controller?.Dispose(); } catch { }
             try { FpsCounter.ForceKillZombies(); } catch { }
 
-            try
-            {
-                if (_singleInstance && _mutex != null)
-                {
-                    _mutex.ReleaseMutex();
-                }
-            }
-            catch { }
+            ReleaseMutexInternal();
 
             _mutex?.Dispose();
             _mutex = null;
 
             base.OnExit(e);
+        }
+
+        public static void ReleaseSingleInstance()
+        {
+            (Current as App)?.ReleaseMutexInternal();
+        }
+
+        private void ReleaseMutexInternal()
+        {
+            if (_mutexReleased || !_singleInstance || _mutex == null) return;
+            try
+            {
+                _mutex.ReleaseMutex();
+                _mutexReleased = true;
+            }
+            catch { }
         }
 
         private bool AcquireSingleInstance()

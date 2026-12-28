@@ -113,17 +113,19 @@
 
 | Файл | Назначение |
 |------|------|
-| `MainForm_Transparent.cs` | Главное окно, перетаскивание, меню и трей, автоскрытие, прозрачность, сохранение позиции |
-| `UIController.cs` | Загрузка темы, масштабирование DPI/UIScale, перестройка макета, рендеринг, таймер обновления |
-| `UIRenderer.cs` | Рендерер вертикального режима (группы, полосы, заголовки) |
-| `HorizontalRenderer.cs` | Рендерер горизонтального режима (двухстрочный макет, умные подписи и значения) |
-| `UILayout.cs` | Динамический расчёт вертикального макета |
-| `HorizontalLayout.cs` | Расчёт ширины столбцов и общей ширины панели в горизонтальном режиме |
-| `ThemeManager.cs` | Загрузка тем, разбор цветов, создание шрифтов |
-| `LanguageManager.cs` | Загрузка локализации, доступ к ключам в «плоском» виде |
-| `HardwareMonitor.cs` | Сбор данных CPU/GPU/MEM/NET/DISK; автоматический/ручной выбор устройств |
-| `AutoStart.cs` | Управление заданием планировщика для автозапуска |
-| `AboutForm.cs` | Окно «О программе» |
+| `App.xaml(.cs)` | Запуск WPF-приложения, single-instance mutex, глобальные исключения, трей |
+| `src/UI/Wpf/MainWindow.xaml(.cs)` | Главное WPF-окно: перетаскивание, ресайз ширины, автоскрытие, прозрачность, click-through |
+| `src/UI/Wpf/TaskbarWindow.xaml(.cs)` | Виджет панели задач (WPF + Win32 host), tooltip, многоэкранность, Win10/Win11 strategies |
+| `src/UI/Wpf/Views/PanelSurface.cs` | Отрисовка панели через WPF `DrawingContext` (вертикальный и горизонтальный режимы) |
+| `src/UI/Wpf/ViewModels/PanelController.cs` | Обновление датчиков в фоне, обновление UI через `Dispatcher`, темы/язык/раскладка |
+| `src/UI/Wpf/ViewModels/PanelLayoutEngine.cs` | Адаптивная раскладка, скрытие блоков с конца, режимы памяти |
+| `src/UI/Wpf/ViewModels/Settings/*` | MVVM-страницы настроек с Draft-Commit (`SettingsChanger.Merge`) |
+| `src/UI/Wpf/Services/AppController.cs` | Оркестратор приложения: меню, трей, темы, язык, веб-сервер, плагины |
+| `src/Core/ThemeManager.cs` | Загрузка JSON-тем и разбор цветов в WPF `Color` (схема тем v3 сохранена) |
+| `src/Core/LanguageManager.cs` | Загрузка локализации, доступ к ключам в «плоском» виде |
+| `src/System/HardwareMonitor.cs` | Сбор данных CPU/GPU/MEM/NET/DISK; автоматический/ручной выбор устройств |
+| `src/System/AutoStart.cs` | Управление заданием планировщика для автозапуска |
+| `src/UI/Wpf/AboutWindow.xaml(.cs)` | Окно «О программе» |
 
 ---
 
@@ -141,10 +143,19 @@ cd LiteMonitor
 dotnet build -c Release
 ```
 
-Выходной файл:
+Выходной файл (переносимый unpackaged x64 EXE, манифест `requireAdministrator`):
 ```
 /bin/Release/net8.0-windows/LiteMonitor.exe
 ```
+
+UI построен на WPF (.NET 8, `UseWPF=true`, без WinForms). Проверки:
+```bash
+dotnet run --project test/feedback_check/FeedbackCheck.csproj -c Release
+dotnet run --project test/release_review/ReleaseReview.csproj -c Release
+dotnet run --project test/security_fix_regression/SecurityFixRegression.csproj -c Release
+dotnet run --project test/wpf_viewmodel_tests/WpfViewModelTests.csproj -c Release
+```
+Для теста форматирования чисел на русской локали может понадобиться `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`.
 
 ---
 
