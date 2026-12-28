@@ -3,7 +3,7 @@
   "meta": {
     "name": "Универсальный API",
     "version": "1.0",
-    "author": "LiteMonitorRu",
+    "author": "PC-Monitoring",
     "description": "Универсальный мониторинг JSON-интерфейса: свой адрес API, путь JSON поддерживает точку data.val или массив data[0].val"
   },
   "inputs": [

@@ -151,7 +151,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
                 Draft.HideTrayIcon)
             {
                 Draft.HideTrayIcon = false;
-                MessageBox.Show(LanguageManager.T("Settings.NoInteractiveWarning"), "LiteMonitor",
+                MessageBox.Show(LanguageManager.T("Settings.NoInteractiveWarning"), "PC-Monitoring",
                     MessageBoxButton.OK, MessageBoxImage.Warning);
             }
 
@@ -393,7 +393,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
         {
             string? hex = ScreenColorPickerWindow.PickColor();
             if (string.IsNullOrEmpty(hex)) return;
-            if (MessageBox.Show(string.Format(LanguageManager.T("Menu.ScreenColorPickerTip"), hex), "LiteMonitor",
+            if (MessageBox.Show(string.Format(LanguageManager.T("Menu.ScreenColorPickerTip"), hex), "PC-Monitoring",
                     MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
             {
                 ColorBg = hex;

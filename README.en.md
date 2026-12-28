@@ -1,13 +1,13 @@
 [Русский](./README.md)
 
-# <img src="./resources/screenshots/logo.png"  width="28" style="vertical-align: middle; margin-top: -4px;" /> LiteMonitor
+# <img src="./resources/screenshots/logo.png"  width="28" style="vertical-align: middle; margin-top: -4px;" /> PC-Monitoring
 
 A lightweight and fully customizable **Windows hardware monitor** — track CPU, GPU, memory, disk, and network statistics in real time.
 
 > **Download latest version:**
-> [ GitHub Releases → LiteMonitorRu](https://github.com/tichdog/LiteMonitorRu/releases/latest)
+> [ GitHub Releases → PC-Monitoring](https://github.com/tichdog/LiteMonitorRu/releases/latest)
 
-LiteMonitor is a modern **Windows desktop system monitoring tool**.
+PC-Monitoring is a modern **Windows desktop system monitoring tool**.
 It supports horizontal/vertical display, multiple languages, theme switching, transparency, adaptive DPI scaling, and three-level color alerts — in a clean and highly configurable interface.
 
 ---
@@ -50,7 +50,7 @@ It supports horizontal/vertical display, multiple languages, theme switching, tr
 ## Installation
 
 1. Download from [GitHub Releases](https://github.com/tichdog/LiteMonitorRu/releases)
-2. Extract and run `LiteMonitor.exe`
+2. Extract and run `PC-Monitoring.exe`
 3. The app automatically loads the correct theme & language
 
 ---
@@ -147,14 +147,14 @@ Example:
 
 ### Build
 ```bash
-git clone https://github.com/tichdog/LiteMonitorRu.git
-cd LiteMonitor
+git clone https://github.com/tichdog/LiteMonitorRu.git PC-Monitoring
+cd PC-Monitoring
 dotnet build -c Release
 ```
 
 Output (portable unpackaged x64 EXE with `requireAdministrator` manifest):
 ```
-/bin/Release/net8.0-windows/LiteMonitor.exe
+/bin/Release/net8.0-windows/PC-Monitoring.exe
 ```
 
 The UI is implemented in WPF (.NET 8, `UseWPF=true`, no WinForms). Regression checks:

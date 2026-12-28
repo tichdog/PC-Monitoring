@@ -10,8 +10,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="RegressionProgram.cs.txt" />
-    <Reference Include="LiteMonitor">
-      <HintPath>../../bin/Release/net8.0-windows/LiteMonitor.dll</HintPath>
+    <Reference Include="PC-Monitoring">
+      <HintPath>../../bin/Release/net8.0-windows/PC-Monitoring.dll</HintPath>
     </Reference>
     <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
     <PackageReference Include="System.Text.Json" Version="9.0.10" />

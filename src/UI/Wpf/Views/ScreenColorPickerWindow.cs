@@ -26,7 +26,7 @@ namespace LiteMonitor.src.UI.Wpf.Views
             AllowsTransparency = true;
             Background = Brushes.Transparent;
             Cursor = Cursors.Cross;
-            Title = "LiteMonitor";
+            Title = "PC-Monitoring";
             var grid = new System.Windows.Controls.Grid { Background = Brushes.Transparent };
             Content = grid;
 

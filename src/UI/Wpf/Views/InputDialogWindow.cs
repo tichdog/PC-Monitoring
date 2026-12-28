@@ -100,7 +100,7 @@ namespace LiteMonitor.src.UI.Wpf.Views
 
         public ColorEditorDialog(string initialHex)
         {
-            Title = "LiteMonitor";
+            Title = "PC-Monitoring";
             Width = 420;
             Height = 275;
             ResizeMode = ResizeMode.NoResize;

@@ -1,4 +1,4 @@
-# План миграции UI LiteMonitorRu с WinForms/GDI+ на WPF (.NET 8)
+# План миграции UI PC-Monitoring с WinForms/GDI+ на WPF (.NET 8)
 
 ## 1. Карта текущего UI
 

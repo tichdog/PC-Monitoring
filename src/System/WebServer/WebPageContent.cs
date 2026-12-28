@@ -41,7 +41,7 @@ namespace LiteMonitor.src.WebServer
     <meta charset='UTF-8'>
     <meta name='viewport' content='width=device-width, initial-scale=1.0'>
     {{FAVICON}}
-    <title>LiteMonitor WebServer</title>
+    <title>PC-Monitoring WebServer</title>
     <style>
         :root {
             --bg: #09090b;
@@ -278,7 +278,7 @@ namespace LiteMonitor.src.WebServer
 <body>
 
     <div class='header'>
-        <div class='brand'>Lite<span>Monitor</span></div>
+        <div class='brand'>PC-<span>Monitoring</span></div>
         <div class='sys-info'>
             <div class='tag'><b>IP</b> <span id='sys-ip'>--</span></div>
             <div class='tag'><b>RUNTIME</b> <span id='sys-uptime'>--</span></div>

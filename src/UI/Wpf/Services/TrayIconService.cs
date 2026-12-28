@@ -45,7 +45,7 @@ namespace LiteMonitor.src.UI.Wpf.Services
         private IntPtr _iconHandle;
         private bool _ownsIcon;
         private bool _visible;
-        private string _tooltip = "LiteMonitor";
+        private string _tooltip = "PC-Monitoring";
 
         public event Action? RightClick;
         public event Action? LeftDoubleClick;
@@ -74,7 +74,7 @@ namespace LiteMonitor.src.UI.Wpf.Services
 
         public void SetTooltip(string text)
         {
-            _tooltip = text ?? "LiteMonitor";
+            _tooltip = text ?? "PC-Monitoring";
             if (_visible) ApplyAddOrModify(true);
         }
 
@@ -100,7 +100,7 @@ namespace LiteMonitor.src.UI.Wpf.Services
         {
             if (_source != null) return;
 
-            var parameters = new HwndSourceParameters("LiteMonitor.TrayHost")
+            var parameters = new HwndSourceParameters("PC-Monitoring.TrayHost")
             {
                 Width = 0,
                 Height = 0,

@@ -24,7 +24,7 @@
                     BorderThickness="{DynamicResource SkinCardBorderThickness}"
                     CornerRadius="{DynamicResource SkinCardCornerRadius}" Padding="16,12">
                 <StackPanel>
-                    <TextBlock Text="LiteMonitor" FontSize="24" FontWeight="SemiBold"
+                    <TextBlock Text="PC-Monitoring" FontSize="24" FontWeight="SemiBold"
                                Foreground="{DynamicResource CardHeaderTextBrush}" x:Name="TitleText" />
                     <TextBlock x:Name="VersionText" Margin="1,4,0,0" FontSize="12.5"
                                Foreground="{DynamicResource CardHeaderTextBrush}" Opacity="0.8" />

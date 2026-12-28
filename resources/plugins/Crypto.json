@@ -3,7 +3,7 @@
   "meta": {
     "name": "Курс криптовалют",
     "version": "1.0",
-    "author": "LiteMonitorRu",
+    "author": "PC-Monitoring",
     "description": "Курсы криптовалют в реальном времени, поддерживаются все монеты; можно вводить тикер «BTC» или торговую пару «BTCUSDT»"
   },
   "inputs": [

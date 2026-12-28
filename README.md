@@ -1,12 +1,12 @@
 [English](./README.en.md)
 
-# <img src="./resources/screenshots/logo.png"  width="28" style="vertical-align: middle; margin-top: -4px;" /> LiteMonitor
+# <img src="./resources/screenshots/logo.png"  width="28" style="vertical-align: middle; margin-top: -4px;" /> PC-Monitoring
 
 Лёгкая и настраиваемая программа с открытым исходным кодом для мониторинга аппаратного обеспечения на рабочем столе — отслеживание производительности системы в реальном времени: CPU, GPU, память, диски, сеть и другое.
 
 Поддерживает горизонтальный/вертикальный режим, отображение на панели задач и в веб-интерфейсе, смену тем, несколько языков, настройку прозрачности, трёхуровневые цветовые оповещения и многое другое. Интерфейс лаконичный и при этом легко настраивается.
 
-> **Скачать последнюю версию:** [ GitHub Releases → LiteMonitorRu](https://github.com/tichdog/LiteMonitorRu/releases/latest)
+> **Скачать последнюю версию:** [ GitHub Releases → PC-Monitoring](https://github.com/tichdog/LiteMonitorRu/releases/latest)
 
 > Уже поддерживаются функции [очистки памяти] и [пользовательских плагинов]. Подробности: [Руководство по разработке плагинов (без программирования)](./resources/plugins/PLUGIN_DEV_GUIDE.md)
 
@@ -26,7 +26,7 @@
 | **Система плагинов (Plugin)** | Погода, акции, криптовалюты, задержка прокси, курсы валют и другое; поддерживаются пользовательские плагины для расширения возможностей мониторинга. |
 | **Аппаратные датчики (Sensors)** | В панели сведений о железе доступны для просмотра и мониторинга все датчики оборудования системы. |
 
-> LiteMonitor постоянно развивается. Если вам не хватает показателя или функции — оставьте предложение в [GitHub Issues](https://github.com/tichdog/LiteMonitorRu/issues)!
+> PC-Monitoring постоянно развивается. Если вам не хватает показателя или функции — оставьте предложение в [GitHub Issues](https://github.com/tichdog/LiteMonitorRu/issues)!
 
 ---
 
@@ -56,7 +56,7 @@
 ## Установка и использование
 
 1. Перейдите на [страницу Releases](https://github.com/tichdog/LiteMonitorRu/releases) и скачайте архив последней версии.
-2. Распакуйте архив и запустите `LiteMonitor.exe`.
+2. Распакуйте архив и запустите `PC-Monitoring.exe`.
 3. Программа автоматически загрузит файл языка, соответствующий языку системы.
 
 ---
@@ -138,14 +138,14 @@
 
 ### Команды сборки
 ```bash
-git clone https://github.com/tichdog/LiteMonitorRu.git
-cd LiteMonitor
+git clone https://github.com/tichdog/LiteMonitorRu.git PC-Monitoring
+cd PC-Monitoring
 dotnet build -c Release
 ```
 
 Выходной файл (переносимый unpackaged x64 EXE, манифест `requireAdministrator`):
 ```
-/bin/Release/net8.0-windows/LiteMonitor.exe
+/bin/Release/net8.0-windows/PC-Monitoring.exe
 ```
 
 UI построен на WPF (.NET 8, `UseWPF=true`, без WinForms). Проверки:

@@ -386,7 +386,7 @@ namespace LiteMonitor.src.UI.Wpf.Services
             }
             catch (Exception ex)
             {
-                MessageBox.Show(LanguageManager.T("Menu.SettingsPanel") + ": " + ex.Message, "LiteMonitor", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(LanguageManager.T("Menu.SettingsPanel") + ": " + ex.Message, "PC-Monitoring", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

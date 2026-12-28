@@ -3,7 +3,7 @@
   "meta": {
     "name": "Курсы валют",
     "version": "1.0",
-    "author": "LiteMonitorRu",
+    "author": "PC-Monitoring",
     "description": "Курсы валют в реальном времени; укажите валютную пару, например USD, EUR, GBP, JPY"
   },
   "inputs": [

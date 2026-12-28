@@ -1,5 +1,5 @@
 {
-  "Title": "LiteMonitor",
+  "Title": "PC-Monitoring",
   "Groups": {
     "DASH": "看板",
     "CPU": "CPU",
@@ -81,7 +81,7 @@
   "Menu": {
     "__Comment_Global__": "--- 全局/按钮/右键菜单 ---",
     "SettingsPanel": "设置面板",
-    "About": "关于 LiteMonitor",
+    "About": "关于 PC-Monitoring",
     "Exit": "退出",
     "OK": "确定",
     "Cancel": "取消",
@@ -239,17 +239,17 @@
     "ThemeSkinHint": "A skin restyles windows, buttons and the panel. Create your own skin in the theme editor."
   },
   "App": {
-    "CrashTitle": "LiteMonitor — 严重错误",
+    "CrashTitle": "PC-Monitoring — 严重错误",
     "CrashMessage": "发生严重错误。\n错误日志已保存到：{0}\n\n原因：{1}",
     "WebServerErrorTitle": "Web 服务器错误",
     "WebServerError": "无法启动 Web 服务器：{0}"
   },
   "About": {
-    "Description": "A lightweight desktop hardware monitoring application.\n© 2025 LiteMonitor Project · Fork tichdog/LiteMonitorRu"
+    "Description": "A lightweight desktop hardware monitoring application.\n© 2025 PC-Monitoring Project · Fork tichdog/LiteMonitorRu"
   },
   "Dialog": {
     "FirewallHelpLink": "Can't connect over LAN?",
-    "FirewallHelp": "If you clicked Cancel or closed the Windows Firewall prompt on first launch, mobile devices cannot open the web page.\n\nFirewall settings were opened. Follow these steps manually:\n------------------------------\n1. [Important] Click \"Allow an app or feature through Windows Defender Firewall\" at the top left.\n2. Click \"Change settings\" at the top right (if the button is disabled).\n3. Find \"LiteMonitor\" in the list.\n4. Check all three boxes:\n[LiteMonitor] on the left\n[Private network] on the right\n[Public network] on the right\n5. Click OK to save."
+    "FirewallHelp": "If you clicked Cancel or closed the Windows Firewall prompt on first launch, mobile devices cannot open the web page.\n\nFirewall settings were opened. Follow these steps manually:\n------------------------------\n1. [Important] Click \"Allow an app or feature through Windows Defender Firewall\" at the top left.\n2. Click \"Change settings\" at the top right (if the button is disabled).\n3. Find \"PC-Monitoring\" in the list.\n4. Check all three boxes:\n[PC-Monitoring] on the left\n[Private network] on the right\n[Public network] on the right\n5. Click OK to save."
   },
   "Settings": {
     "SafeVisibilityWarning": "To keep the application accessible, do not hide [Main window], [Tray icon] and [Taskbar] at the same time.",
@@ -271,7 +271,7 @@
     "NoMirror": "Failed to download the file from any mirror."
   },
   "HardwareInfo": {
-    "Title": "LiteMonitor - Hardware Info",
+    "Title": "PC-Monitoring - Hardware Info",
     "SearchPlaceholder": "Search sensor...",
     "Sensors": "Sensors",
     "Max": "Maximum",
@@ -371,7 +371,7 @@
     "CsvHeader": "Time,Key,Name,Average,Max,Min,Unit,Samples"
   },
   "ThemeEditor": {
-    "Title": "LiteMonitor Theme Editor",
+    "Title": "PC-Monitoring Theme Editor",
     "NewTheme": "New theme",
     "RenameTheme": "Rename theme",
     "CopyTheme": "Copy theme",

@@ -7,6 +7,11 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>PC-Monitoring</AssemblyName>
+    <RootNamespace>LiteMonitor</RootNamespace>
+    <Product>PC-Monitoring</Product>
+    <AssemblyTitle>PC-Monitoring</AssemblyTitle>
+    <Company>PC-Monitoring</Company>
     <ApplicationIcon>resources\assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <DebugType>none</DebugType>
@@ -53,8 +58,5 @@
 
   <ItemGroup>
     <Compile Remove="test\**" />
-    <Compile Remove="LiteMonitor.Wpf\**" />
-    <EmbeddedResource Remove="LiteMonitor.Wpf\**" />
-    <None Remove="LiteMonitor.Wpf\**" />
   </ItemGroup>
 </Project>

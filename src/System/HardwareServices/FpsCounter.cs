@@ -64,7 +64,7 @@ namespace LiteMonitor.src.SystemServices
 
         private static readonly HashSet<string> ExcludedProcesses = new(StringComparer.OrdinalIgnoreCase)
         {
-            "LiteMonitor", "LiteMonitorFPS", "PresentMon", "Unknown"
+            "PC-Monitoring", "PC-MonitoringFPS", "PresentMon", "Unknown"
         };
 
 
@@ -73,7 +73,7 @@ namespace LiteMonitor.src.SystemServices
         private int _pendingCount = 0;
 
 
-        private const string SESSION_NAME = "LiteMonitor_Golden_Session";
+        private const string SESSION_NAME = "PC-Monitoring_Golden_Session";
 
 
         private const int ACCUMULATOR_SIZE = 4;
@@ -85,7 +85,7 @@ namespace LiteMonitor.src.SystemServices
         private static readonly string BaseDir = AppDomain.CurrentDomain.BaseDirectory;
 
         private static readonly string AssetDir = Path.Combine(BaseDir, "resources");
-        private static readonly string ExePath = Path.Combine(AssetDir, "LiteMonitorFPS.exe");
+        private static readonly string ExePath = Path.Combine(AssetDir, "PC-MonitoringFPS.exe");
         private static readonly string LogPath = Path.Combine(BaseDir, "fps_debug.log");
 
         /// <summary>
@@ -547,7 +547,7 @@ namespace LiteMonitor.src.SystemServices
             try
             {
 
-                foreach (var p in Process.GetProcessesByName("LiteMonitorFPS")) { try { p.Kill(); } catch { } }
+                foreach (var p in Process.GetProcessesByName("PC-MonitoringFPS")) { try { p.Kill(); } catch { } }
 
 
 

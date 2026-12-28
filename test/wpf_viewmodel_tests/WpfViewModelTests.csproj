@@ -9,7 +9,7 @@
     <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\LiteMonitor.csproj" />
+    <ProjectReference Include="..\..\PC-Monitoring.csproj" />
     <Content Include="..\..\resources\lang\*.json" Link="resources\lang\%(Filename)%(Extension)" CopyToOutputDirectory="Always" />
     <Content Include="..\..\resources\themes\*.json" Link="resources\themes\%(Filename)%(Extension)" CopyToOutputDirectory="Always" />
   </ItemGroup>

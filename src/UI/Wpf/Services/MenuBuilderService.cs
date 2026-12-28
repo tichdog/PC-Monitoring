@@ -142,7 +142,7 @@ namespace LiteMonitor.src.UI.Wpf.Services
                 if (cfg.WebServerEnabled)
                 {
                     string msg = LanguageManager.T("Menu.WebServerTip");
-                    if (MessageBox.Show(msg, "LiteMonitor", MessageBoxButton.OKCancel, MessageBoxImage.Information) == MessageBoxResult.OK)
+                    if (MessageBox.Show(msg, "PC-Monitoring", MessageBoxButton.OKCancel, MessageBoxImage.Information) == MessageBoxResult.OK)
                     {
                         app.OpenWeb();
                     }

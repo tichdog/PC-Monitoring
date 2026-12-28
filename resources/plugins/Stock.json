@@ -3,7 +3,7 @@
   "meta": {
     "name": "Котировки акций",
     "version": "1.1",
-    "author": "LiteMonitorRu",
+    "author": "PC-Monitoring",
     "description": "Котировки акций и биржевых инструментов через Yahoo Finance: укажите тикер, например AAPL, MSFT, GAZP.ME, BTC-USD"
   },
   "inputs": [

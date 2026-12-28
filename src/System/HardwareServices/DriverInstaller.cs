@@ -34,7 +34,7 @@ namespace LiteMonitor.src.SystemServices
         // Загрузка компонента PresentMon (FPS) с репозитория форка
         private readonly string[] _presentMonUrls = new[]
         {
-            "https://raw.githubusercontent.com/tichdog/LiteMonitorRu/master/resources/assets/LiteMonitorFPS.exe"
+            "https://raw.githubusercontent.com/tichdog/LiteMonitorRu/master/resources/assets/PC-MonitoringFPS.exe"
         };
 
 
@@ -115,7 +115,7 @@ namespace LiteMonitor.src.SystemServices
                 }
 
                 var pawnIOCheck = CheckPawnIORequirement();
-                string fpsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "resources", "LiteMonitorFPS.exe");
+                string fpsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "resources", "PC-MonitoringFPS.exe");
                 bool isFpsEnabled = _cfg.IsAnyEnabled("FPS");
                 bool isFpsValid = IsValidExecutable(fpsPath);
 
@@ -139,8 +139,8 @@ namespace LiteMonitor.src.SystemServices
                     if (!_runtimeLegacyPawnIOPromptShown && !_startupPawnIOCheckSawPendingDriver)
                     {
                         _runtimeLegacyPawnIOPromptShown = true;
-                        ShowMessageBox("Обнаружен устаревший драйвер PawnIO. LiteMonitor не будет удалять драйвер во время работы.\nПерезапустите LiteMonitor, чтобы обновление драйвера выполнилось при запуске.",
-                            "Требуется перезапуск LiteMonitor",
+                        ShowMessageBox("Обнаружен устаревший драйвер PawnIO. PC-Monitoring не будет удалять драйвер во время работы.\nПерезапустите PC-Monitoring, чтобы обновление драйвера выполнилось при запуске.",
+                            "Требуется перезапуск PC-Monitoring",
                             UiMessageKind.Info);
                     }
 
@@ -190,12 +190,12 @@ namespace LiteMonitor.src.SystemServices
         /// </summary>
         private async Task<bool> InstallFpsComponent()
         {
-            string targetPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "resources", "LiteMonitorFPS.exe");
+            string targetPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "resources", "PC-MonitoringFPS.exe");
 
             var context = new DownloadContext
             {
                 Title = "Отсутствует компонент FPS",
-                Description = "Обнаружено отсутствие компонента мониторинга FPS.\nLiteMonitor требуется загрузить дополнительный компонент для отображения FPS.\nНажмите «Установить», чтобы продолжить.",
+                Description = "Обнаружено отсутствие компонента мониторинга FPS.\nPC-Monitoring требуется загрузить дополнительный компонент для отображения FPS.\nНажмите «Установить», чтобы продолжить.",
                 Urls = _presentMonUrls,
                 SavePath = targetPath,
                 VersionLabel = "Установить компонент FPS"
@@ -220,7 +220,7 @@ namespace LiteMonitor.src.SystemServices
         /// </summary>
         private async Task<bool> InstallDriverPackage(bool needFPS, PawnIOCheckResult pawnIOCheck, DriverInstallMode mode)
         {
-            string tempZip = Path.Combine(Path.GetTempPath(), $"LiteMonitor_Drivers_{Guid.NewGuid()}.zip");
+            string tempZip = Path.Combine(Path.GetTempPath(), $"PC-Monitoring_Drivers_{Guid.NewGuid()}.zip");
             string targetDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "resources");
 
             try
@@ -266,7 +266,7 @@ namespace LiteMonitor.src.SystemServices
                         string destPath = Path.Combine(targetDir, entry.FullName);
 
 
-                        if (entry.Name.Equals("LiteMonitorFPS.exe", StringComparison.OrdinalIgnoreCase) && IsValidExecutable(destPath))
+                        if (entry.Name.Equals("PC-MonitoringFPS.exe", StringComparison.OrdinalIgnoreCase) && IsValidExecutable(destPath))
                         {
                             Debug.WriteLine($"[Installer] пропуск {entry.Name} (файл существует и корректен)");
                             continue;
@@ -281,7 +281,7 @@ namespace LiteMonitor.src.SystemServices
                         {
                             entry.ExtractToFile(destPath, true);
                         }
-                        catch (IOException) when (entry.Name.Equals("LiteMonitorFPS.exe", StringComparison.OrdinalIgnoreCase))
+                        catch (IOException) when (entry.Name.Equals("PC-MonitoringFPS.exe", StringComparison.OrdinalIgnoreCase))
                         {
 
                             Debug.WriteLine($"[Installer] не удалось заменить {entry.Name} (файл заблокирован). Оставлена текущая версия.");
@@ -344,7 +344,7 @@ namespace LiteMonitor.src.SystemServices
 
                 if (uninstallResult != DriverOperationResult.Success)
                 {
-                    ShowMessageBox("Не удалось автоматически удалить старый драйвер PawnIO, установка нового драйвера не продолжена.\nПерезагрузите компьютер и снова откройте LiteMonitor.",
+                    ShowMessageBox("Не удалось автоматически удалить старый драйвер PawnIO, установка нового драйвера не продолжена.\nПерезагрузите компьютер и снова откройте PC-Monitoring.",
                         "Ошибка обновления драйвера",
                         UiMessageKind.Warning);
                     return false;
@@ -392,8 +392,8 @@ namespace LiteMonitor.src.SystemServices
                 }
                 else
                 {
-                    ShowMessageBox("Обнаружен старый драйвер PawnIO, его нельзя обновить во время работы LiteMonitor.\nПерезапустите LiteMonitor, чтобы драйвер обновился до запуска мониторинга.",
-                        "Требуется перезапуск LiteMonitor",
+                    ShowMessageBox("Обнаружен старый драйвер PawnIO, его нельзя обновить во время работы PC-Monitoring.\nПерезапустите PC-Monitoring, чтобы драйвер обновился до запуска мониторинга.",
+                        "Требуется перезапуск PC-Monitoring",
                         UiMessageKind.Warning);
                 }
 
@@ -405,7 +405,7 @@ namespace LiteMonitor.src.SystemServices
                 if (legacyUninstalled)
                 {
                     _shouldExitAfterDriverOperation = true;
-                    ShowMessageBox("Старый драйвер PawnIO удалён, но установка нового драйвера не удалась.\nПерезагрузите компьютер и снова откройте LiteMonitor.",
+                    ShowMessageBox("Старый драйвер PawnIO удалён, но установка нового драйвера не удалась.\nПерезагрузите компьютер и снова откройте PC-Monitoring.",
                         "Обновление драйвера не завершено",
                         UiMessageKind.Warning);
                     return false;
@@ -601,7 +601,7 @@ namespace LiteMonitor.src.SystemServices
                 return $"Текущая версия драйвера PawnIO: {currentVersion}. Рекомендуется обновить до {RequiredPawnIOVersion}.\nСтарый драйвер может вызывать некорректные показания температуры, частоты и энергопотребления CPU.\nНажмите «Установить», чтобы обновить (около 3 МБ).\n\nПосле установки мониторинг CPU восстановится автоматически.";
             }
 
-            return "Для мониторинга температуры, частоты и энергопотребления CPU LiteMonitor необходимо установить драйвер PawnIO.\nНажмите «Установить», чтобы загрузить и установить его (около 3 МБ).\n\nПосле установки мониторинг CPU восстановится автоматически.";
+            return "Для мониторинга температуры, частоты и энергопотребления CPU PC-Monitoring необходимо установить драйвер PawnIO.\nНажмите «Установить», чтобы загрузить и установить его (около 3 МБ).\n\nПосле установки мониторинг CPU восстановится автоматически.";
         }
 
         private string GetPawnIOVersionLabel(PawnIOCheckResult check)
@@ -709,7 +709,7 @@ namespace LiteMonitor.src.SystemServices
 
         private void ShowPawnIORestartRequiredMessage(string description)
         {
-            ShowMessageBox(description + ("\nПерезагрузите компьютер и снова откройте LiteMonitor."),
+            ShowMessageBox(description + ("\nПерезагрузите компьютер и снова откройте PC-Monitoring."),
                 "Требуется перезагрузка",
                 UiMessageKind.Info);
         }

@@ -290,7 +290,7 @@ internal static class Program
             var app = new System.Windows.Application();
             app.Resources.MergedDictionaries.Add(new System.Windows.ResourceDictionary
             {
-                Source = new Uri("pack://application:,,,/LiteMonitor;component/src/UI/Wpf/Styles/WpfStyles.xaml", UriKind.Absolute)
+                Source = new Uri("pack://application:,,,/PC-Monitoring;component/src/UI/Wpf/Styles/WpfStyles.xaml", UriKind.Absolute)
             });
         }
 

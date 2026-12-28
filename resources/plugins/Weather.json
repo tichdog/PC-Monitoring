@@ -3,7 +3,7 @@
   "meta": {
     "name": "Погода в реальном времени",
     "version": "1.1",
-    "author": "LiteMonitorRu",
+    "author": "PC-Monitoring",
     "description": "Погода в реальном времени через Open-Meteo: геокодирование города и текущая погода, без ключей API"
   },
   "inputs": [

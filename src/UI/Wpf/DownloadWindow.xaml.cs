@@ -37,7 +37,7 @@ namespace LiteMonitor
             _sortedUrls = new List<string>(context.Urls ?? Array.Empty<string>());
 
             VersionLabel.Text = _context.VersionLabel;
-            TitleLabel.Text = "LiteMonitor - " + _context.Title;
+            TitleLabel.Text = "PC-Monitoring - " + _context.Title;
             StatusLabel.Text = LanguageManager.T("Download.Ready");
             ChangelogBox.Document = BuildDocument(_context.Description ?? "");
 
@@ -161,7 +161,7 @@ namespace LiteMonitor
                         StatusLabel.Text = LanguageManager.T("Download.Connecting");
                         using var handler = new SocketsHttpHandler();
                         using var http = new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(10) };
-                        http.DefaultRequestHeaders.UserAgent.ParseAdd("LiteMonitor/1.0");
+                        http.DefaultRequestHeaders.UserAgent.ParseAdd("PC-Monitoring/1.0");
 
                         using var resp = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, _cts.Token);
                         if (!resp.IsSuccessStatusCode)

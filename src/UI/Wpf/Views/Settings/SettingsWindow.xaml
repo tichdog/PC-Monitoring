@@ -45,7 +45,7 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <StackPanel Grid.Row="0" Margin="24,24,20,16">
-                    <TextBlock Text="LiteMonitor" FontSize="21" FontWeight="SemiBold"
+                    <TextBlock Text="PC-Monitoring" FontSize="21" FontWeight="SemiBold"
                                Foreground="{DynamicResource TextMainBrush}" />
                     <TextBlock Text="{loc:Loc Menu.SettingsPanel}" FontSize="12"
                                Foreground="{DynamicResource TextSubBrush}" Margin="0,4,0,0" />

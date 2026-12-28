@@ -4,6 +4,6 @@ build/
 .vs/
 *.user
 *.suo
-LiteMonitor_Error.log
+PC-Monitoring_Error.log
 test/**/bin/
 test/**/obj/

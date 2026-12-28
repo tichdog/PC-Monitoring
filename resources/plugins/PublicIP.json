@@ -3,7 +3,7 @@
   "meta": {
     "name": "Публичный IP",
     "version": "1.0",
-    "author": "LiteMonitorRu",
+    "author": "PC-Monitoring",
     "description": "Плагин публичного IP: получает внешний IPv4-адрес текущей сети через api.ipify.org"
   },
   "inputs": [],

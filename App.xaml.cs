@@ -117,7 +117,7 @@ namespace LiteMonitor
                 string mutexName;
                 if (string.IsNullOrEmpty(exePath))
                 {
-                    mutexName = "Global\\LiteMonitor_SingleInstance_Mutex_UniqueKey";
+                    mutexName = "Global\\PC-Monitoring_SingleInstance_Mutex_UniqueKey";
                 }
                 else
                 {
@@ -127,10 +127,10 @@ namespace LiteMonitor
                         .Replace(':', '_')
                         .Replace('/', '_')
                         .Replace(' ', '_');
-                    mutexName = $"Global\\LiteMonitor_SingleInstance_{sanitizedPath}_Mutex";
+                    mutexName = $"Global\\PC-Monitoring_SingleInstance_{sanitizedPath}_Mutex";
                     if (mutexName.Length > 250)
                     {
-                        mutexName = $"Global\\LiteMonitor_SingleInstance_{sanitizedPath.GetHashCode()}_Mutex";
+                        mutexName = $"Global\\PC-Monitoring_SingleInstance_{sanitizedPath.GetHashCode()}_Mutex";
                     }
                 }
                 _mutex = new Mutex(true, mutexName, out _singleInstance);
@@ -139,7 +139,7 @@ namespace LiteMonitor
             {
                 try
                 {
-                    _mutex = new Mutex(true, "Global\\LiteMonitor_SingleInstance_Mutex_UniqueKey", out _singleInstance);
+                    _mutex = new Mutex(true, "Global\\PC-Monitoring_SingleInstance_Mutex_UniqueKey", out _singleInstance);
                 }
                 catch
                 {
@@ -200,7 +200,7 @@ namespace LiteMonitor
             if (ex == null) return;
             try
             {
-                string logPath = Path.Combine(AppContext.BaseDirectory, "LiteMonitor_Error.log");
+                string logPath = Path.Combine(AppContext.BaseDirectory, "PC-Monitoring_Error.log");
                 string errorMsg = "==================================================\n" +
                                   $"[Time]: {DateTime.Now}\n" +
                                   $"[Source]: {source}\n" +

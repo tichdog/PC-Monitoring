@@ -9,7 +9,7 @@ namespace LiteMonitor.src.SystemServices
 {
     public static class AutoStart
     {
-        private const string TaskName = "LiteMonitor_AutoStart";
+        private const string TaskName = "PC-Monitoring_AutoStart";
 
         public static void Set(bool enabled)
         {
@@ -32,7 +32,7 @@ namespace LiteMonitor.src.SystemServices
                 if (IsEnabledForCurrentExe(exePath)) return;
 
 
-                string tempXmlPath = Path.Combine(Path.GetTempPath(), $"LiteMonitor_Task_{Guid.NewGuid()}.xml");
+                string tempXmlPath = Path.Combine(Path.GetTempPath(), $"PC-Monitoring_Task_{Guid.NewGuid()}.xml");
 
                 try
                 {
@@ -170,7 +170,7 @@ namespace LiteMonitor.src.SystemServices
                 new XElement(ns + "Task",
                     new XAttribute("version", "1.2"),
                     new XElement(ns + "RegistrationInfo",
-                        new XElement(ns + "Description", "LiteMonitor Auto Start")
+                        new XElement(ns + "Description", "PC-Monitoring Auto Start")
                     ),
                     new XElement(ns + "Triggers",
                         new XElement(ns + "LogonTrigger",
