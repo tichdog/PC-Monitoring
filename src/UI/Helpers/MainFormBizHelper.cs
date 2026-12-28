@@ -8,6 +8,7 @@ using System.Windows.Forms;
 using LiteMonitor.src.Core;
 using LiteMonitor.src.Core.Actions;
 using LiteMonitor.src.SystemServices;
+using LiteMonitor.src.UI.Wpf.Services;
 
 namespace LiteMonitor.src.UI.Helpers
 {
@@ -21,7 +22,7 @@ namespace LiteMonitor.src.UI.Helpers
         private readonly Settings _cfg;
         private readonly UIController _ui;
         private readonly MainFormWinHelper _winHelper;
-        private readonly NotifyIcon _tray;
+        private readonly TrayIconService _tray;
         private ContextMenuStrip? _currentMenu;
 
 
@@ -44,7 +45,7 @@ namespace LiteMonitor.src.UI.Helpers
             _cfg = cfg;
             _ui = ui;
             _winHelper = winHelper;
-            _tray = new NotifyIcon();
+            _tray = new TrayIconService();
         }
 
         public void Initialize()
@@ -159,28 +160,20 @@ namespace LiteMonitor.src.UI.Helpers
         // =================================================================
         private void InitTray()
         {
-            try { _tray.Icon = Properties.Resources.AppIcon ?? _form.Icon; } catch { _tray.Icon = _form.Icon; }
-            _tray.Text = "LiteMonitor";
-            _tray.Visible = !_cfg.HideTrayIcon;
+            _tray.Initialize(!_cfg.HideTrayIcon);
 
             RebuildMenus();
 
-            _tray.MouseUp += (_, e) =>
+            _tray.RightClick += () =>
             {
-                if (e.Button == MouseButtons.Right)
-                {
-                    MainFormWinHelper.ActivateWindow(_form.Handle);
-                    ShowMainMenu(Cursor.Position, null);
-                }
+                MainFormWinHelper.ActivateWindow(_form.Handle);
+                ShowMainMenu(Cursor.Position, null);
             };
 
-            _tray.MouseDoubleClick += (_, e) =>
+            _tray.LeftDoubleClick += () =>
             {
-                if (e.Button == MouseButtons.Left)
-                {
-                    if (_form.Visible) ((MainForm)_form).HideMainWindow();
-                    else ((MainForm)_form).ShowMainWindow();
-                }
+                if (_form.Visible) ((MainForm)_form).HideMainWindow();
+                else ((MainForm)_form).ShowMainWindow();
             };
         }
 
@@ -208,10 +201,17 @@ namespace LiteMonitor.src.UI.Helpers
 
         public void ShowNotification(string title, string text, ToolTipIcon icon)
         {
-            if (_tray.Visible) _tray.ShowBalloonTip(5000, title, text, icon);
+            if (!_tray.Visible) return;
+            var kind = icon switch
+            {
+                ToolTipIcon.Warning => TrayNotificationKind.Warning,
+                ToolTipIcon.Error => TrayNotificationKind.Error,
+                _ => TrayNotificationKind.Info
+            };
+            _tray.ShowBalloon(title, text, kind);
         }
 
-        public void SetTrayVisible(bool visible) => _tray.Visible = visible;
+        public void SetTrayVisible(bool visible) => _tray.SetVisible(visible);
 
         // =================================================================
 
@@ -369,7 +369,7 @@ namespace LiteMonitor.src.UI.Helpers
 
         public void Dispose()
         {
-            _tray.Visible = false;
+            _tray.SetVisible(false);
             _tray.Dispose();
             _autoHideTimer?.Stop();
             _autoHideTimer?.Dispose();

@@ -108,7 +108,6 @@
     "HoursLater": "ч.",
     "Feedback": "Обратная связь",
     "RestartApp": "Перезапуск",
-
     "__Comment_Page1__": "--- 1. Панель ---",
     "MainFormSettings": "Главная панель",
     "HideMainForm": "Скрыть панель",
@@ -133,7 +132,6 @@
     "WebServerPasswordTip": "Пусто — без пароля",
     "OpenWeb": "Открыть веб",
     "WebServerTip": "⚠️Веб-сервер включён. Доступ: LAN 'IP:порт' или 'IPv6:порт'.",
-
     "Appearance": "Оформление",
     "Theme": "Тема",
     "DisplayMode": "Режим",
@@ -144,7 +142,6 @@
     "Opacity": "Прозрачность",
     "Percent": "Проценты",
     "UsedSize": "Занято",
-
     "__Comment_Page2__": "--- 2. Панель задач ---",
     "TaskbarSettings": "Панель задач",
     "TaskbarShow": "Показывать на панели задач",
@@ -167,7 +164,6 @@
     "TaskbarItemSpacing": "Интервал",
     "TaskbarInnerSpacing": "Внутр. отступ",
     "TaskbarVerticalPadding": "Вертик. отступ",
-
     "TaskbarCustomColors": "Цвета",
     "TaskbarCustomTip": "⚠️Фон должен совпадать с цветом панели задач.",
     "ScreenColorPicker": "Пипетка",
@@ -178,7 +174,6 @@
     "ValueWarnColor": "Внимание",
     "ValueCritColor": "Критично",
     "BackgroundColor": "Фон",
-
     "__Comment_Page3__": "--- 3. Показатели ---",
     "MonitorItemDisplay": "Показатели",
     "MonitorItem": "Элемент",
@@ -191,36 +186,28 @@
     "MainForm": "Панель",
     "OnlyShowEnabled": "Только вкл.",
     "MonitorItemTip": "Совет: пробел в поле Имя/Кратко скрывает подпись. Пустое поле сбрасывает значение. В единицах можно использовать {u}+символ.",
-
     "__Comment_Page4__": "--- 4. Пороги ---",
     "Thresholds": "Пороги",
     "ThresholdsTips": "⚠️Цвет полосы меняется по порогу",
     "AlertTemp": "Порог темп.",
     "AlertThreshold": "Лимит",
-
     "GeneralHardware": "Оборудование",
     "HardwareLoad": "Нагрузка",
     "HardwareTemp": "Темп.",
-
     "NetworkDiskSpeed": "Скорость ввода-вывода",
     "DiskIOSpeed": "Диск",
     "UploadSpeed": "Отдача",
     "DownloadSpeed": "Загрузка",
-
     "DailyTraffic": "Лимит трафика",
-
     "__Comment_Page5__": "--- 5. Система ---",
     "SystemHardwar": "Система",
-
     "SystemSettings": "Общие",
     "Language": "Язык",
     "AutoStart": "Автозапуск",
     "HideTrayIcon": "Скрыть значок в трее",
-
     "Calibration": "Калибровка",
     "MaxLimits": "Максимум",
     "CalibrationTip": "⚠️Задаёт 100% для шкал. Пусто = автоопределение.",
-
     "HardwareSettings": "Источник данных",
     "DiskSource": "Диск",
     "NetworkSource": "Сеть",
@@ -234,7 +221,6 @@
     "ShowAllDevices": "?????????? ??? ??????????",
     "UsedOfMax": "?????? / ????????",
     "MaxSize": "????????",
-
     "__Comment_Page6__": "--- 6. Плагины (PluginPage) ---",
     "Plugins": "Плагины",
     "PluginDevGuide": "Разработка плагинов",
@@ -246,5 +232,9 @@
     "PluginTargetTitle": "# Цель",
     "PluginAddTarget": "+ Добавить цель",
     "PluginDeleteConfirm": "Удалить копию плагина?"
+  },
+  "App": {
+    "CrashTitle": "LiteMonitor — критическая ошибка",
+    "CrashMessage": "Произошла критическая ошибка.\nЖурнал ошибок сохранён в: {0}\n\nПричина: {1}"
   }
 }

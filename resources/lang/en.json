@@ -108,7 +108,6 @@
     "HoursLater": "Hours Later",
     "Feedback": "Feedback",
     "RestartApp": "Restart App",
-
     "__Comment_Page1__": "--- 1. Main Panel ---",
     "MainFormSettings": "Main Panel",
     "HideMainForm": "Hide Panel",
@@ -133,7 +132,6 @@
     "WebServerPasswordTip": "Empty for none",
     "OpenWeb": "Open Web",
     "WebServerTip": "⚠️Web enabled. Mobile access via LAN 'IP:Port' or remote 'IPv6:Port'.",
-
     "Appearance": "Appearance",
     "Theme": "Theme",
     "DisplayMode": "Display Mode",
@@ -144,7 +142,6 @@
     "Opacity": "Opacity",
     "Percent": "Percent",
     "UsedSize": "Used Size",
-
     "__Comment_Page2__": "--- 2. Taskbar ---",
     "TaskbarSettings": "Taskbar",
     "TaskbarShow": "Show Taskbar",
@@ -167,7 +164,6 @@
     "TaskbarItemSpacing": "Item Space",
     "TaskbarInnerSpacing": "Inner Space",
     "TaskbarVerticalPadding": "Padding",
-
     "TaskbarCustomColors": "Colors",
     "TaskbarCustomTip": "⚠️Set BG color close to system taskbar color.",
     "ScreenColorPicker": "Color Picker",
@@ -177,7 +173,6 @@
     "ValueWarnColor": "Warn",
     "ValueCritColor": "Crit",
     "BackgroundColor": "Background",
-
     "__Comment_Page3__": "--- 3. Items ---",
     "MonitorItemDisplay": "Monitor Items",
     "MonitorItem": "Item",
@@ -191,36 +186,28 @@
     "OnlyShowEnabled": "Enabled Only",
     "HorizontalFollowsTaskbar": "Bar follows taskbar order",
     "MonitorItemTip": "Tip: Space in Name/Short hides label. Empty resets. Units support {u}+char.",
-
     "__Comment_Page4__": "--- 4. Thresholds ---",
     "Thresholds": "Thresholds",
     "ThresholdsTips": "⚠️Bar color changes by threshold",
     "AlertTemp": "Temp Alert",
     "AlertThreshold": "Limit",
-
     "GeneralHardware": "Hardware",
     "HardwareLoad": "Load",
     "HardwareTemp": "Temp",
-
     "NetworkDiskSpeed": "I/O Speed",
     "DiskIOSpeed": "Disk I/O",
     "UploadSpeed": "Upload",
     "DownloadSpeed": "Download",
-
     "DailyTraffic": "Data Limit",
-
     "__Comment_Page5__": "--- 5. System ---",
     "SystemHardwar": "System",
-
     "SystemSettings": "General",
     "Language": "Language",
     "AutoStart": "Auto Start",
     "HideTrayIcon": "Hide Tray",
-
     "Calibration": "Calibration",
     "MaxLimits": "Max Value",
     "CalibrationTip": "⚠️Define hardware limits for accurate bars. Empty = Auto-learn.",
-
     "HardwareSettings": "Source",
     "DiskSource": "Disk",
     "NetworkSource": "Network",
@@ -234,7 +221,6 @@
     "ShowAllDevices": "Show all devices",
     "UsedOfMax": "Used / Max",
     "MaxSize": "Max",
-
     "__Comment_Page6__": "--- 6. Plugins (PluginPage) ---",
     "Plugins": "Plugins",
     "PluginDevGuide": "Dev Guide",
@@ -246,5 +232,9 @@
     "PluginTargetTitle": "# Target",
     "PluginAddTarget": "+ Add Target",
     "PluginDeleteConfirm": "Delete this plugin copy?"
+  },
+  "App": {
+    "CrashTitle": "LiteMonitor — Critical Error",
+    "CrashMessage": "A critical error occurred.\nError log saved to: {0}\n\nReason: {1}"
   }
 }

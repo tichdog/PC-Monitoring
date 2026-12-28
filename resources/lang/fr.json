@@ -5,7 +5,6 @@
     "CPU": "💻CPU",
     "GPU": "🎮GPU",
     "HOST": "🖥️Host",
-
     "DISK": "💽Disque",
     "NET": "🌐Réseau",
     "DATA": "📈Données",
@@ -109,7 +108,6 @@
     "HoursLater": "h plus tard",
     "Feedback": "Retour",
     "RestartApp": "Redémarrer",
-
     "__Comment_Page1__": "--- 1. Panneau ---",
     "MainFormSettings": "Panneau P.",
     "HideMainForm": "Cacher",
@@ -134,7 +132,6 @@
     "WebServerPasswordTip": "Vide pour aucun",
     "OpenWeb": "Ouvrir web",
     "WebServerTip": "⚠️Web actif. Accès mobile via LAN 'IP:Port' ou distant 'IPv6:Port'.",
-
     "Appearance": "Apparence",
     "Theme": "Thème",
     "DisplayMode": "Mode",
@@ -145,7 +142,6 @@
     "Opacity": "Opacité",
     "Percent": "Pourcent",
     "UsedSize": "Taille",
-
     "__Comment_Page2__": "--- 2. Barre Tâches ---",
     "TaskbarSettings": "Barre Tâches",
     "TaskbarShow": "Afficher",
@@ -168,7 +164,6 @@
     "TaskbarItemSpacing": "Espace",
     "TaskbarInnerSpacing": "Int.Esp",
     "TaskbarVerticalPadding": "Remplissage",
-
     "TaskbarCustomColors": "Couleurs",
     "TaskbarCustomTip": "⚠️Le fond doit correspondre à la barre.",
     "ScreenColorPicker": "Sélecteur",
@@ -179,7 +174,6 @@
     "ValueWarnColor": "Alerte",
     "ValueCritColor": "Critique",
     "BackgroundColor": "Fond",
-
     "__Comment_Page3__": "--- 3. Éléments ---",
     "MonitorItemDisplay": "Éléments",
     "MonitorItem": "Item",
@@ -192,36 +186,28 @@
     "MainForm": "Panel",
     "OnlyShowEnabled": "Actifs seulement",
     "MonitorItemTip": "Note: Espace ds Nom/Bref cache libellé. Vide réinit. Unités: {u}+car.",
-
     "__Comment_Page4__": "--- 4. Seuils ---",
     "Thresholds": "Seuils",
     "ThresholdsTips": "⚠️Couleur barre selon seuil",
     "AlertTemp": "Alerte Temp",
     "AlertThreshold": "Limite",
-
     "GeneralHardware": "Matériel",
     "HardwareLoad": "Charge",
     "HardwareTemp": "Temp",
-
     "NetworkDiskSpeed": "Vitesse E/S",
     "DiskIOSpeed": "Disque",
     "UploadSpeed": "Envoi",
     "DownloadSpeed": "Reçu",
-
     "DailyTraffic": "Limite Data",
-
     "__Comment_Page5__": "--- 5. Système ---",
     "SystemHardwar": "Système",
-
     "SystemSettings": "Général",
     "Language": "Langue",
     "AutoStart": "Démarrage",
     "HideTrayIcon": "Cacher Tray",
-
     "Calibration": "Calibrage",
     "MaxLimits": "Valeur Max",
     "CalibrationTip": "⚠️Définit le 100% des barres. Vide = Auto.",
-
     "HardwareSettings": "Source",
     "DiskSource": "Disque",
     "NetworkSource": "Réseau",
@@ -235,7 +221,6 @@
     "ShowAllDevices": "Afficher tous les appareils",
     "UsedOfMax": "Utilis? / Max",
     "MaxSize": "Maximum",
-
     "__Comment_Page6__": "--- 6. Plugins (PluginPage) ---",
     "Plugins": "Plugins",
     "PluginDevGuide": "Guide Dév",
@@ -247,5 +232,9 @@
     "PluginTargetTitle": "# Cible",
     "PluginAddTarget": "+ Ajouter Cible",
     "PluginDeleteConfirm": "Supprimer copie ?"
+  },
+  "App": {
+    "CrashTitle": "LiteMonitor — Erreur critique",
+    "CrashMessage": "Une erreur critique s'est produite.\nJournal enregistré dans : {0}\n\nCause : {1}"
   }
 }

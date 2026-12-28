@@ -108,7 +108,6 @@
     "HoursLater": "h después",
     "Feedback": "Comentarios",
     "RestartApp": "Reiniciar App",
-
     "__Comment_Page1__": "--- 1. Panel ---",
     "MainFormSettings": "Panel Principal",
     "HideMainForm": "Ocultar",
@@ -133,7 +132,6 @@
     "WebServerPasswordTip": "Vacío para ninguna",
     "OpenWeb": "Abrir web",
     "WebServerTip": "⚠️Web activa. Acceso móvil vía LAN 'IP:Puerto' o 'IPv6:Puerto'.",
-
     "Appearance": "Apariencia",
     "Theme": "Tema",
     "DisplayMode": "Modo",
@@ -144,7 +142,6 @@
     "Opacity": "Opacidad",
     "Percent": "Porcentaje",
     "UsedSize": "Tamaño",
-
     "__Comment_Page2__": "--- 2. Taskbar ---",
     "TaskbarSettings": "Barra Tareas",
     "TaskbarShow": "Mostrar",
@@ -167,7 +164,6 @@
     "TaskbarItemSpacing": "Espacio",
     "TaskbarInnerSpacing": "Int.Esp",
     "TaskbarVerticalPadding": "Relleno",
-
     "TaskbarCustomColors": "Colores",
     "TaskbarCustomTip": "⚠️El fondo debe coincidir con la barra.",
     "ScreenColorPicker": "Selector color",
@@ -178,7 +174,6 @@
     "ValueWarnColor": "Aviso",
     "ValueCritColor": "Crítico",
     "BackgroundColor": "Fondo",
-
     "__Comment_Page3__": "--- 3. Items ---",
     "MonitorItemDisplay": "Elementos",
     "MonitorItem": "Ítem",
@@ -191,36 +186,28 @@
     "MainForm": "Panel",
     "OnlyShowEnabled": "Solo activados",
     "MonitorItemTip": "Tip: Espacio en Nombre/Corto oculta etiqueta. Vacío restaura. Unidades: {u}+car.",
-
     "__Comment_Page4__": "--- 4. Umbrales ---",
     "Thresholds": "Umbrales",
     "ThresholdsTips": "⚠️Color barra según umbral",
     "AlertTemp": "Alerta Temp",
     "AlertThreshold": "Límite",
-
     "GeneralHardware": "Hardware",
     "HardwareLoad": "Carga",
     "HardwareTemp": "Temp",
-
     "NetworkDiskSpeed": "Velocidad E/S",
     "DiskIOSpeed": "Disco",
     "UploadSpeed": "Subida",
     "DownloadSpeed": "Bajada",
-
     "DailyTraffic": "Límite Datos",
-
     "__Comment_Page5__": "--- 5. Sistema ---",
     "SystemHardwar": "Sistema",
-
     "SystemSettings": "General",
     "Language": "Idioma",
     "AutoStart": "Inicio auto",
     "HideTrayIcon": "Ocultar icono",
-
     "Calibration": "Calibración",
     "MaxLimits": "Máximos",
     "CalibrationTip": "⚠️Define el 100% de las barras. Vacío = Auto.",
-
     "HardwareSettings": "Fuente",
     "DiskSource": "Disco",
     "NetworkSource": "Red",
@@ -234,7 +221,6 @@
     "ShowAllDevices": "Mostrar todos los dispositivos",
     "UsedOfMax": "Usado / M?x",
     "MaxSize": "M?ximo",
-
     "__Comment_Page6__": "--- 6. Plugins (PluginPage) ---",
     "Plugins": "Plugins",
     "PluginDevGuide": "Guía Dev",
@@ -246,5 +232,9 @@
     "PluginTargetTitle": "# Objetivo",
     "PluginAddTarget": "+ Añadir Objetivo",
     "PluginDeleteConfirm": "¿Borrar copia?"
+  },
+  "App": {
+    "CrashTitle": "LiteMonitor — Error crítico",
+    "CrashMessage": "Se produjo un error crítico.\nRegistro guardado en: {0}\n\nMotivo: {1}"
   }
 }
