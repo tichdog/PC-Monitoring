@@ -557,6 +557,7 @@
     "CropToContent": "Обрезать по содержимому",
     "ShowHeader": "Заголовок окна",
     "ShowBorder": "Рамка",
-    "ShowBorderTip": "Показывать рамку карточки"
+    "ShowBorderTip": "Показывать рамку карточки",
+    "ShowWindowBackground": "Фон окна"
   }
 }

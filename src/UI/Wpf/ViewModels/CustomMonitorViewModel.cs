@@ -439,6 +439,7 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
         private Brush _canvasBackgroundBrush = Brushes.Transparent;
         private Brush _canvasHintBrush = Brushes.Gray;
         private Brush _gridBrush = Brushes.Transparent;
+        private bool _canvasBackgroundVisible = true;
 
         public CustomMonitorLayout Layout { get; private set; }
         public ObservableCollection<CustomWidgetViewModel> Widgets { get; } = new();
@@ -1275,10 +1276,18 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
         public void RefreshTheme()
         {
             var style = CurrentPanelStyle();
-            CanvasBackgroundBrush = ThemeWpf.GetBrush(style.Background);
+            CanvasBackgroundBrush = _canvasBackgroundVisible ? ThemeWpf.GetBrush(style.Background) : Brushes.Transparent;
             CanvasHintBrush = ThemeWpf.GetBrush(style.TextGroup);
             GridBrush = CreateGridBrush(style.TextGroup, Math.Max(1, Layout.GridSize));
             foreach (var widget in Widgets) widget.ApplyStyle(style);
+        }
+
+        /// <summary>Shows or hides the solid panel background behind the canvas (transparent monitor mode).</summary>
+        public void SetCanvasBackgroundVisible(bool visible)
+        {
+            if (_canvasBackgroundVisible == visible) return;
+            _canvasBackgroundVisible = visible;
+            RefreshTheme();
         }
 
         private static Brush CreateGridBrush(MediaColor color, int step)

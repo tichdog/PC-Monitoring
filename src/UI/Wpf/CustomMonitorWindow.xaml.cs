@@ -100,6 +100,7 @@ namespace PCMonitoring
             Topmost = _cfg.TopMost;
             _vm.RefreshTheme();
             ApplyHeaderVisibility();
+            ApplyWindowBackground();
             UpdateHeaderResponsiveLayout();
         }
 
@@ -113,6 +114,7 @@ namespace PCMonitoring
             if (!wasVisible) _vm.SetEditMode(editMode);
             else if (editMode) _vm.SetEditMode(true);
             ApplyHeaderVisibility();
+            ApplyWindowBackground();
 
             UpdateWindowSize();
 
@@ -367,6 +369,35 @@ namespace PCMonitoring
             CloseButton.Margin = compactButtons ? new Thickness(4, 0, 0, 0) : new Thickness(6, 0, 0, 0);
         }
 
+        /// <summary>
+        /// In view mode with the window background option disabled, the window frame/canvas background
+        /// becomes fully transparent so widgets float directly on the desktop. Editor stays opaque.
+        /// </summary>
+        private void ApplyWindowBackground()
+        {
+            bool transparent = !_vm.IsEditMode && !_cfg.CustomMonitor.ShowWindowBackground;
+            _vm.SetCanvasBackgroundVisible(!transparent);
+            if (transparent)
+            {
+                RootBorder.Background = Brushes.Transparent;
+                RootBorder.BorderBrush = Brushes.Transparent;
+            }
+            else
+            {
+                RootBorder.SetResourceReference(Border.BackgroundProperty, "AppBackgroundBrush");
+                RootBorder.SetResourceReference(Border.BorderBrushProperty, "BorderBrushLight");
+            }
+        }
+
+        private void SetShowWindowBackground(bool show)
+        {
+            if (_cfg.CustomMonitor.ShowWindowBackground == show) return;
+            _cfg.CustomMonitor.ShowWindowBackground = show;
+            ApplyWindowBackground();
+            if (IsVisible) SaveWindowPosition();
+            else _cfg.Save();
+        }
+
         private void SetShowHeader(bool show)
         {
             if (_cfg.CustomMonitor.ShowHeader == show) return;
@@ -420,6 +451,7 @@ namespace PCMonitoring
             _vm.SetEditMode(edit);
             if (edit) Cursor = Cursors.Arrow;
             ApplyHeaderVisibility();
+            ApplyWindowBackground();
             UpdateWindowSize();
             UpdateLayout();
             UpdateHeaderResponsiveLayout();
@@ -733,6 +765,7 @@ namespace PCMonitoring
         public void RefreshAppearance()
         {
             _vm.RefreshTheme();
+            ApplyWindowBackground();
             _vm.UpdateMetrics();
             _vm.UpdateSpecialWidgets();
         }
@@ -740,6 +773,7 @@ namespace PCMonitoring
         public void RefreshLanguageAndAppearance()
         {
             _vm.RefreshLanguage();
+            ApplyWindowBackground();
             _vm.UpdateMetrics();
             _vm.UpdateSpecialWidgets();
             UpdateHeaderResponsiveLayout();
@@ -906,6 +940,15 @@ namespace PCMonitoring
             };
             headerItem.Click += (_, __) => SetShowHeader(headerItem.IsChecked);
             menu.Items.Add(headerItem);
+
+            var backgroundItem = new MenuItem
+            {
+                Header = T("ShowWindowBackground"),
+                IsCheckable = true,
+                IsChecked = _cfg.CustomMonitor.ShowWindowBackground
+            };
+            backgroundItem.Click += (_, __) => SetShowWindowBackground(backgroundItem.IsChecked);
+            menu.Items.Add(backgroundItem);
 
             menu.Items.Add(new Separator());
             menu.Items.Add(Item(T("Save"), SaveLayoutWithDialog));

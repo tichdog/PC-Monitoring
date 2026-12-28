@@ -17,6 +17,7 @@ namespace PCMonitoring.src.Core
     {
         public bool Visible { get; set; } = false;
         public bool ShowHeader { get; set; } = true;
+        public bool ShowWindowBackground { get; set; } = true;
         public AppPoint Position { get; set; } = new AppPoint(-1, -1);
         public string ScreenDevice { get; set; } = "";
         public CustomMonitorLayout? Layout { get; set; }

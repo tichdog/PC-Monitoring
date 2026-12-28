@@ -557,6 +557,7 @@
     "CropToContent": "Ajuster au contenu",
     "ShowHeader": "En-tête de la fenêtre",
     "ShowBorder": "Bordure",
-    "ShowBorderTip": "Afficher la bordure de la carte"
+    "ShowBorderTip": "Afficher la bordure de la carte",
+    "ShowWindowBackground": "Fond de la fenêtre"
   }
 }

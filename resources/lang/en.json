@@ -557,6 +557,7 @@
     "CropToContent": "Fit to content",
     "ShowHeader": "Window header",
     "ShowBorder": "Border",
-    "ShowBorderTip": "Show card border"
+    "ShowBorderTip": "Show card border",
+    "ShowWindowBackground": "Window background"
   }
 }

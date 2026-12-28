@@ -557,6 +557,7 @@
     "CropToContent": "An Inhalt anpassen",
     "ShowHeader": "Fensterkopfzeile",
     "ShowBorder": "Rahmen",
-    "ShowBorderTip": "Kartenrahmen anzeigen"
+    "ShowBorderTip": "Kartenrahmen anzeigen",
+    "ShowWindowBackground": "Fensterhintergrund"
   }
 }

@@ -358,7 +358,7 @@ internal static class Program
             Check(!string.IsNullOrWhiteSpace(title) && !title.StartsWith("CustomMonitor."), "Нет перевода CustomMonitor.Title для " + lang);
             string menu = LanguageManager.T("Menu.CustomMonitor");
             Check(!string.IsNullOrWhiteSpace(menu) && !menu.StartsWith("Menu."), "Нет перевода Menu.CustomMonitor для " + lang);
-            foreach (string key in new[] { "Configure", "PaletteTitle", "MoveTopLeft", "StyleTile", "SaveError", "CategoryPlugins", "CategoryElements", "FontTitle", "FontValue", "WindowSize", "SizeVertical", "CropToContent", "ShowHeader", "ShowBorder", "ShowBorderTip" })
+            foreach (string key in new[] { "Configure", "PaletteTitle", "MoveTopLeft", "StyleTile", "SaveError", "CategoryPlugins", "CategoryElements", "FontTitle", "FontValue", "WindowSize", "SizeVertical", "CropToContent", "ShowHeader", "ShowBorder", "ShowBorderTip", "ShowWindowBackground" })
             {
                 string v = LanguageManager.T("CustomMonitor." + key);
                 Check(!string.IsNullOrWhiteSpace(v) && !v.StartsWith("CustomMonitor."), $"Нет перевода CustomMonitor.{key} для {lang}");
@@ -467,11 +467,13 @@ internal static class Program
         cfg.CustomMonitor.Position = new AppPoint(12, 34);
         cfg.CustomMonitor.Visible = true;
         cfg.CustomMonitor.ShowHeader = false;
+        cfg.CustomMonitor.ShowWindowBackground = false;
         var clone = cfg.DeepClone();
         Check(clone.CustomMonitor.Visible && clone.CustomMonitor.Position.X == 12 && clone.CustomMonitor.Position.Y == 34 &&
-              !clone.CustomMonitor.ShowHeader,
+              !clone.CustomMonitor.ShowHeader && !clone.CustomMonitor.ShowWindowBackground,
             "Настройки пользовательского монитора должны сериализоваться в Settings");
-        Check(new CustomMonitorSettings().ShowHeader, "Заголовок окна показывается по умолчанию");
+        Check(new CustomMonitorSettings().ShowHeader && new CustomMonitorSettings().ShowWindowBackground,
+            "Заголовок и фон окна показываются по умолчанию");
         Check(clone.CustomMonitor.Layout != null && clone.CustomMonitor.Layout.Widgets.Count == def.Widgets.Count,
             "Макет должен сериализоваться внутри Settings");
 
@@ -540,6 +542,13 @@ internal static class Program
               elements.Items.Any(i => i.Kind == CustomWidgetKinds.Label), "Категория виджетов содержит часы/дату/метку");
         Check(vm.Widgets.All(w => w.Width > 0 && w.Height > 0 && w.X >= 0 && w.Y >= 0 && !string.IsNullOrEmpty(w.ValueText)),
             "Виджеты должны иметь корректную геометрию и значение");
+        Check(vm.CanvasBackgroundBrush is System.Windows.Media.SolidColorBrush initialBg && initialBg.Color.A > 0, "Фон холста включён по умолчанию");
+        vm.SetCanvasBackgroundVisible(false);
+        Check(vm.CanvasBackgroundBrush is System.Windows.Media.SolidColorBrush hiddenBg && hiddenBg.Color.A == 0, "Фон холста можно сделать прозрачным");
+        vm.RefreshTheme();
+        Check(vm.CanvasBackgroundBrush is System.Windows.Media.SolidColorBrush stillHidden && stillHidden.Color.A == 0, "Прозрачный фон сохраняется при смене темы");
+        vm.SetCanvasBackgroundVisible(true);
+        Check(vm.CanvasBackgroundBrush is System.Windows.Media.SolidColorBrush shownBg && shownBg.Color.A > 0, "Фон холста возвращается");
 
         vm.SearchText = "Часы";
         Check(vm.Categories.Count == 1 && vm.Categories[0].Items.Any(i => i.Kind == CustomWidgetKinds.Clock),

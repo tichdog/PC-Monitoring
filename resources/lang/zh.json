@@ -560,6 +560,7 @@
     "CropToContent": "按内容裁剪",
     "ShowHeader": "窗口标题栏",
     "ShowBorder": "边框",
-    "ShowBorderTip": "显示卡片边框"
+    "ShowBorderTip": "显示卡片边框",
+    "ShowWindowBackground": "窗口背景"
   }
 }
