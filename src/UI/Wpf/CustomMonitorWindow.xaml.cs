@@ -1,0 +1,924 @@
+using System;
+using System.Globalization;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Microsoft.Win32;
+using PCMonitoring.src.Core;
+using PCMonitoring.src.UI.Wpf.Services;
+using PCMonitoring.src.UI.Wpf.ViewModels;
+using PCMonitoring.src.UI.Wpf.Win32;
+using static PCMonitoring.src.UI.Wpf.Win32.NativeMethods;
+using Point = System.Windows.Point;
+using MessageBox = System.Windows.MessageBox;
+
+namespace PCMonitoring
+{
+    /// <summary>
+    /// Free-form "My monitor" window: view mode shows the widget canvas, edit mode adds the
+    /// categorized palette, drag &amp; drop, selection inspector and JSON layout save/load.
+    /// Placed in the upper-left corner of the primary display by default and remembers its position.
+    /// </summary>
+    public partial class CustomMonitorWindow : Window
+    {
+        private const double HeaderHeight = 38;
+        private const double PaletteWidth = 276;
+        private const double FrameBorder = 2;
+        private const double EditMinContentHeight = 560;
+        private const string PaletteDataFormat = "PCMonitoring.CustomMonitor.PaletteItem";
+
+        [Flags]
+        private enum ResizeEdges { None = 0, Left = 1, Top = 2, Right = 4, Bottom = 8 }
+
+        private readonly Settings _cfg;
+        private readonly PanelController? _panel;
+        private readonly CustomMonitorViewModel _vm;
+        private readonly DispatcherTimer _clockTimer;
+        private readonly DispatcherTimer _statusTimer;
+
+        private IntPtr _hwnd;
+        private bool _allowClose;
+        private bool _hooked;
+
+        private Point _paletteDragStart;
+        private bool _palettePressed;
+        private CustomPaletteItem? _paletteDragItem;
+
+        private bool _windowResizing;
+        private ResizeEdges _windowResizeEdges = ResizeEdges.None;
+        private NativeMethods.POINT _windowResizeStartCursor;
+        private NativeMethods.RECT _windowResizeStartRect;
+        private double _windowResizeStartCanvasWidth;
+        private double _windowResizeStartCanvasHeight;
+        private bool _windowResizeMoved;
+
+        public CustomMonitorWindow(Settings cfg, PanelController? panel, AppController? app)
+        {
+            _cfg = cfg ?? throw new ArgumentNullException(nameof(cfg));
+            _panel = panel;
+
+            InitializeComponent();
+
+            _vm = new CustomMonitorViewModel(_cfg, _panel);
+            DataContext = _vm;
+
+            _clockTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+            _clockTimer.Tick += (_, __) => _vm.UpdateSpecialWidgets();
+
+            _statusTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+            _statusTimer.Tick += (_, __) =>
+            {
+                _statusTimer.Stop();
+                _vm.StatusMessage = "";
+            };
+
+            SourceInitialized += OnSourceInitialized;
+            Closing += OnClosing;
+            Closed += OnClosed;
+            PreviewKeyDown += OnPreviewKeyDown;
+            PreviewMouseLeftButtonDown += OnWindowPreviewMouseDown;
+            PreviewMouseMove += OnWindowPreviewMouseMove;
+            PreviewMouseLeftButtonUp += OnWindowPreviewMouseUp;
+            LostMouseCapture += OnWindowLostMouseCapture;
+            RootContent.SizeChanged += (_, __) => UpdateRootClip();
+            _vm.CanvasSizeChanged += OnCanvasSizeChanged;
+
+            if (_panel != null)
+            {
+                _panel.AfterTick += OnPanelAfterTick;
+                _hooked = true;
+            }
+
+            Topmost = _cfg.TopMost;
+            _vm.RefreshTheme();
+        }
+
+        internal Canvas WidgetCanvas => DesignCanvas;
+
+        public bool IsEditMode => _vm.IsEditMode;
+
+        public void Open(bool editMode)
+        {
+            bool wasVisible = IsVisible;
+            if (!wasVisible) _vm.SetEditMode(editMode);
+            else if (editMode) _vm.SetEditMode(true);
+
+            UpdateWindowSize();
+
+            if (!wasVisible)
+            {
+                Show();
+                UpdateLayout();
+                ApplyInitialPosition();
+                _clockTimer.Start();
+                _vm.UpdateMetrics();
+                _vm.UpdateSpecialWidgets();
+                RefreshAppearance();
+            }
+            else
+            {
+                UpdateLayout();
+                if (_vm.IsEditMode) EnsureOnScreen();
+                Activate();
+            }
+            Topmost = _cfg.TopMost;
+        }
+
+        public void ForceClose()
+        {
+            _allowClose = true;
+            _clockTimer.Stop();
+            _statusTimer.Stop();
+            Close();
+        }
+
+        // -----------------------------------------------------------------
+        // Placement
+        // -----------------------------------------------------------------
+        private double DpiScale
+        {
+            get
+            {
+                if (_hwnd != IntPtr.Zero)
+                {
+                    try
+                    {
+                        uint dpi = GetDpiForWindow(_hwnd);
+                        if (dpi > 0) return dpi / 96.0;
+                    }
+                    catch { }
+                }
+                try
+                {
+                    uint sysDpi = GetDpiForSystem();
+                    if (sysDpi > 0) return sysDpi / 96.0;
+                }
+                catch { }
+                return 1.0;
+            }
+        }
+
+        private void EnsureHandle()
+        {
+            if (_hwnd != IntPtr.Zero) return;
+            _hwnd = new WindowInteropHelper(this).EnsureHandle();
+        }
+
+        private void GetWindowPixelSize(out int width, out int height)
+        {
+            if (_hwnd != IntPtr.Zero)
+            {
+                var rect = MonitorHelper.GetWindowRect(_hwnd);
+                if (rect.Width > 1 && rect.Height > 1)
+                {
+                    width = rect.Width;
+                    height = rect.Height;
+                    return;
+                }
+            }
+            double dpi = DpiScale;
+            width = Math.Max(1, (int)Math.Ceiling(Width * dpi));
+            height = Math.Max(1, (int)Math.Ceiling(Height * dpi));
+        }
+
+        private void MoveWindowNative(int x, int y)
+        {
+            EnsureHandle();
+            if (_hwnd == IntPtr.Zero) return;
+            SetWindowPos(_hwnd, IntPtr.Zero, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+        }
+
+        private static void ClampToArea(NativeMethods.RECT area, ref int x, ref int y, int width, int height)
+        {
+            if (x < area.Left) x = area.Left;
+            if (y < area.Top) y = area.Top;
+            if (x + width > area.Right) x = area.Right - width;
+            if (y + height > area.Bottom) y = area.Bottom - height;
+            if (x < area.Left) x = area.Left;
+            if (y < area.Top) y = area.Top;
+        }
+
+        private void ApplyInitialPosition()
+        {
+            EnsureHandle();
+            var cm = _cfg.CustomMonitor;
+            GetWindowPixelSize(out int width, out int height);
+
+            if (cm.Position.X >= 0 && cm.Position.Y >= 0)
+            {
+                var monitor = (!string.IsNullOrEmpty(cm.ScreenDevice) ? MonitorHelper.FindByDeviceName(cm.ScreenDevice) : null)
+                              ?? MonitorHelper.GetMonitorFromPoint(new NativeMethods.POINT { X = cm.Position.X + 10, Y = cm.Position.Y + 10 });
+                int x = cm.Position.X;
+                int y = cm.Position.Y;
+                ClampToArea(monitor.WorkArea, ref x, ref y, width, height);
+                MoveWindowNative(x, y);
+                return;
+            }
+
+            // Default location: upper-left corner of the primary display work area.
+            var primary = MonitorHelper.PrimaryMonitor();
+            int margin = (int)Math.Round(16 * DpiScale);
+            int dx = primary.WorkArea.Left + margin;
+            int dy = primary.WorkArea.Top + margin;
+            ClampToArea(primary.WorkArea, ref dx, ref dy, width, height);
+            MoveWindowNative(dx, dy);
+        }
+
+        private void SaveWindowPosition()
+        {
+            if (_hwnd == IntPtr.Zero) return;
+            var rect = MonitorHelper.GetWindowRect(_hwnd);
+            if (rect.Width <= 1 || rect.Height <= 1) return;
+            var monitor = MonitorHelper.GetMonitorFromRect(rect);
+            SaveWindowPosition(monitor.DeviceName, rect.Left, rect.Top);
+        }
+
+        private void SaveWindowPosition(string deviceName, int x, int y)
+        {
+            var cm = _cfg.CustomMonitor;
+            cm.ScreenDevice = deviceName ?? "";
+            cm.Position = new AppPoint(x, y);
+            _cfg.Save();
+        }
+
+        public void EnsureOnScreen()
+        {
+            if (!IsVisible) return;
+            EnsureHandle();
+            if (_hwnd == IntPtr.Zero) return;
+            var rect = MonitorHelper.GetWindowRect(_hwnd);
+            if (rect.Width <= 1 || rect.Height <= 1) return;
+            var monitor = MonitorHelper.GetMonitorFromRect(rect);
+            int x = rect.Left;
+            int y = rect.Top;
+            ClampToArea(monitor.WorkArea, ref x, ref y, rect.Width, rect.Height);
+            if (x != rect.Left || y != rect.Top) MoveWindowNative(x, y);
+        }
+
+        private void MoveToPreset(string preset)
+        {
+            EnsureHandle();
+            var rect = MonitorHelper.GetWindowRect(_hwnd);
+            int width = Math.Max(1, rect.Width);
+            int height = Math.Max(1, rect.Height);
+            var monitor = MonitorHelper.GetMonitorFromRect(rect);
+            var area = monitor.WorkArea;
+            int margin = (int)Math.Round(16 * DpiScale);
+
+            int x = area.Left + margin;
+            int y = area.Top + margin;
+            switch (preset)
+            {
+                case "tr":
+                    x = area.Right - width - margin;
+                    y = area.Top + margin;
+                    break;
+                case "bl":
+                    x = area.Left + margin;
+                    y = area.Bottom - height - margin;
+                    break;
+                case "br":
+                    x = area.Right - width - margin;
+                    y = area.Bottom - height - margin;
+                    break;
+                case "center":
+                    x = area.Left + (area.Width - width) / 2;
+                    y = area.Top + (area.Height - height) / 2;
+                    break;
+            }
+            ClampToArea(area, ref x, ref y, width, height);
+            MoveWindowNative(x, y);
+            SaveWindowPosition(monitor.DeviceName, x, y);
+        }
+
+        private void MoveToMonitor(MonitorInfoData monitor)
+        {
+            EnsureHandle();
+            var rect = MonitorHelper.GetWindowRect(_hwnd);
+            int width = Math.Max(1, rect.Width);
+            int height = Math.Max(1, rect.Height);
+            int margin = (int)Math.Round(16 * DpiScale);
+            int x = monitor.WorkArea.Left + margin;
+            int y = monitor.WorkArea.Top + margin;
+            ClampToArea(monitor.WorkArea, ref x, ref y, width, height);
+            MoveWindowNative(x, y);
+            SaveWindowPosition(monitor.DeviceName, x, y);
+        }
+
+        // -----------------------------------------------------------------
+        // Sizing / appearance / lifecycle
+        // -----------------------------------------------------------------
+        private void UpdateWindowSize()
+        {
+            double canvasW = _vm.Layout.Width;
+            double canvasH = _vm.Layout.Height;
+            if (_vm.IsEditMode)
+            {
+                double workW = SystemParameters.WorkArea.Width;
+                double workH = SystemParameters.WorkArea.Height;
+                double maxCanvasViewport = Math.Max(360, workW - PaletteWidth - 80);
+                double viewportW = Math.Min(canvasW, maxCanvasViewport);
+                double maxContentH = Math.Max(420, workH - HeaderHeight - 60);
+                double contentH = Math.Min(Math.Max(canvasH, EditMinContentHeight), maxContentH);
+
+                double w = PaletteWidth + viewportW + FrameBorder;
+                double h = HeaderHeight + contentH + FrameBorder;
+                if (double.IsNaN(Width) || Math.Abs(Width - w) > 0.1) Width = w;
+                if (double.IsNaN(Height) || Math.Abs(Height - h) > 0.1) Height = h;
+            }
+            else
+            {
+                double w = canvasW + FrameBorder;
+                double h = HeaderHeight + canvasH + FrameBorder;
+                if (double.IsNaN(Width) || Math.Abs(Width - w) > 0.1) Width = w;
+                if (double.IsNaN(Height) || Math.Abs(Height - h) > 0.1) Height = h;
+            }
+        }
+
+        public void SetEditMode(bool edit)
+        {
+            if (_vm.IsEditMode == edit) return;
+            if (_windowResizing) FinishWindowResize();
+            _vm.SetEditMode(edit);
+            if (edit) Cursor = Cursors.Arrow;
+            UpdateWindowSize();
+            UpdateLayout();
+            if (IsVisible) EnsureOnScreen();
+            Activate();
+        }
+
+        // -----------------------------------------------------------------
+        // View-mode window resizing (edges and corners resize the canvas)
+        // -----------------------------------------------------------------
+        private ResizeEdges HitTestResizeEdges(Point p)
+        {
+            if (_vm.IsEditMode) return ResizeEdges.None;
+            const double edge = 7.0;
+            var result = ResizeEdges.None;
+            if (p.X <= edge) result |= ResizeEdges.Left;
+            else if (p.X >= ActualWidth - edge) result |= ResizeEdges.Right;
+            if (p.Y <= edge) result |= ResizeEdges.Top;
+            else if (p.Y >= ActualHeight - edge) result |= ResizeEdges.Bottom;
+            return result;
+        }
+
+        private static Cursor CursorForEdges(ResizeEdges edges)
+        {
+            return edges switch
+            {
+                ResizeEdges.Left or ResizeEdges.Right => Cursors.SizeWE,
+                ResizeEdges.Top or ResizeEdges.Bottom => Cursors.SizeNS,
+                ResizeEdges.Left | ResizeEdges.Top or ResizeEdges.Right | ResizeEdges.Bottom => Cursors.SizeNWSE,
+                ResizeEdges.Right | ResizeEdges.Top or ResizeEdges.Left | ResizeEdges.Bottom => Cursors.SizeNESW,
+                _ => Cursors.Arrow
+            };
+        }
+
+        private void OnWindowPreviewMouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (_vm.IsEditMode || e.ChangedButton != MouseButton.Left) return;
+            var edges = HitTestResizeEdges(e.GetPosition(this));
+            if (edges == ResizeEdges.None) return;
+
+            EnsureHandle();
+            if (_hwnd == IntPtr.Zero) return;
+
+            _windowResizing = true;
+            _windowResizeEdges = edges;
+            _windowResizeMoved = false;
+            _windowResizeStartCursor = MonitorHelper.GetCursorPosition();
+            _windowResizeStartRect = MonitorHelper.GetWindowRect(_hwnd);
+            _windowResizeStartCanvasWidth = _vm.Layout.Width;
+            _windowResizeStartCanvasHeight = _vm.Layout.Height;
+            Cursor = CursorForEdges(edges);
+            CaptureMouse();
+            e.Handled = true;
+        }
+
+        private void OnWindowPreviewMouseMove(object sender, MouseEventArgs e)
+        {
+            if (_windowResizing)
+            {
+                if (e.LeftButton != MouseButtonState.Pressed)
+                {
+                    FinishWindowResize();
+                    return;
+                }
+                ApplyWindowResize();
+                return;
+            }
+
+            if (_vm.IsEditMode) return;
+            if (_mouseCapturedByHeader()) return;
+            Cursor = CursorForEdges(HitTestResizeEdges(e.GetPosition(this)));
+        }
+
+        private bool _mouseCapturedByHeader()
+        {
+            // While the header drag loop (DragMove) runs, don't override its cursor with edge cursors.
+            return Mouse.Captured != null && Mouse.Captured != this;
+        }
+
+        private void OnWindowPreviewMouseUp(object sender, MouseButtonEventArgs e)
+        {
+            if (!_windowResizing) return;
+            FinishWindowResize();
+            e.Handled = true;
+        }
+
+        private void OnWindowLostMouseCapture(object sender, MouseEventArgs e)
+        {
+            if (_windowResizing) FinishWindowResize(releaseCapture: false);
+        }
+
+        private void GetMaxCanvasForCurrentMonitor(out double maxWidth, out double maxHeight)
+        {
+            EnsureHandle();
+            MonitorInfoData monitor;
+            if (_hwnd != IntPtr.Zero)
+            {
+                var rect = MonitorHelper.GetWindowRect(_hwnd);
+                monitor = rect.Width > 1 ? MonitorHelper.GetMonitorFromRect(rect) : MonitorHelper.PrimaryMonitor();
+            }
+            else
+            {
+                monitor = MonitorHelper.PrimaryMonitor();
+            }
+            double dpi = DpiScale;
+            if (dpi <= 0) dpi = 1.0;
+            double areaW = monitor.WorkArea.Width / dpi;
+            double areaH = monitor.WorkArea.Height / dpi;
+
+            maxWidth = Math.Min(CustomMonitorLayoutStore.MaxCanvasWidth,
+                Math.Max(CustomMonitorLayoutStore.MinCanvasWidth, Math.Floor(areaW - FrameBorder)));
+            maxHeight = Math.Min(CustomMonitorLayoutStore.MaxCanvasHeight,
+                Math.Max(CustomMonitorLayoutStore.MinCanvasHeight, Math.Floor(areaH - HeaderHeight - FrameBorder)));
+        }
+
+        private void ApplyWindowResize()
+        {
+            if (_hwnd == IntPtr.Zero) return;
+
+            var cur = MonitorHelper.GetCursorPosition();
+            double dpi = DpiScale;
+            if (dpi <= 0) dpi = 1.0;
+            int dxPx = cur.X - _windowResizeStartCursor.X;
+            int dyPx = cur.Y - _windowResizeStartCursor.Y;
+
+            bool left = (_windowResizeEdges & ResizeEdges.Left) != 0;
+            bool right = (_windowResizeEdges & ResizeEdges.Right) != 0;
+            bool top = (_windowResizeEdges & ResizeEdges.Top) != 0;
+            bool bottom = (_windowResizeEdges & ResizeEdges.Bottom) != 0;
+
+            double newCanvasW = _windowResizeStartCanvasWidth;
+            double newCanvasH = _windowResizeStartCanvasHeight;
+            if (left) newCanvasW = _windowResizeStartCanvasWidth - dxPx / dpi;
+            else if (right) newCanvasW = _windowResizeStartCanvasWidth + dxPx / dpi;
+            if (top) newCanvasH = _windowResizeStartCanvasHeight - dyPx / dpi;
+            else if (bottom) newCanvasH = _windowResizeStartCanvasHeight + dyPx / dpi;
+
+            GetMaxCanvasForCurrentMonitor(out double monitorMaxW, out double monitorMaxH);
+            newCanvasW = Math.Clamp(newCanvasW, CustomMonitorLayoutStore.MinCanvasWidth, monitorMaxW);
+            newCanvasH = Math.Clamp(newCanvasH, CustomMonitorLayoutStore.MinCanvasHeight, monitorMaxH);
+
+            int iw = (int)Math.Round(newCanvasW);
+            int ih = (int)Math.Round(newCanvasH);
+            _windowResizeMoved = true;
+            _vm.SetCanvasSizeLive(iw, ih);
+            UpdateWindowSize();
+            UpdateLayout();
+
+            int expectedW = (int)Math.Round((_vm.Layout.Width + FrameBorder) * dpi);
+            int expectedH = (int)Math.Round((HeaderHeight + _vm.Layout.Height + FrameBorder) * dpi);
+            var nowRect = MonitorHelper.GetWindowRect(_hwnd);
+            int x = nowRect.Left;
+            int y = nowRect.Top;
+            if (left) x = _windowResizeStartRect.Right - expectedW;
+            if (top) y = _windowResizeStartRect.Bottom - expectedH;
+
+            if (left || top)
+            {
+                SetWindowPos(_hwnd, IntPtr.Zero, x, y, expectedW, expectedH, SWP_NOZORDER | SWP_NOACTIVATE);
+            }
+            else if (x != nowRect.Left || y != nowRect.Top)
+            {
+                SetWindowPos(_hwnd, IntPtr.Zero, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+            }
+        }
+
+        private void FinishWindowResize(bool releaseCapture = true)
+        {
+            if (!_windowResizing) return;
+            _windowResizing = false;
+            _windowResizeEdges = ResizeEdges.None;
+            if (releaseCapture && IsMouseCaptured) ReleaseMouseCapture();
+            Cursor = Cursors.Arrow;
+            if (!_windowResizeMoved) return;
+            _windowResizeMoved = false;
+            UpdateWindowSize();
+            UpdateLayout();
+            EnsureOnScreen();
+            SaveWindowPosition();
+        }
+
+        public void ApplySizePreset(int width, int height)
+        {
+            GetMaxCanvasForCurrentMonitor(out double maxW, out double maxH);
+            int targetW = Math.Clamp((int)Math.Round(Math.Min(width, maxW)), (int)CustomMonitorLayoutStore.MinCanvasWidth, (int)CustomMonitorLayoutStore.MaxCanvasWidth);
+            int targetH = Math.Clamp((int)Math.Round(Math.Min(height, maxH)), (int)CustomMonitorLayoutStore.MinCanvasHeight, (int)CustomMonitorLayoutStore.MaxCanvasHeight);
+            _vm.SetCanvasSize(targetW, targetH);
+            UpdateWindowSize();
+            UpdateLayout();
+            if (IsVisible)
+            {
+                EnsureOnScreen();
+                SaveWindowPosition();
+            }
+        }
+
+        private void OnCanvasSizeChanged()
+        {
+            if (!IsVisible) return;
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                UpdateWindowSize();
+                UpdateLayout();
+                EnsureOnScreen();
+            }), DispatcherPriority.Loaded);
+        }
+
+        private void OnSourceInitialized(object? sender, EventArgs e)
+        {
+            _hwnd = new WindowInteropHelper(this).Handle;
+        }
+
+        private void OnClosing(object? sender, System.ComponentModel.CancelEventArgs e)
+        {
+            if (_allowClose) return;
+            e.Cancel = true;
+            _clockTimer.Stop();
+            _statusTimer.Stop();
+            Hide();
+            _cfg.CustomMonitor.Visible = false;
+            _cfg.Save();
+        }
+
+        private void OnClosed(object? sender, EventArgs e)
+        {
+            _clockTimer.Stop();
+            _statusTimer.Stop();
+            if (_hooked && _panel != null)
+            {
+                _panel.AfterTick -= OnPanelAfterTick;
+                _hooked = false;
+            }
+            _vm.CanvasSizeChanged -= OnCanvasSizeChanged;
+        }
+
+        private void UpdateRootClip()
+        {
+            double w = RootContent.ActualWidth;
+            double h = RootContent.ActualHeight;
+            if (w <= 0 || h <= 0)
+            {
+                RootContent.Clip = null;
+                return;
+            }
+            RootContent.Clip = new RectangleGeometry(new Rect(0, 0, w, h), 13, 13);
+        }
+
+        private void OnPanelAfterTick()
+        {
+            if (!IsVisible) return;
+            if (!Dispatcher.CheckAccess())
+            {
+                Dispatcher.BeginInvoke(new Action(() => { if (IsVisible) _vm.UpdateMetrics(); }));
+                return;
+            }
+            _vm.UpdateMetrics();
+        }
+
+        public void RefreshAppearance()
+        {
+            _vm.RefreshTheme();
+            _vm.UpdateMetrics();
+            _vm.UpdateSpecialWidgets();
+        }
+
+        public void RefreshLanguageAndAppearance()
+        {
+            _vm.RefreshLanguage();
+            _vm.UpdateMetrics();
+            _vm.UpdateSpecialWidgets();
+        }
+
+        public void RefreshFromSettings()
+        {
+            _vm.RefreshFromSettings();
+            UpdateWindowSize();
+            if (IsVisible)
+            {
+                UpdateLayout();
+                EnsureOnScreen();
+            }
+        }
+
+        public void SetTopMost(bool topMost) => Topmost = topMost;
+
+        // -----------------------------------------------------------------
+        // Header / buttons / keyboard
+        // -----------------------------------------------------------------
+        private static ButtonBase? FindButtonBase(DependencyObject? source)
+        {
+            while (source != null)
+            {
+                if (source is ButtonBase button) return button;
+                source = source is Visual or System.Windows.Media.Media3D.Visual3D
+                    ? VisualTreeHelper.GetParent(source)
+                    : LogicalTreeHelper.GetParent(source);
+            }
+            return null;
+        }
+
+        private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ChangedButton != MouseButton.Left) return;
+            if (FindButtonBase(e.OriginalSource as DependencyObject) != null) return;
+            try { DragMove(); } catch { }
+            SaveWindowPosition();
+        }
+
+        private void ConfigureButton_Click(object sender, RoutedEventArgs e) => SetEditMode(true);
+        private void DoneButton_Click(object sender, RoutedEventArgs e) => SetEditMode(false);
+        private void SaveButton_Click(object sender, RoutedEventArgs e) => SaveLayoutWithDialog();
+        private void LoadButton_Click(object sender, RoutedEventArgs e) => LoadLayoutWithDialog();
+        private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
+        private void DuplicateButton_Click(object sender, RoutedEventArgs e) => _vm.DuplicateSelected();
+        private void DeleteButton_Click(object sender, RoutedEventArgs e) => _vm.RemoveSelected();
+        private void InspectorTitle_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e) => _vm.CommitChanges();
+
+        private void ClearButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_vm.Widgets.Count == 0) return;
+            if (MessageBox.Show(this,
+                    LanguageManager.T("CustomMonitor.ClearConfirm"),
+                    LanguageManager.T("CustomMonitor.Title"),
+                    MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            _vm.ClearLayout();
+        }
+
+        private void OnPreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (!_vm.IsEditMode) return;
+            if (Keyboard.FocusedElement is TextBoxBase) return;
+
+            if (e.Key == Key.Delete || e.Key == Key.Back)
+            {
+                if (_vm.SelectedWidget != null)
+                {
+                    _vm.RemoveSelected();
+                    e.Handled = true;
+                }
+            }
+            else if (e.Key == Key.Escape)
+            {
+                if (_vm.SelectedWidget != null)
+                {
+                    _vm.SelectWidget(null);
+                    e.Handled = true;
+                }
+                else
+                {
+                    SetEditMode(false);
+                    e.Handled = true;
+                }
+            }
+        }
+
+        private void OptionsButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not FrameworkElement fe) return;
+            var menu = BuildOptionsMenu();
+            menu.PlacementTarget = fe;
+            menu.Placement = PlacementMode.Bottom;
+            menu.IsOpen = true;
+        }
+
+        private ContextMenu BuildOptionsMenu()
+        {
+            static string T(string key) => LanguageManager.T("CustomMonitor." + key);
+            MenuItem Item(string header, Action action)
+            {
+                var mi = new MenuItem { Header = header };
+                mi.Click += (_, __) => action();
+                return mi;
+            }
+
+            var menu = new ContextMenu();
+
+            var moveRoot = new MenuItem { Header = T("Move") };
+            moveRoot.Items.Add(Item(T("MoveTopLeft"), () => MoveToPreset("tl")));
+            moveRoot.Items.Add(Item(T("MoveTopRight"), () => MoveToPreset("tr")));
+            moveRoot.Items.Add(Item(T("MoveBottomLeft"), () => MoveToPreset("bl")));
+            moveRoot.Items.Add(Item(T("MoveBottomRight"), () => MoveToPreset("br")));
+            moveRoot.Items.Add(Item(T("MoveCenter"), () => MoveToPreset("center")));
+            moveRoot.Items.Add(new Separator());
+
+            var monitors = MonitorHelper.GetAllMonitors();
+            for (int i = 0; i < monitors.Count; i++)
+            {
+                var monitor = monitors[i];
+                string display = monitor.DeviceName.Replace(@"\\.\DISPLAY", "").Trim();
+                if (string.IsNullOrEmpty(display)) display = (i + 1).ToString(CultureInfo.InvariantCulture);
+                string name = string.Format(T("DisplayLabel"), i + 1) + " (" + display + ")";
+                if (monitor.IsPrimary) name += " [" + T("DisplayPrimary") + "]";
+                var local = monitor;
+                moveRoot.Items.Add(Item(name, () => MoveToMonitor(local)));
+            }
+            menu.Items.Add(moveRoot);
+
+            var sizeRoot = new MenuItem { Header = T("WindowSize") };
+            sizeRoot.Items.Add(Item(T("SizeDefault"), () => ApplySizePreset(770, 230)));
+            sizeRoot.Items.Add(Item(T("SizeVertical"), () => ApplySizePreset(360, 640)));
+            sizeRoot.Items.Add(Item(T("SizeTall"), () => ApplySizePreset(380, 900)));
+            sizeRoot.Items.Add(Item(T("SizeWide"), () => ApplySizePreset(1000, 320)));
+            sizeRoot.Items.Add(Item(T("SizeSquare"), () => ApplySizePreset(560, 560)));
+            menu.Items.Add(sizeRoot);
+
+            menu.Items.Add(new Separator());
+            menu.Items.Add(Item(T("Save"), SaveLayoutWithDialog));
+            menu.Items.Add(Item(T("Load"), LoadLayoutWithDialog));
+            menu.Items.Add(Item(T("Reset"), ResetLayoutWithConfirm));
+            menu.Items.Add(new Separator());
+            if (!_vm.IsEditMode) menu.Items.Add(Item(T("Configure"), () => SetEditMode(true)));
+            menu.Items.Add(Item(T("Hide"), Close));
+            return menu;
+        }
+
+        // -----------------------------------------------------------------
+        // JSON layouts
+        // -----------------------------------------------------------------
+        private static string GetDefaultLayoutDirectory()
+        {
+            string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            if (!string.IsNullOrEmpty(docs) && Directory.Exists(docs)) return docs;
+            return AppContext.BaseDirectory;
+        }
+
+        private string BuildDefaultLayoutFileName()
+        {
+            string name = (_vm.Layout.Name ?? "").Trim();
+            if (string.IsNullOrEmpty(name)) return "monitor-layout.json";
+            foreach (char c in Path.GetInvalidFileNameChars()) name = name.Replace(c, '_');
+            if (!name.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) name += ".json";
+            return name;
+        }
+
+        private void ShowStatus(string message)
+        {
+            _vm.StatusMessage = message ?? "";
+            _statusTimer.Stop();
+            if (!string.IsNullOrEmpty(_vm.StatusMessage)) _statusTimer.Start();
+        }
+
+        public void SaveLayoutWithDialog()
+        {
+            var dlg = new SaveFileDialog
+            {
+                Title = LanguageManager.T("CustomMonitor.SaveDialogTitle"),
+                Filter = LanguageManager.T("CustomMonitor.JsonFilter"),
+                DefaultExt = ".json",
+                AddExtension = true,
+                FileName = BuildDefaultLayoutFileName(),
+                InitialDirectory = GetDefaultLayoutDirectory()
+            };
+            if (dlg.ShowDialog(this) != true) return;
+            try
+            {
+                _vm.SaveLayoutToFile(dlg.FileName);
+                ShowStatus(LanguageManager.T("CustomMonitor.SavedStatus"));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this,
+                    string.Format(LanguageManager.T("CustomMonitor.SaveError"), ex.Message),
+                    LanguageManager.T("CustomMonitor.Title"), MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        public void LoadLayoutWithDialog()
+        {
+            var dlg = new OpenFileDialog
+            {
+                Title = LanguageManager.T("CustomMonitor.LoadDialogTitle"),
+                Filter = LanguageManager.T("CustomMonitor.JsonFilter"),
+                DefaultExt = ".json",
+                CheckFileExists = true,
+                Multiselect = false,
+                InitialDirectory = GetDefaultLayoutDirectory()
+            };
+            if (dlg.ShowDialog(this) != true) return;
+            try
+            {
+                _vm.LoadLayoutFromFile(dlg.FileName);
+                UpdateWindowSize();
+                UpdateLayout();
+                EnsureOnScreen();
+                ShowStatus(LanguageManager.T("CustomMonitor.LoadedStatus"));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this,
+                    string.Format(LanguageManager.T("CustomMonitor.LoadError"), ex.Message),
+                    LanguageManager.T("CustomMonitor.Title"), MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void ResetLayoutWithConfirm()
+        {
+            if (MessageBox.Show(this,
+                    LanguageManager.T("CustomMonitor.ResetConfirm"),
+                    LanguageManager.T("CustomMonitor.Title"),
+                    MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            _vm.ResetToDefaultLayout();
+            UpdateWindowSize();
+            UpdateLayout();
+            EnsureOnScreen();
+        }
+
+        // -----------------------------------------------------------------
+        // Palette drag & drop and canvas interaction
+        // -----------------------------------------------------------------
+        private void PaletteItem_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (sender is not FrameworkElement fe || fe.DataContext is not CustomPaletteItem item) return;
+            if (e.ClickCount == 2)
+            {
+                _vm.AddWidget(item);
+                e.Handled = true;
+                return;
+            }
+            _paletteDragItem = item;
+            _paletteDragStart = e.GetPosition(this);
+            _palettePressed = true;
+        }
+
+        private void PaletteItem_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (!_palettePressed || _paletteDragItem == null) return;
+            if (e.LeftButton != MouseButtonState.Pressed)
+            {
+                _palettePressed = false;
+                _paletteDragItem = null;
+                return;
+            }
+            Point pos = e.GetPosition(this);
+            if (Math.Abs(pos.X - _paletteDragStart.X) < SystemParameters.MinimumHorizontalDragDistance &&
+                Math.Abs(pos.Y - _paletteDragStart.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+
+            var item = _paletteDragItem;
+            _palettePressed = false;
+            _paletteDragItem = null;
+            var data = new DataObject(PaletteDataFormat, item);
+            DragDrop.DoDragDrop((DependencyObject)sender, data, DragDropEffects.Copy);
+        }
+
+        private void DesignCanvas_DragOver(object sender, DragEventArgs e)
+        {
+            bool canDrop = _vm.IsEditMode && e.Data.GetDataPresent(PaletteDataFormat);
+            e.Effects = canDrop ? DragDropEffects.Copy : DragDropEffects.None;
+            e.Handled = true;
+        }
+
+        private void DesignCanvas_Drop(object sender, DragEventArgs e)
+        {
+            if (!_vm.IsEditMode) return;
+            if (e.Data.GetData(PaletteDataFormat) is not CustomPaletteItem item) return;
+            Point p = e.GetPosition(DesignCanvas);
+            _vm.AddWidget(item, p.X, p.Y);
+            e.Handled = true;
+            DesignCanvas.Focus();
+            Activate();
+        }
+
+        private void DesignCanvas_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (!_vm.IsEditMode) return;
+            _vm.SelectWidget(null);
+            DesignCanvas.Focus();
+        }
+
+        internal void SelectWidgetFromView(CustomWidgetViewModel widget)
+        {
+            _vm.SelectWidget(widget);
+            DesignCanvas.Focus();
+        }
+
+        internal void CommitWidgetEdit() => _vm.CommitChanges();
+    }
+}

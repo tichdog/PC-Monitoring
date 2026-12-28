@@ -33,7 +33,8 @@ namespace PCMonitoring.src.Core.Actions
                 "SessionUploadBytes", "SessionDownloadBytes",
 
 
-                "LastAutoSaveTime", "LastAlertTime"
+                "LastAutoSaveTime", "LastAlertTime",
+                "CustomMonitor"
             };
 
             var props = typeof(Settings).GetProperties(BindingFlags.Public | BindingFlags.Instance);

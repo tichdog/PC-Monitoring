@@ -41,6 +41,7 @@ namespace PCMonitoring.src.UI.Wpf.Services
         private readonly TrayIconService _tray;
         private readonly LiteWebServer _web;
         private TaskbarWindow? _taskbarWindow;
+        private CustomMonitorWindow? _customMonitorWindow;
         private ContextMenu? _openMenu;
         private readonly Dictionary<string, DateTime> _overheatStartTimes = new();
         private CancellationTokenSource? _displayChangeCts;
@@ -90,6 +91,7 @@ namespace PCMonitoring.src.UI.Wpf.Services
 
             Panel.StartTimer();
 
+            if (Cfg.CustomMonitor.Visible) OpenCustomMonitor(editMode: false);
             if (Cfg.ShowTaskbar) ToggleTaskbar(true);
 
             if (Cfg.WebServerEnabled)
@@ -148,6 +150,7 @@ namespace PCMonitoring.src.UI.Wpf.Services
             ApplyWindowAttributes();
 
             Panel.ApplyTheme(Cfg.Skin);
+            _customMonitorWindow?.RefreshLanguageAndAppearance();
             MainWin.ApplyWindowState();
             ReloadTaskbar();
 
@@ -162,6 +165,7 @@ namespace PCMonitoring.src.UI.Wpf.Services
             LanguageManager.Load(Cfg.Language);
             Cfg.SyncToLanguage();
             Panel.ApplyTheme(Cfg.Skin);
+            _customMonitorWindow?.RefreshLanguageAndAppearance();
             ReloadTaskbar();
         }
 
@@ -193,6 +197,7 @@ namespace PCMonitoring.src.UI.Wpf.Services
             }
 
             Panel.ApplyTheme(Cfg.Skin, retainData);
+            _customMonitorWindow?.RefreshAppearance();
             ReloadTaskbar();
 
             if (modeChanged && oldRect.HasValue && MainWin.IsVisible && MainWin.Handle != IntPtr.Zero && oldRect.Value.Width > 0)
@@ -211,6 +216,7 @@ namespace PCMonitoring.src.UI.Wpf.Services
         public void ApplyWindowAttributes()
         {
             MainWin.ApplyWindowState();
+            _customMonitorWindow?.SetTopMost(Cfg.TopMost);
         }
 
         public void ApplyMonitorLayout()
@@ -218,6 +224,7 @@ namespace PCMonitoring.src.UI.Wpf.Services
             HardwareMonitor.Instance?.SyncDeviceMonitorItems();
             HardwareMonitor.Instance?.RefreshHardwareConfig();
             Panel.RebuildLayout();
+            _customMonitorWindow?.RefreshFromSettings();
             ReloadTaskbar();
         }
 
@@ -372,6 +379,37 @@ namespace PCMonitoring.src.UI.Wpf.Services
         }
 
         // -----------------------------------------------------------------
+        // Custom monitor ("My monitor")
+        // -----------------------------------------------------------------
+
+        public bool IsCustomMonitorOpen => _customMonitorWindow != null && _customMonitorWindow.IsVisible;
+
+        public void OpenCustomMonitor(bool editMode = false)
+        {
+            if (_disposed) return;
+            if (_customMonitorWindow == null)
+            {
+                _customMonitorWindow = new CustomMonitorWindow(Cfg, Panel, this);
+                _customMonitorWindow.Closed += (_, __) => _customMonitorWindow = null;
+            }
+            Cfg.CustomMonitor.Visible = true;
+            Cfg.Save();
+            _customMonitorWindow.Open(editMode);
+        }
+
+        public void SaveCustomMonitorLayout()
+        {
+            OpenCustomMonitor(editMode: false);
+            _customMonitorWindow?.SaveLayoutWithDialog();
+        }
+
+        public void LoadCustomMonitorLayout()
+        {
+            OpenCustomMonitor(editMode: false);
+            _customMonitorWindow?.LoadLayoutWithDialog();
+        }
+
+        // -----------------------------------------------------------------
         // Windows and dialogs (legacy WinForms dialogs in this stage)
         // -----------------------------------------------------------------
 
@@ -523,7 +561,9 @@ namespace PCMonitoring.src.UI.Wpf.Services
                 if (t.IsCanceled || _disposed) return;
                 Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
                 {
-                    if (!_disposed) MainWin.RestorePosition();
+                    if (_disposed) return;
+                    MainWin.RestorePosition();
+                    _customMonitorWindow?.EnsureOnScreen();
                 }));
             }, TaskScheduler.Default);
         }
@@ -545,6 +585,15 @@ namespace PCMonitoring.src.UI.Wpf.Services
             try { _web.Stop(); } catch { }
             try { _displayChangeCts?.Cancel(); } catch { }
             try { _openMenu?.SetCurrentValue(ContextMenu.IsOpenProperty, false); } catch { }
+            try
+            {
+                if (_customMonitorWindow != null)
+                {
+                    _customMonitorWindow.ForceClose();
+                    _customMonitorWindow = null;
+                }
+            }
+            catch { }
             try { _tray.Dispose(); } catch { }
             try
             {

@@ -32,6 +32,7 @@ It supports horizontal/vertical display, multiple languages, theme switching, tr
 | **Three-Level Color Alerts** | Bars and values change colors based on thresholds; network/disk have independent logic. |
 | **Multilingual UI** | Supports 7 languages (EN/JA/KO/FR/DE/ES/RU). Switching languages updates UI instantly. |
 | **Show/Hide Metrics** | Toggle CPU/GPU/VRAM/MEM/NET/DISK modules individually. |
+| **My Monitor (layout builder)** | Separate "My Monitor" window: drag elements from categorized palette (CPU, GPU, System, Disk, Network, Traffic, Battery, Summary, Plugins, Widgets) onto a canvas, resize/reorder them, pick style and title, add clock/date/text labels. The window can be freely resized from its edges/corners (including tall vertical layouts) and has ready window-size presets in the menu. Title and value font sizes are configured separately; the progress bar can be turned off or the "Text only" style selected (no card, no bar). Layout is auto-saved in `settings.json` and can be exported/loaded as JSON. Opens in the upper-left corner of the screen by default and remembers its position (including another display). |
 | **Horizontal Mode** | Brand-new two-row layout with per-column dynamic width, smart unit formatting, and automatic panel width calculation. |
 | **Adjustable Panel Width** | Change width from menu; layout refreshes instantly. |
 | **UI Scaling (UIScale)** | Full DPI + user-defined scaling support; fonts and layout resize proportionally. |
@@ -115,6 +116,7 @@ Example:
 | `PreferredNetwork` | Manual NIC selection (empty = auto) |
 | `PreferredDisk` | Manual disk selection (empty = auto) |
 | `Enabled` | Toggles for CPU/GPU/MEM/NET/DISK modules |
+| `CustomMonitor` | "My Monitor" window state: visibility, position, display and layout (`Widgets`) |
 
 ---
 
@@ -135,6 +137,10 @@ Example:
 | `src/System/HardwareMonitor.cs` | Collects CPU/GPU/MEM/NET/DISK data; smart device auto-selection |
 | `src/System/AutoStart.cs` | Manages Windows Task Scheduler startup task |
 | `src/UI/Wpf/AboutWindow.xaml(.cs)` | About dialog |
+| `src/UI/Wpf/CustomMonitorWindow.xaml(.cs)` | "My Monitor" window: canvas, categorized palette, drag & drop, placement and JSON dialogs |
+| `src/UI/Wpf/Views/CustomWidgetView.xaml(.cs)` | Rendering and edit interactions (move/resize) for a single layout element |
+| `src/UI/Wpf/ViewModels/CustomMonitorViewModel.cs` | Element catalog, palette, selection, properties, live values and theme refresh |
+| `src/Core/CustomMonitorLayout.cs` | Layout model, validation/JSON serialization, default layout and categories |
 
 ---
 

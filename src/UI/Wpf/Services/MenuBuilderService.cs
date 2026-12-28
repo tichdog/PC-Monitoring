@@ -240,6 +240,15 @@ namespace PCMonitoring.src.UI.Wpf.Services
             // ----- Monitor items -----
             Add(BuildMonitorMenu(app, isTaskbarMode));
 
+            // ----- Custom monitor ("My monitor") -----
+            var customMonitorRoot = Item(LanguageManager.T("Menu.CustomMonitor"));
+            customMonitorRoot.Items.Add(Item(LanguageManager.T("Menu.CustomMonitorOpen"), _ => app.OpenCustomMonitor(editMode: false)));
+            customMonitorRoot.Items.Add(Item(LanguageManager.T("Menu.CustomMonitorEdit"), _ => app.OpenCustomMonitor(editMode: true)));
+            customMonitorRoot.Items.Add(new Separator());
+            customMonitorRoot.Items.Add(Item(LanguageManager.T("Menu.CustomMonitorSave"), _ => app.SaveCustomMonitorLayout()));
+            customMonitorRoot.Items.Add(Item(LanguageManager.T("Menu.CustomMonitorLoad"), _ => app.LoadCustomMonitorLayout()));
+            Add(customMonitorRoot);
+
             // ----- Themes -----
             var themeRoot = Item(LanguageManager.T("Menu.Theme"));
             themeRoot.Items.Add(Item(LanguageManager.T("Menu.ThemeEditor"), _ => app.OpenThemeEditor()));

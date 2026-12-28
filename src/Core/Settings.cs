@@ -180,6 +180,9 @@ namespace PCMonitoring
         public List<MonitorItemConfig> MonitorItems { get; set; } = new List<MonitorItemConfig>();
         public List<PluginInstanceConfig> PluginInstances { get; set; } = new List<PluginInstanceConfig>();
 
+        // User-configurable "My monitor": layout and window placement.
+        public CustomMonitorSettings CustomMonitor { get; set; } = new CustomMonitorSettings();
+
 
         public struct TBStyle {
             public string Font; public float Size; public bool Bold;

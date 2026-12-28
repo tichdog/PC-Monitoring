@@ -220,6 +220,18 @@ namespace PCMonitoring
 
         public MetricRenderStyle Style { get; set; } = MetricRenderStyle.StandardBar;
 
+        /// <summary>
+        /// Drops cached formatted value/color state so changed units, thresholds or display modes
+        /// are applied on the next GetFormattedText call even if the raw value did not change.
+        /// </summary>
+        public void InvalidateFormatCache()
+        {
+            _cachedDisplayValue = -99999f;
+            _cachedNormalText = "";
+            _cachedHorizontalText = "";
+            _cachedPowerState = (false, false);
+        }
+
         public void TickSmooth(double speed)
         {
             if (!Value.HasValue) return;

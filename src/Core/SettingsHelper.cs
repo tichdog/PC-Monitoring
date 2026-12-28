@@ -32,6 +32,8 @@ namespace PCMonitoring
 
             if (s.GroupAliases == null) s.GroupAliases = new Dictionary<string, string>();
             if (s.HiddenGroupTitles == null) s.HiddenGroupTitles = new List<string>();
+            if (s.CustomMonitor == null) s.CustomMonitor = new CustomMonitorSettings();
+            if (s.CustomMonitor.Layout != null) s.CustomMonitor.Layout = CustomMonitorLayoutStore.Normalize(s.CustomMonitor.Layout);
 
             // 1. Check if new install
             if (s.MonitorItems == null || s.MonitorItems.Count == 0)

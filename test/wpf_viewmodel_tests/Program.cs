@@ -30,6 +30,8 @@ internal static class Program
         Run("Draft-Commit настроек через SettingsChanger.Merge", DraftCommitTest);
         Run("Переключение языков (включая zh/zh-tw) и загрузка JSON-тем", LanguageAndThemesTest);
         Run("Загрузка XAML-экранов и настроек без WinForms", SmokeXamlLoadTest);
+        Run("Пользовательский монитор: макет, JSON, категории и переводы", CustomMonitorLayoutTest);
+        Run("Пользовательский монитор: ViewModel, палитра, drag/resize и файлы", CustomMonitorViewModelTest);
 
         Console.WriteLine($"ViewModel-тесты: пройдено {_passed}, провалено {_failed}.");
         return _failed == 0 ? 0 : 1;
@@ -321,6 +323,15 @@ internal static class Program
         _ = new MainWindow();
         _ = new TooltipWindow();
 
+        var cmVm = new CustomMonitorViewModel(cfg, null);
+        _ = new CustomMonitorWindow(cfg, null, null);
+        var widgetView = new PCMonitoring.src.UI.Wpf.Views.CustomWidgetView { DataContext = cmVm.Widgets[0] };
+        widgetView.Measure(new System.Windows.Size(180, 100));
+        widgetView.Arrange(new System.Windows.Rect(0, 0, 180, 100));
+        widgetView.UpdateLayout();
+        var widgetBitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(180, 100, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        widgetBitmap.Render(widgetView);
+
         // Force WPF OnRender pass for the theme preview / panel surface.
         var preview = new PCMonitoring.src.UI.Wpf.Views.ThemePreviewControl();
         preview.SetTheme(ThemeManager.Current);
@@ -334,5 +345,320 @@ internal static class Program
         {
             tray.Initialize(false);
         }
+    }
+
+    private static void CustomMonitorLayoutTest()
+    {
+        string[] langs = { "ru", "en", "de", "es", "fr", "ja", "ko", "zh", "zh-tw" };
+        foreach (var lang in langs)
+        {
+            LanguageManager.ClearOverrides();
+            LanguageManager.Load(lang);
+            string title = LanguageManager.T("CustomMonitor.Title");
+            Check(!string.IsNullOrWhiteSpace(title) && !title.StartsWith("CustomMonitor."), "Нет перевода CustomMonitor.Title для " + lang);
+            string menu = LanguageManager.T("Menu.CustomMonitor");
+            Check(!string.IsNullOrWhiteSpace(menu) && !menu.StartsWith("Menu."), "Нет перевода Menu.CustomMonitor для " + lang);
+            foreach (string key in new[] { "Configure", "PaletteTitle", "MoveTopLeft", "StyleTile", "SaveError", "CategoryPlugins", "CategoryElements", "FontTitle", "FontValue", "WindowSize", "SizeVertical" })
+            {
+                string v = LanguageManager.T("CustomMonitor." + key);
+                Check(!string.IsNullOrWhiteSpace(v) && !v.StartsWith("CustomMonitor."), $"Нет перевода CustomMonitor.{key} для {lang}");
+            }
+        }
+        LanguageManager.ClearOverrides();
+        LanguageManager.Load("ru");
+
+        var def = CustomMonitorLayoutStore.CreateDefaultLayout();
+        Check(def.Widgets.Count >= 6, "Стандартный макет должен содержать элементы");
+        Check(def.Widgets.All(w => w.X >= 0 && w.Y >= 0 && w.X + w.Width <= def.Width + 0.01 && w.Y + w.Height <= def.Height + 0.01),
+            "Элементы стандартного макета должны помещаться в холст");
+        Check(def.Widgets.Select(w => w.Id).Distinct().Count() == def.Widgets.Count, "ID элементов должны быть уникальными");
+        Check(Math.Abs(def.Width % def.GridSize) < 0.01 && Math.Abs(def.Height % def.GridSize) < 0.01, "Размер холста должен быть кратен сетке");
+        Check(def.Widgets.All(w => Math.Abs(w.X % def.GridSize) < 0.01 && Math.Abs(w.Y % def.GridSize) < 0.01),
+            "Позиции стандартного макета должны быть выровнены по сетке");
+        Check(def.TitleFontSize == CustomMonitorLayoutStore.DefaultTitleFontSize &&
+              def.ValueFontSize == CustomMonitorLayoutStore.DefaultValueFontSize,
+            "Стандартные размеры шрифтов названий и значений должны различаться и быть заданы по умолчанию");
+
+        string json = CustomMonitorLayoutStore.Serialize(def);
+        Check(json.Contains("\"Widgets\""), "JSON макета должен содержать Widgets");
+        var parsed = CustomMonitorLayoutStore.Deserialize(json);
+        Check(parsed.Widgets.Count == def.Widgets.Count, "Количество элементов после JSON roundtrip");
+        for (int i = 0; i < def.Widgets.Count; i++)
+        {
+            var a = def.Widgets[i];
+            var b = parsed.Widgets[i];
+            Check(a.Kind == b.Kind && a.MetricKey == b.MetricKey && a.Style == b.Style, "Тип/ключ/стиль элемента должны сохраняться");
+            Check(Math.Abs(a.X - b.X) < 0.01 && Math.Abs(a.Y - b.Y) < 0.01 &&
+                  Math.Abs(a.Width - b.Width) < 0.01 && Math.Abs(a.Height - b.Height) < 0.01, "Геометрия элемента должна сохраняться");
+        }
+        var defStyled = CustomMonitorLayoutStore.Deserialize(json);
+        Check(Math.Abs(defStyled.TitleFontSize - def.TitleFontSize) < 0.01 &&
+              Math.Abs(defStyled.ValueFontSize - def.ValueFontSize) < 0.01,
+            "Размеры шрифтов названий и значений должны сохраняться в JSON");
+
+        var legacyJson = CustomMonitorLayoutStore.Deserialize("{\"Widgets\":[]}");
+        Check(legacyJson.TitleFontSize == CustomMonitorLayoutStore.DefaultTitleFontSize &&
+              legacyJson.ValueFontSize == CustomMonitorLayoutStore.DefaultValueFontSize,
+            "Старый JSON без размеров шрифтов получает значения по умолчанию");
+
+        var dirty = new CustomMonitorLayout
+        {
+            Width = 10,
+            Height = 99999,
+            GridSize = 1,
+            TitleFontSize = 1,
+            ValueFontSize = 999,
+            Widgets = new List<CustomWidgetConfig>
+            {
+                new() { Id = "", Kind = "metric", MetricKey = "CPU.Load", X = -50, Y = 5000, Width = -3, Height = 99999, Style = "weird" },
+                new() { Id = "empty", Kind = "metric", MetricKey = "", X = 0, Y = 0 },
+                new() { Id = "bad", Kind = "label", MetricKey = "CPU.Temp", Title = null!, X = 9999, Y = -10, Width = 10, Height = 5, Style = "weird" },
+                new() { Id = "bad", Kind = "unknown-kind", MetricKey = "", X = 0, Y = 0 },
+                null!
+            }
+        };
+        var norm = CustomMonitorLayoutStore.Normalize(dirty);
+        Check(norm.Width == CustomMonitorLayoutStore.MinCanvasWidth, "Ширина холста должна ограничиваться минимумом");
+        Check(norm.Height == CustomMonitorLayoutStore.MaxCanvasHeight, "Высота холста должна ограничиваться максимумом");
+        Check(norm.GridSize == (int)CustomMonitorLayoutStore.MinGridSize, "Размер сетки ограничивается");
+        Check(norm.TitleFontSize == CustomMonitorLayoutStore.MinFontSize &&
+              norm.ValueFontSize == CustomMonitorLayoutStore.MaxFontSize,
+            "Размеры шрифтов названий и значений ограничиваются при загрузке");
+        Check(norm.Widgets.Count == 2, "Некорректные элементы без ключа должны отбрасываться");
+        Check(norm.Widgets.All(w => !string.IsNullOrWhiteSpace(w.Id)), "Пустые ID должны генерироваться");
+        Check(norm.Widgets.Select(w => w.Id).Distinct().Count() == 2, "Дубли ID должны устраняться");
+        var first = norm.Widgets[0];
+        Check(first.X >= 0 && first.Y >= 0 && first.X + first.Width <= norm.Width + 0.01 && first.Y + first.Height <= norm.Height + 0.01,
+            "Элемент должен вписываться в холст после Normalize");
+        Check(first.Style == CustomWidgetStyles.Tile, "Неизвестный стиль заменяется на tile");
+        Check(first.Width >= CustomMonitorLayoutStore.GetMinWidth(CustomWidgetKinds.Metric), "Минимальная ширина элемента");
+        var label = norm.Widgets[1];
+        Check(label.Kind == CustomWidgetKinds.Label && label.MetricKey == "" && label.Title == "", "Метка очищается от ключа показателя и null-заголовка");
+        Check(label.Width >= CustomMonitorLayoutStore.GetMinWidth(CustomWidgetKinds.Label) &&
+              label.Height >= CustomMonitorLayoutStore.GetMinHeight(CustomWidgetKinds.Label), "Минимальные размеры метки");
+        Check(label.X + label.Width <= norm.Width + 0.01 && label.Y + label.Height <= norm.Height + 0.01, "Метка вписывается в холст");
+
+        Check(CustomMonitorCatalog.GetCategoryKey(new MonitorItemConfig { Key = "CPU.Load" }) == "CPU", "Категория CPU");
+        Check(CustomMonitorCatalog.GetCategoryKey(new MonitorItemConfig { Key = "MEM.Load" }) == "HOST", "Категория HOST");
+        Check(CustomMonitorCatalog.GetCategoryKey(new MonitorItemConfig { Key = "DASH.HOST" }) == "DASH", "DASH.HOST в категории DASH");
+        Check(CustomMonitorCatalog.GetCategoryKey(new MonitorItemConfig { Key = "DASH.weather-1.temp" }) == CustomMonitorCatalog.CategoryPlugins,
+            "Плагинные DASH-ключи в категории PLUGINS");
+        Check(CustomMonitorCatalog.GetCategoryKey(new MonitorItemConfig { Key = "GPU.gpu-nvidia-0.Load" }) == "GPU", "Устройство GPU в категории GPU");
+        Check(CustomMonitorCatalog.GetCategoryTitle("CPU") == LanguageManager.T("Groups.CPU"), "Локализованное имя категории");
+        Check(CustomMonitorCatalog.GetCategoryTitle(CustomMonitorCatalog.CategoryElements) == LanguageManager.T("CustomMonitor.CategoryElements"),
+            "Категория виджетов");
+
+        var cfg = new Settings();
+        cfg.InitDefaultItems();
+        cfg.CustomMonitor.Layout = def;
+        cfg.CustomMonitor.Position = new AppPoint(12, 34);
+        cfg.CustomMonitor.Visible = true;
+        var clone = cfg.DeepClone();
+        Check(clone.CustomMonitor.Visible && clone.CustomMonitor.Position.X == 12 && clone.CustomMonitor.Position.Y == 34,
+            "Настройки пользовательского монитора должны сериализоваться в Settings");
+        Check(clone.CustomMonitor.Layout != null && clone.CustomMonitor.Layout.Widgets.Count == def.Widgets.Count,
+            "Макет должен сериализоваться внутри Settings");
+
+        string tempDir = Path.Combine(Path.GetTempPath(), "pcmon_cm_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tempDir);
+        try
+        {
+            string file = Path.Combine(tempDir, "layout.json");
+            CustomMonitorLayoutStore.SaveFile(file, def);
+            Check(File.Exists(file), "Файл макета должен создаваться");
+            var loaded = CustomMonitorLayoutStore.LoadFile(file);
+            Check(loaded.Widgets.Count == def.Widgets.Count && loaded.Widgets[0].MetricKey == def.Widgets[0].MetricKey, "Загрузка файла макета");
+
+            bool threw = false;
+            try { CustomMonitorLayoutStore.Deserialize("{ not json"); } catch { threw = true; }
+            Check(threw, "Повреждённый JSON должен отклоняться");
+
+            threw = false;
+            CustomMonitorLayout? cleaned = null;
+            try { cleaned = CustomMonitorLayoutStore.Deserialize("{\"Widgets\":[{\"Kind\":\"metric\",\"MetricKey\":\"\"}]}"); } catch { threw = true; }
+            Check(!threw && cleaned != null && cleaned.Widgets.Count == 0, "Макет с пустым элементом должен загружаться с очисткой");
+
+            threw = false;
+            try { CustomMonitorLayoutStore.LoadFile(Path.Combine(tempDir, "missing.json")); } catch { threw = true; }
+            Check(threw, "Отсутствующий файл макета должен выдавать ошибку");
+        }
+        finally
+        {
+            try { Directory.Delete(tempDir, true); } catch { }
+        }
+    }
+
+    private static void CustomMonitorViewModelTest()
+    {
+        LanguageManager.Load("ru");
+        var cfg = new Settings();
+        cfg.InitDefaultItems();
+        var vm = new CustomMonitorViewModel(cfg, null);
+
+        Check(vm.Widgets.Count == 8, "Стандартный макет должен создать 8 виджетов");
+        Check(ReferenceEquals(vm.Layout, cfg.CustomMonitor.Layout), "Layout должен храниться в настройках");
+        Check(vm.Categories.Any(c => c.Key == "CPU") && vm.Categories.Any(c => c.Key == "GPU") &&
+              vm.Categories.Any(c => c.Key == "HOST") && vm.Categories.Any(c => c.Key == CustomMonitorCatalog.CategoryElements),
+            "Палитра должна содержать категории CPU/GPU/HOST/Виджеты");
+        Check(vm.Categories.Any(c => c.Key == "DASH") && vm.Categories.Any(c => c.Key == "NET") && vm.Categories.Any(c => c.Key == "DATA"),
+            "Палитра должна содержать категории DASH/NET/DATA");
+        var elements = vm.Categories.First(c => c.Key == CustomMonitorCatalog.CategoryElements);
+        Check(elements.Items.Any(i => i.Kind == CustomWidgetKinds.Clock) &&
+              elements.Items.Any(i => i.Kind == CustomWidgetKinds.Date) &&
+              elements.Items.Any(i => i.Kind == CustomWidgetKinds.Label), "Категория виджетов содержит часы/дату/метку");
+        Check(vm.Widgets.All(w => w.Width > 0 && w.Height > 0 && w.X >= 0 && w.Y >= 0 && !string.IsNullOrEmpty(w.ValueText)),
+            "Виджеты должны иметь корректную геометрию и значение");
+
+        vm.SearchText = "Часы";
+        Check(vm.Categories.Count == 1 && vm.Categories[0].Items.Any(i => i.Kind == CustomWidgetKinds.Clock),
+            "Поиск по палитре должен фильтровать категории");
+        vm.SearchText = "";
+        Check(vm.Categories.Count >= 5, "После очистки поиска возвращаются все категории");
+
+        var cpuItem = vm.Categories.First(c => c.Key == "CPU").Items.First(i => i.MetricKey == "CPU.Load");
+        var added = vm.AddWidget(cpuItem, 400, 115);
+        Check(added != null && ReferenceEquals(vm.SelectedWidget, added), "Добавленный виджет должен выделяться");
+        Check(vm.Widgets.Count == 9 && vm.Layout.Widgets.Contains(added!.Config), "Виджет добавляется в Layout");
+        Check(added.X >= 0 && added.X + added.Width <= vm.Layout.Width + 0.01 &&
+              added.Y >= 0 && added.Y + added.Height <= vm.Layout.Height + 0.01, "Добавленный виджет в пределах холста");
+        Check(added.Config.MetricKey == "CPU.Load", "Ключ показателя сохраняется у виджета");
+        Check(vm.TitleFontSize == 12 && vm.ValueFontSize == 24, "Стандартные размеры шрифтов в редакторе");
+        Check(added.TitleFontSize == 12 && added.ValueFontSize == 24, "Плитка использует базовые размеры шрифтов");
+        vm.TitleFontSize = 16;
+        vm.ValueFontSize = 40;
+        Check(vm.TitleFontSize == 16 && vm.ValueFontSize == 40 && vm.Layout.TitleFontSize == 16 && vm.Layout.ValueFontSize == 40,
+            "Размеры шрифтов названий и значений задаются отдельно");
+        Check(added.TitleFontSize == 16 && added.ValueFontSize == 40, "Новые размеры применяются к существующим виджетам");
+
+        added.MoveTo(137, 9999);
+        Check(Math.Abs(added.X - 140) < 0.01, "Перемещение должно привязываться к сетке (137 -> 140)");
+        Check(Math.Abs(added.Y - (vm.Layout.Height - added.Height)) < 0.01, "Перемещение должно ограничиваться холстом");
+        added.MoveTo(-500, -500);
+        Check(added.X == 0 && added.Y == 0, "Отрицательные координаты ограничиваются нулём");
+
+        added.ResizeBy(5000, 5000);
+        Check(added.X + added.Width <= vm.Layout.Width + 0.01 && added.Y + added.Height <= vm.Layout.Height + 0.01,
+            "Размер виджета ограничивается холстом");
+        added.ResizeBy(-5000, -5000);
+        Check(added.Width >= CustomMonitorLayoutStore.GetMinWidth(added.Kind) &&
+              added.Height >= CustomMonitorLayoutStore.GetMinHeight(added.Kind), "Минимальный размер виджета соблюдается");
+
+        added.SelectedStyleIndex = 2;
+        Check(added.SelectedStyleIndex == 2 && added.Config.Style == CustomWidgetStyles.Compact && added.UsesRowLayout,
+            "Стиль виджета переключается");
+        Check(Math.Abs(added.ValueFontSize - 26) < 0.01, "Компактный стиль масштабирует базовый размер значения");
+        added.ShowBar = false;
+        Check(!added.HasBar, "Полосу можно отключить");
+        added.ShowBar = true;
+        Check(added.HasBar, "Полоса возвращается в компактном стиле");
+        added.SelectedStyleIndex = 3;
+        Check(added.SelectedStyleIndex == 3 && added.Config.Style == CustomWidgetStyles.Text &&
+              added.UsesPlainTextLayout && added.UsesRowLayout && !added.HasBar,
+            "Стиль «Только текст» отключает полосу и карточку");
+        Check(Math.Abs(added.ValueFontSize - 26) < 0.01, "Текстовый стиль использует уменьшенный размер значения");
+        added.SelectedStyleIndex = 2;
+        added.Title = "Мой CPU";
+        Check(added.DisplayTitle == "Мой CPU", "Пользовательский заголовок отображается");
+
+        var dup = vm.DuplicateWidget(added);
+        Check(dup != null && vm.Widgets.Count == 10 && dup.Config.Id != added.Config.Id, "Дублирование виджета");
+        vm.RemoveWidget(dup);
+        Check(vm.Widgets.Count == 9 && !vm.Layout.Widgets.Any(w => w.Id == dup!.Config.Id), "Удаление виджета");
+
+        var clock = elements.Items.First(i => i.Kind == CustomWidgetKinds.Clock);
+        var clockVm = vm.AddWidget(clock);
+        Check(clockVm != null && clockVm.IsClock && clockVm.UsesBigLayout, "Виджет часов добавлен");
+        Check(clockVm != null && Math.Abs(clockVm.ValueFontSize - 50) < 0.01, "Часы масштабируют базовый размер значения");
+        vm.UpdateSpecialWidgets();
+        Check(clockVm != null && !string.IsNullOrEmpty(clockVm.ValueText) && clockVm.ValueText.Contains(':'), "Часы показывают время");
+
+        var dateVm = vm.AddWidget(elements.Items.First(i => i.Kind == CustomWidgetKinds.Date));
+        vm.UpdateSpecialWidgets();
+        Check(dateVm != null && dateVm.IsDate && !string.IsNullOrEmpty(dateVm.ValueText), "Виджет даты показывает дату");
+        Check(dateVm != null && Math.Abs(dateVm.ValueFontSize - 32) < 0.01, "Дата использует свой масштаб размера значения");
+
+        var labelVm = vm.AddWidget(elements.Items.First(i => i.Kind == CustomWidgetKinds.Label));
+        Check(labelVm != null && labelVm.IsLabelWidget && labelVm.DisplayTitle == LanguageManager.T("CustomMonitor.DefaultLabelText"),
+            "Текстовая метка получает заголовок по умолчанию");
+        Check(labelVm != null && Math.Abs(labelVm.LabelFontSize - 22.4) < 0.01 && labelVm.TitleFontSize == 16,
+            "Текстовая метка использует размер шрифта названий");
+        labelVm!.Title = "Заголовок секции";
+        Check(labelVm.DisplayTitle == "Заголовок секции", "Текст метки редактируется");
+
+        vm.TitleFontSize = 1;
+        vm.ValueFontSize = 999;
+        Check(vm.TitleFontSize == 8 && vm.ValueFontSize == 72, "Размеры шрифтов ограничиваются допустимым диапазоном");
+        Check(added.TitleFontSize == 8 && Math.Abs(added.ValueFontSize - 46.8) < 0.01, "Ограниченные размеры применяются к виджетам");
+        vm.TitleFontSize = 12;
+        vm.ValueFontSize = 24;
+        Check(vm.TitleFontSize == 12 && vm.ValueFontSize == 24, "Размеры шрифтов можно вернуть к стандартным");
+
+        vm.SetCanvasSize(10, 99999);
+        Check(vm.CanvasWidth == (int)CustomMonitorLayoutStore.MinCanvasWidth, "Ширина холста ограничена минимумом");
+        Check(vm.CanvasHeight == (int)CustomMonitorLayoutStore.MaxCanvasHeight, "Высота холста ограничена максимумом");
+        Check(vm.Widgets.All(w => w.X >= 0 && w.Y >= 0 && w.X + w.Width <= vm.Layout.Width + 0.01 && w.Y + w.Height <= vm.Layout.Height + 0.01),
+            "Виджеты вписываются в новый холст");
+        vm.SetCanvasSize(800, 400);
+        Check(vm.CanvasWidth == 800 && vm.CanvasHeight == 400, "Размер холста задаётся");
+
+        vm.SetEditMode(true);
+        Check(vm.IsEditMode && vm.Widgets.All(w => w.IsEditing) && vm.EmptyHint == LanguageManager.T("CustomMonitor.EmptyEditHint"),
+            "Режим редактирования включается");
+        vm.SelectWidget(added);
+        Check(vm.HasSelection && added.IsSelected, "Выделение виджета");
+        vm.SetEditMode(false);
+        Check(!vm.IsEditMode && vm.SelectedWidget == null && !added.IsSelected && !added.IsEditing,
+            "Выход из режима редактирования снимает выделение");
+
+        var small = new CustomMonitorLayout
+        {
+            Width = 400,
+            Height = 200,
+            TitleFontSize = 18,
+            ValueFontSize = 36,
+            Widgets = new List<CustomWidgetConfig>
+            {
+                new() { Kind = CustomWidgetKinds.Metric, MetricKey = "GPU.Temp", X = 10, Y = 10, Width = 180, Height = 100 }
+            }
+        };
+        bool resized = false;
+        vm.CanvasSizeChanged += () => resized = true;
+        vm.ApplyLayout(small);
+        Check(vm.Widgets.Count == 1 && vm.Widgets[0].MetricKey == "GPU.Temp" && vm.CanvasWidth == 400 && vm.CanvasHeight == 200,
+            "ApplyLayout заменяет макет и размер холста");
+        Check(vm.TitleFontSize == 18 && vm.ValueFontSize == 36 && vm.Widgets[0].TitleFontSize == 18 && vm.Widgets[0].ValueFontSize == 36,
+            "ApplyLayout применяет размеры шрифтов из макета");
+        Check(resized, "ApplyLayout должен уведомлять об изменении размера холста");
+
+        string path = Path.Combine(Path.GetTempPath(), "cm_vm_" + Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            vm.SaveLayoutToFile(path);
+            Check(File.Exists(path), "SaveLayoutToFile создаёт файл");
+            var vm2 = new CustomMonitorViewModel(cfg, null);
+            Check(vm2.Widgets.Count == 1 && vm2.Widgets[0].MetricKey == "GPU.Temp", "Макет сохраняется внутри Settings");
+            Check(vm2.TitleFontSize == 18 && vm2.ValueFontSize == 36, "Размеры шрифтов сохраняются в Settings");
+            vm2.ResetToDefaultLayout();
+            Check(vm2.Widgets.Count == 8 && vm2.TitleFontSize == 12 && vm2.ValueFontSize == 24, "Сброс к стандартному макету");
+            vm2.LoadLayoutFromFile(path);
+            Check(vm2.Widgets.Count == 1 && vm2.Widgets[0].MetricKey == "GPU.Temp", "Загрузка макета из файла");
+            Check(vm2.TitleFontSize == 18 && vm2.ValueFontSize == 36, "Загрузка файла восстанавливает размеры шрифтов");
+        }
+        finally
+        {
+            try { File.Delete(path); } catch { }
+        }
+
+        vm.ClearLayout();
+        Check(vm.Widgets.Count == 0 && vm.Layout.Widgets.Count == 0 && vm.IsEmpty, "Очистка макета");
+        Check(vm.EmptyHint == LanguageManager.T("CustomMonitor.EmptyViewHint"), "Подсказка пустого холста в режиме просмотра");
+
+        LanguageManager.Load("en");
+        vm.RefreshLanguage();
+        Check(vm.UiTitle == "My monitor", "Смена языка обновляет строки окна");
+        Check(vm.Categories.Any(c => c.Title == "Widgets"), "Смена языка обновляет категории палитры");
+        LanguageManager.Load("ru");
+        vm.RefreshLanguage();
+        Check(vm.UiTitle == "Мой монитор", "Русский язык возвращается");
     }
 }
