@@ -6,7 +6,6 @@ using System.IO.Compression;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Forms;
 using LiteMonitor.src.Core;
 using Debug = System.Diagnostics.Debug;
 using LiteMonitor;
@@ -142,7 +141,7 @@ namespace LiteMonitor.src.SystemServices
                         _runtimeLegacyPawnIOPromptShown = true;
                         ShowMessageBox("Обнаружен устаревший драйвер PawnIO. LiteMonitor не будет удалять драйвер во время работы.\nПерезапустите LiteMonitor, чтобы обновление драйвера выполнилось при запуске.",
                             "Требуется перезапуск LiteMonitor",
-                            MessageBoxIcon.Information);
+                            UiMessageKind.Info);
                     }
 
                     if (needFPS && !isFpsValid)
@@ -209,7 +208,7 @@ namespace LiteMonitor.src.SystemServices
             {
                 try { File.Delete(targetPath); } catch { }
                 ShowMessageBox("Проверка загруженного файла не пройдена (неверный размер или формат). Возможно, источник загрузки недоступен.",
-                               "Ошибка проверки", MessageBoxIcon.Error);
+                               "Ошибка проверки", UiMessageKind.Error);
                 return false;
             }
 
@@ -294,7 +293,7 @@ namespace LiteMonitor.src.SystemServices
             catch (Exception ex)
             {
                 ShowMessageBox($"Не удалось распаковать пакет драйверов: {ex.Message}",
-                               "Ошибка распаковки", MessageBoxIcon.Error);
+                               "Ошибка распаковки", UiMessageKind.Error);
                 return false;
             }
         }
@@ -316,7 +315,7 @@ namespace LiteMonitor.src.SystemServices
             if (!IsValidExecutable(setupPath))
             {
                 ShowMessageBox("Проверка установщика PawnIO не пройдена (файл повреждён).",
-                               "Ошибка проверки", MessageBoxIcon.Error);
+                               "Ошибка проверки", UiMessageKind.Error);
                 try { File.Delete(setupPath); } catch { }
                 return false;
             }
@@ -347,7 +346,7 @@ namespace LiteMonitor.src.SystemServices
                 {
                     ShowMessageBox("Не удалось автоматически удалить старый драйвер PawnIO, установка нового драйвера не продолжена.\nПерезагрузите компьютер и снова откройте LiteMonitor.",
                         "Ошибка обновления драйвера",
-                        MessageBoxIcon.Warning);
+                        UiMessageKind.Warning);
                     return false;
                 }
 
@@ -395,7 +394,7 @@ namespace LiteMonitor.src.SystemServices
                 {
                     ShowMessageBox("Обнаружен старый драйвер PawnIO, его нельзя обновить во время работы LiteMonitor.\nПерезапустите LiteMonitor, чтобы драйвер обновился до запуска мониторинга.",
                         "Требуется перезапуск LiteMonitor",
-                        MessageBoxIcon.Warning);
+                        UiMessageKind.Warning);
                 }
 
                 return false;
@@ -408,14 +407,14 @@ namespace LiteMonitor.src.SystemServices
                     _shouldExitAfterDriverOperation = true;
                     ShowMessageBox("Старый драйвер PawnIO удалён, но установка нового драйвера не удалась.\nПерезагрузите компьютер и снова откройте LiteMonitor.",
                         "Обновление драйвера не завершено",
-                        MessageBoxIcon.Warning);
+                        UiMessageKind.Warning);
                     return false;
                 }
 
 
                 string msg = "Не удалось автоматически установить драйвер PawnIO.\nЗапустить ручную установку сейчас?";
 
-                if (MessageBox.Show(msg, "Требуется помощь", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                if (UiDialogs.Confirm(msg, "Требуется помощь"))
                 {
                     DriverOperationResult manualResult = await RunPawnIOInstaller(setupPath, silent: false);
 
@@ -441,7 +440,7 @@ namespace LiteMonitor.src.SystemServices
                     if (manualResult == DriverOperationResult.Success || IsPawnIOReadyAfterInstall())
                     {
                         ShowMessageBox("Драйвер PawnIO установлен. Перезапустите программу.",
-                                       "Успешно", MessageBoxIcon.Information);
+                                       "Успешно", UiMessageKind.Info);
                         try { File.Delete(setupPath); } catch { }
                         _onReloadRequired?.Invoke();
                         return true;
@@ -449,7 +448,7 @@ namespace LiteMonitor.src.SystemServices
                     else
                     {
                         ShowMessageBox("Установка драйвера не обнаружена. Попробуйте перезапустить.",
-                                       "Не завершено", MessageBoxIcon.Warning);
+                                       "Не завершено", UiMessageKind.Warning);
                     }
                 }
 
@@ -461,7 +460,7 @@ namespace LiteMonitor.src.SystemServices
 
                 try { File.Delete(setupPath); } catch { }
                 ShowMessageBox("Драйвер PawnIO успешно установлен!\nВскоре мониторинг температуры CPU и другие данные восстановятся автоматически.",
-                               "Успешно", MessageBoxIcon.Information);
+                               "Успешно", UiMessageKind.Info);
                 _onReloadRequired?.Invoke();
                 return true;
             }
@@ -712,7 +711,7 @@ namespace LiteMonitor.src.SystemServices
         {
             ShowMessageBox(description + ("\nПерезагрузите компьютер и снова откройте LiteMonitor."),
                 "Требуется перезагрузка",
-                MessageBoxIcon.Information);
+                UiMessageKind.Info);
         }
 
         private enum DriverOperationResult
@@ -769,9 +768,9 @@ namespace LiteMonitor.src.SystemServices
             public string? UninstallString { get; }
         }
 
-        private void ShowMessageBox(string msg, string title, MessageBoxIcon icon)
+        private void ShowMessageBox(string msg, string title, UiMessageKind kind)
         {
-            MessageBox.Show(msg, title, MessageBoxButtons.OK, icon);
+            UiDialogs.ShowMessage(msg, title, kind);
         }
 
         /// <summary>
@@ -779,49 +778,7 @@ namespace LiteMonitor.src.SystemServices
         /// </summary>
         private Task<bool> ShowDownloadDialog(DownloadContext context)
         {
-            var tcs = new TaskCompletionSource<bool>();
-
-            void Show()
-            {
-                try
-                {
-                    using var dlg = new DownloadDialog(context, _cfg);
-                    var result = dlg.ShowDialog();
-                    tcs.TrySetResult(result == DialogResult.OK);
-                }
-                catch (Exception ex)
-                {
-                    tcs.TrySetException(ex);
-                }
-            }
-
-
-            if (Application.OpenForms.Count > 0)
-            {
-                var form = Application.OpenForms[0];
-                if (form != null && !form.IsDisposed && form.IsHandleCreated)
-                {
-                    if (form.InvokeRequired) form.Invoke(new Action(Show));
-                    else Show();
-                    return tcs.Task;
-                }
-            }
-
-            if (Thread.CurrentThread.GetApartmentState() == ApartmentState.STA)
-            {
-                Show();
-            }
-            else
-            {
-                var thread = new Thread(() => Show());
-                thread.SetApartmentState(ApartmentState.STA);
-                thread.Start();
-                thread.Join();
-            }
-
-            return tcs.Task;
+            return Task.FromResult(UiDialogs.ShowDownload(context, _cfg));
         }
-
-
     }
 }

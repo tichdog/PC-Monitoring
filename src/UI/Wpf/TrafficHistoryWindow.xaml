@@ -1,0 +1,211 @@
+<Window x:Class="LiteMonitor.TrafficHistoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:LiteMonitor.src.UI.Wpf"
+        xmlns:views="clr-namespace:LiteMonitor.src.UI.Wpf.Views"
+        Title="{loc:Loc Traffic.Title}"
+        Width="860" Height="660" MinWidth="720" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="#202020" Foreground="#E6E6E6"
+        FontFamily="Microsoft YaHei UI" FontSize="12">
+    <Window.Resources>
+        <Style x:Key="DarkCellText" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="8,0" />
+        </Style>
+        <Style x:Key="DarkColHeader" TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#323232" />
+            <Setter Property="Foreground" Value="#DCDCDC" />
+            <Setter Property="FontFamily" Value="Microsoft YaHei UI" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="Padding" Value="8,10" />
+            <Setter Property="BorderBrush" Value="#3C3C3C" />
+            <Setter Property="BorderThickness" Value="0,0,1,1" />
+        </Style>
+        <Style x:Key="PeriodItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="16,6" />
+            <Setter Property="Margin" Value="0,0,4,0" />
+            <Setter Property="Foreground" Value="#A0A0A0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="3" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#2E2E2E" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#007ACC" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="DarkGrid" TargetType="DataGrid">
+            <Setter Property="Background" Value="#262626" />
+            <Setter Property="Foreground" Value="#E6E6E6" />
+            <Setter Property="RowBackground" Value="#262626" />
+            <Setter Property="GridLinesVisibility" Value="Horizontal" />
+            <Setter Property="HorizontalGridLinesBrush" Value="#3C3C3C" />
+            <Setter Property="HeadersVisibility" Value="Column" />
+            <Setter Property="CanUserAddRows" Value="False" />
+            <Setter Property="CanUserDeleteRows" Value="False" />
+            <Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="AutoGenerateColumns" Value="False" />
+            <Setter Property="RowHeight" Value="34" />
+            <Setter Property="FontFamily" Value="Consolas" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="ColumnHeaderStyle" Value="{StaticResource DarkColHeader}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="SelectionUnit" Value="FullRow" />
+            <Setter Property="SelectionMode" Value="Single" />
+            <Setter Property="CanUserSortColumns" Value="True" />
+        </Style>
+        <Style x:Key="BlueText" TargetType="TextBlock" BasedOn="{StaticResource DarkCellText}">
+            <Setter Property="Foreground" Value="#50A0FF" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+        <Style x:Key="GreenText" TargetType="TextBlock" BasedOn="{StaticResource DarkCellText}">
+            <Setter Property="Foreground" Value="#50DC78" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="120" />
+            <RowDefinition Height="56" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="46" />
+        </Grid.RowDefinitions>
+
+        <!-- Dashboard -->
+        <Border Grid.Row="0" Background="#2D2D2D">
+            <Grid Margin="24,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="1" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="{loc:Loc Traffic.CurrentSession}" Foreground="#A0A0A0" />
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <StackPanel Margin="0,0,28,0">
+                            <TextBlock Text="{Binding SessionUp}" Foreground="#50A0FF" FontFamily="Consolas" FontSize="26" FontWeight="Bold" />
+                            <TextBlock Text="{loc:Loc Traffic.Up}" Foreground="#50A0FF" FontSize="11" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="{Binding SessionDown}" Foreground="#50DC78" FontFamily="Consolas" FontSize="26" FontWeight="Bold" />
+                            <TextBlock Text="{loc:Loc Traffic.Down}" Foreground="#50DC78" FontSize="11" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+                <Border Grid.Column="1" Background="#505050" Margin="0,8" />
+                <StackPanel Grid.Column="2" Margin="24,0,0,0">
+                    <TextBlock Text="{loc:Loc Traffic.Today}" Foreground="#A0A0A0" />
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <StackPanel Margin="0,0,28,0">
+                            <TextBlock Text="{Binding TodayUp}" Foreground="#50A0FF" FontFamily="Consolas" FontSize="26" FontWeight="Bold" />
+                            <TextBlock Text="{loc:Loc Traffic.Up}" Foreground="#50A0FF" FontSize="11" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="{Binding TodayDown}" Foreground="#50DC78" FontFamily="Consolas" FontSize="26" FontWeight="Bold" />
+                            <TextBlock Text="{loc:Loc Traffic.Down}" Foreground="#50DC78" FontSize="11" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Toolbar -->
+        <Border Grid.Row="1" Background="#202020">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0">
+                <TextBlock Text="{loc:Loc Traffic.Period}" Foreground="#A0A0A0" VerticalAlignment="Center" Margin="0,0,14,0" />
+                <ListBox ItemsSource="{Binding Periods}" SelectedItem="{Binding SelectedPeriod, Mode=TwoWay}"
+                         Background="Transparent" BorderThickness="0"
+                         ItemContainerStyle="{StaticResource PeriodItemStyle}">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </StackPanel>
+        </Border>
+
+        <!-- Grid -->
+        <DataGrid Grid.Row="2" x:Name="Grid" Style="{StaticResource DarkGrid}"
+                  ItemsSource="{Binding Rows}" Sorting="Grid_Sorting">
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow">
+                    <Setter Property="Background" Value="#262626" />
+                    <Setter Property="Foreground" Value="#E6E6E6" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsOutlier}" Value="True">
+                            <Setter Property="Background" Value="#3A3320" />
+                            <Setter Property="Foreground" Value="#FFD700" />
+                        </DataTrigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Background" Value="#464646" />
+                            <Setter Property="Foreground" Value="White" />
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.RowStyle>
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Header="{loc:Loc Traffic.Date}" SortMemberPath="DateText" Width="*">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding DateText}" Style="{StaticResource DarkCellText}" HorizontalAlignment="Left" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="{loc:Loc Traffic.Up}" SortMemberPath="Upload" Width="*">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding UpText}" Style="{StaticResource BlueText}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="{loc:Loc Traffic.Down}" SortMemberPath="Download" Width="*">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding DownText}" Style="{StaticResource GreenText}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="{loc:Loc Traffic.Total}" SortMemberPath="Total" Width="*">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding TotalText}" Style="{StaticResource DarkCellText}" HorizontalAlignment="Right" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="{loc:Loc Traffic.Share}" SortMemberPath="Total" Width="2*">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <views:TrafficBarControl Total="{Binding Total}" MaxTotal="{Binding MaxTotal}"
+                                                     Upload="{Binding Upload}" Download="{Binding Download}" Height="28" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Footer -->
+        <Border Grid.Row="3" Background="#2D2D2D">
+            <TextBlock Text="{Binding Summary}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                       Margin="0,0,24,0" Foreground="#E6E6E6" FontFamily="Consolas" FontSize="15" FontWeight="Bold" />
+        </Border>
+    </Grid>
+</Window>

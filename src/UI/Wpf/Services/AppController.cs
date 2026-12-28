@@ -379,9 +379,10 @@ namespace LiteMonitor.src.UI.Wpf.Services
         {
             try
             {
-                using var form = new LiteMonitor.src.UI.SettingsForm(Cfg, this);
-                if (!string.IsNullOrEmpty(page)) form.SwitchPage(page);
-                form.ShowDialog();
+                var vm = new SettingsViewModel(Cfg, this);
+                if (!string.IsNullOrEmpty(page)) vm.SelectPage(page);
+                var window = new SettingsWindow(vm);
+                window.ShowDialog();
             }
             catch (Exception ex)
             {
@@ -391,35 +392,27 @@ namespace LiteMonitor.src.UI.Wpf.Services
 
         public void OpenTrafficHistory()
         {
-            foreach (System.Windows.Forms.Form f in System.Windows.Forms.Application.OpenForms)
-            {
-                if (f is TrafficHistoryForm) { f.Activate(); return; }
-            }
-            new TrafficHistoryForm(Cfg).Show();
+            new TrafficHistoryWindow(Cfg).Show();
         }
 
         public void OpenHardwareTrend()
         {
-            foreach (System.Windows.Forms.Form f in System.Windows.Forms.Application.OpenForms)
-            {
-                if (f is HardwareTrendForm) { f.Activate(); return; }
-            }
-            new HardwareTrendForm(Cfg).Show();
+            new HardwareTrendWindow(Cfg).Show();
         }
 
         public void OpenHardwareInfo()
         {
-            new HardwareInfoForm().Show();
+            new HardwareInfoWindow().Show();
         }
 
         public void OpenSpeedTest()
         {
-            new SpeedTestForm().Show();
+            new SpeedTestWindow().Show();
         }
 
         public void OpenThemeEditor()
         {
-            new LiteMonitor.ThemeEditor.ThemeEditorForm().Show();
+            new ThemeEditorWindow().Show();
         }
 
         public void ApplyThemeFromEditor(string themeName)
@@ -431,16 +424,15 @@ namespace LiteMonitor.src.UI.Wpf.Services
 
         public void OpenAbout()
         {
-            using var f = new AboutForm();
-            f.ShowDialog();
+            new AboutWindow().ShowDialog();
         }
 
         public async void OpenCleanMemory()
         {
             try
             {
-                using var form = new CleanMemoryForm();
-                await form.StartCleaningAsync();
+                var window = new CleanMemoryWindow();
+                await window.RunAsync();
             }
             catch { }
         }

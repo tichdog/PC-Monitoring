@@ -1,0 +1,170 @@
+<UserControl x:Class="LiteMonitor.src.UI.Wpf.Views.Settings.TaskbarPageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:LiteMonitor.src.UI.Wpf">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20,16,20,20">
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <Border Style="{StaticResource CardHeaderBorder}">
+                        <TextBlock Text="{loc:Loc Menu.TaskbarSettings}" FontWeight="Bold" />
+                    </Border>
+                    <StackPanel Margin="16,8,16,14">
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.TaskbarShow}" Style="{StaticResource SettingLabel}"/>
+                            <CheckBox Grid.Column="1" Content="{loc:Loc Menu.Enable}" Style="{StaticResource SettingCheck}" IsChecked="{Binding ShowTaskbar}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.TaskbarStyle}" Style="{StaticResource SettingLabel}"/>
+                            <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="200" HorizontalAlignment="Left"
+                                      ItemsSource="{Binding StyleOptions}" SelectedIndex="{Binding SelectedStyleIndex}" IsEnabled="{Binding IsPresetStyleEnabled}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.TaskbarSingleLine}" Style="{StaticResource SettingLabel}"/>
+                            <CheckBox Grid.Column="1" Content="{loc:Loc Menu.Enable}" Style="{StaticResource SettingCheck}" IsChecked="{Binding SingleLine}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.TaskbarHoverShowAll}" Style="{StaticResource SettingLabel}"/>
+                            <CheckBox Grid.Column="1" Content="{loc:Loc Menu.Enable}" Style="{StaticResource SettingCheck}" IsChecked="{Binding HoverShowAll}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.ClickThrough}" Style="{StaticResource SettingLabel}"/>
+                            <CheckBox Grid.Column="1" Content="{loc:Loc Menu.Enable}" Style="{StaticResource SettingCheck}" IsChecked="{Binding ClickThrough}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.TaskbarMonitor}" Style="{StaticResource SettingLabel}"/>
+                            <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="280" HorizontalAlignment="Left"
+                                      ItemsSource="{Binding MonitorOptions}" SelectedIndex="{Binding MonitorIndex}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.DoubleClickAction}" Style="{StaticResource SettingLabel}"/>
+                            <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="240" HorizontalAlignment="Left"
+                                      ItemsSource="{Binding DoubleClickActions}" SelectedIndex="{Binding DoubleClickActionIndex}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.TaskbarAlign}" Style="{StaticResource SettingLabel}"/>
+                            <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="200" HorizontalAlignment="Left"
+                                      ItemsSource="{Binding AlignOptions}" SelectedIndex="{Binding AlignIndex}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.TaskbarOffset}" Style="{StaticResource SettingLabel}"/>
+                            <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="80" HorizontalAlignment="Left" Text="{Binding TaskbarManualOffset}"/>
+                        </Grid>
+                        <TextBlock Text="{loc:Loc Menu.TaskbarAlignTip}" Style="{StaticResource HintText}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <Border Style="{StaticResource CardHeaderBorder}">
+                        <TextBlock Text="{loc:Loc Menu.TaskbarCustomLayout}" FontWeight="Bold" />
+                    </Border>
+                    <StackPanel Margin="16,8,16,14">
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.TaskbarCustomLayout}" Style="{StaticResource SettingLabel}"/>
+                            <CheckBox Grid.Column="1" Content="{loc:Loc Menu.Enable}" Style="{StaticResource SettingCheck}" IsChecked="{Binding CustomLayout}"/>
+                        </Grid>
+                        <StackPanel IsEnabled="{Binding IsCustomLayoutEnabled}">
+                            <Grid Margin="0,5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="{loc:Loc Menu.TaskbarFont}" Style="{StaticResource SettingLabel}"/>
+                                <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="240" HorizontalAlignment="Left"
+                                          ItemsSource="{Binding FontOptions}" SelectedItem="{Binding TaskbarFontFamily}"/>
+                            </Grid>
+                            <Grid Margin="0,5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <Grid Grid.Column="0" />
+                                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                    <TextBlock Text="{loc:Loc Menu.TaskbarFontSize}" Style="{StaticResource SettingLabel}" Margin="0,0,6,0"/>
+                                    <TextBlock Text="pt" Style="{StaticResource SettingLabel}" Foreground="{StaticResource TextSubBrush}"/>
+                                </StackPanel>
+                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="80" HorizontalAlignment="Left" Text="{Binding TaskbarFontSize}"/>
+                            </Grid>
+                            <Grid Margin="0,5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="{loc:Loc Menu.TaskbarFontBold}" Style="{StaticResource SettingLabel}"/>
+                                <CheckBox Grid.Column="1" Content="{loc:Loc Menu.Enable}" Style="{StaticResource SettingCheck}" IsChecked="{Binding TaskbarFontBold}"/>
+                            </Grid>
+                            <Grid Margin="0,5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="{loc:Loc Menu.TaskbarItemSpacing}" Style="{StaticResource SettingLabel}"/>
+                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="80" HorizontalAlignment="Left" Text="{Binding TaskbarItemSpacing}"/>
+                            </Grid>
+                            <Grid Margin="0,5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="{loc:Loc Menu.TaskbarInnerSpacing}" Style="{StaticResource SettingLabel}"/>
+                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="80" HorizontalAlignment="Left" Text="{Binding TaskbarInnerSpacing}"/>
+                            </Grid>
+                            <Grid Margin="0,5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="{loc:Loc Menu.TaskbarVerticalPadding}" Style="{StaticResource SettingLabel}"/>
+                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="80" HorizontalAlignment="Left" Text="{Binding TaskbarVerticalPadding}"/>
+                            </Grid>
+                        </StackPanel>
+                        <TextBlock Text="{loc:Loc Menu.TaskbarCustomLayoutTip}" Style="{StaticResource HintText}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <Border Style="{StaticResource CardHeaderBorder}">
+                        <TextBlock Text="{loc:Loc Menu.TaskbarCustomColors}" FontWeight="Bold" />
+                    </Border>
+                    <StackPanel Margin="16,8,16,14">
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.TaskbarCustomColors}" Style="{StaticResource SettingLabel}"/>
+                            <CheckBox Grid.Column="1" Content="{loc:Loc Menu.Enable}" Style="{StaticResource SettingCheck}" IsChecked="{Binding CustomStyle}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.ScreenColorPicker}" Style="{StaticResource SettingLabel}"/>
+                            <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="80" Text="{Binding ColorBg, UpdateSourceTrigger=PropertyChanged}"/>
+                            <Button Grid.Column="2" Content="🖌" Style="{StaticResource ModernButton}" MinWidth="34" Margin="6,0,0,0" Command="{Binding PickColorCommand}"/>
+                        </Grid>
+                        <StackPanel IsEnabled="{Binding IsCustomStyleEnabled}">
+                            <Grid Margin="0,5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="{loc:Loc Menu.BackgroundColor}" Style="{StaticResource SettingLabel}"/>
+                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="110" HorizontalAlignment="Left" Text="{Binding ColorBg, UpdateSourceTrigger=PropertyChanged}"/>
+                            </Grid>
+                            <Grid Margin="0,5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="{loc:Loc Menu.LabelColor}" Style="{StaticResource SettingLabel}"/>
+                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="110" HorizontalAlignment="Left" Text="{Binding ColorLabel, UpdateSourceTrigger=PropertyChanged}"/>
+                            </Grid>
+                            <Grid Margin="0,5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="{loc:Loc Menu.ValueSafeColor}" Style="{StaticResource SettingLabel}"/>
+                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="110" HorizontalAlignment="Left" Text="{Binding ColorSafe, UpdateSourceTrigger=PropertyChanged}"/>
+                            </Grid>
+                            <Grid Margin="0,5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="{loc:Loc Menu.ValueWarnColor}" Style="{StaticResource SettingLabel}"/>
+                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="110" HorizontalAlignment="Left" Text="{Binding ColorWarn, UpdateSourceTrigger=PropertyChanged}"/>
+                            </Grid>
+                            <Grid Margin="0,5">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="{loc:Loc Menu.ValueCritColor}" Style="{StaticResource SettingLabel}"/>
+                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="110" HorizontalAlignment="Left" Text="{Binding ColorCrit, UpdateSourceTrigger=PropertyChanged}"/>
+                            </Grid>
+                        </StackPanel>
+                        <TextBlock Text="{loc:Loc Menu.TaskbarCustomTip}" Style="{StaticResource HintText}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,166 @@
+<UserControl x:Class="LiteMonitor.src.UI.Wpf.Views.Settings.SystemPageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:LiteMonitor.src.UI.Wpf">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20,16,20,20">
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <Border Style="{StaticResource CardHeaderBorder}">
+                        <TextBlock Text="{loc:Loc Menu.HardwareSettings}" FontWeight="Bold" />
+                    </Border>
+                    <StackPanel Margin="16,8,16,14">
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.UseWinPerCounters}" Style="{StaticResource SettingLabel}"/>
+                            <CheckBox Grid.Column="1" Content="{loc:Loc Menu.Enable}" Style="{StaticResource SettingCheck}" IsChecked="{Binding UseWinPerCounters}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.IgnoreSMBTraffic}" Style="{StaticResource SettingLabel}"/>
+                            <CheckBox Grid.Column="1" Content="{loc:Loc Menu.Enable}" Style="{StaticResource SettingCheck}" IsChecked="{Binding IgnoreSmbTraffic}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.MemoryDisplayMode}" Style="{StaticResource SettingLabel}"/>
+                            <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="220" HorizontalAlignment="Left"
+                                      ItemsSource="{Binding MemoryModeOptions}" SelectedIndex="{Binding MemoryModeIndex}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.Refresh}" Style="{StaticResource SettingLabel}"/>
+                            <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="160" HorizontalAlignment="Left"
+                                      ItemsSource="{Binding RefreshOptions}" SelectedItem="{Binding SelectedRefresh}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.ShowAllDevices}" Style="{StaticResource SettingLabel}"/>
+                            <CheckBox Grid.Column="1" Content="{loc:Loc Menu.Enable}" Style="{StaticResource SettingCheck}" IsChecked="{Binding ShowAllDevices}"/>
+                        </Grid>
+                        <TextBlock Text="{loc:Loc Menu.UseWinPerCountersTip}" Style="{StaticResource HintText}"/>
+
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.DiskSource}" Style="{StaticResource SettingLabel}"/>
+                            <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="280" HorizontalAlignment="Left"
+                                      ItemsSource="{Binding DiskOptions}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding DiskValue, Mode=TwoWay}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.NetworkSource}" Style="{StaticResource SettingLabel}"/>
+                            <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="280" HorizontalAlignment="Left"
+                                      ItemsSource="{Binding NetworkOptions}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding NetworkValue, Mode=TwoWay}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.GpuSource}" Style="{StaticResource SettingLabel}"/>
+                            <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="280" HorizontalAlignment="Left"
+                                      ItemsSource="{Binding GpuOptions}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding GpuValue, Mode=TwoWay}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Items.MOBO.Temp}" Style="{StaticResource SettingLabel}"/>
+                            <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="280" HorizontalAlignment="Left"
+                                      ItemsSource="{Binding MoboOptions}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding MoboValue, Mode=TwoWay}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Items.CPU.Fan}" Style="{StaticResource SettingLabel}"/>
+                            <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="280" HorizontalAlignment="Left"
+                                      ItemsSource="{Binding FanCpuOptions}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding FanCpuValue, Mode=TwoWay}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Items.CPU.Pump}" Style="{StaticResource SettingLabel}"/>
+                            <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="280" HorizontalAlignment="Left"
+                                      ItemsSource="{Binding FanPumpOptions}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding FanPumpValue, Mode=TwoWay}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Items.CASE.Fan}" Style="{StaticResource SettingLabel}"/>
+                            <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="280" HorizontalAlignment="Left"
+                                      ItemsSource="{Binding FanCaseOptions}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding FanCaseValue, Mode=TwoWay}"/>
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <Border Style="{StaticResource CardHeaderBorder}">
+                        <TextBlock Text="{loc:Loc Menu.Calibration}" FontWeight="Bold" />
+                    </Border>
+                    <StackPanel Margin="16,8,16,14">
+                        <TextBlock Text="{loc:Loc Menu.CalibrationTip}" Style="{StaticResource HintText}"/>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Items.CPU.Power}" Style="{StaticResource SettingLabel}"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal"><TextBox Style="{StaticResource InputBox}" Width="90" Text="{Binding CpuPowerMax}"/><TextBlock Text="W" Style="{StaticResource SettingLabel}" Margin="6,0,0,0"/></StackPanel>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Items.CPU.Clock}" Style="{StaticResource SettingLabel}"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal"><TextBox Style="{StaticResource InputBox}" Width="90" Text="{Binding CpuClockMax}"/><TextBlock Text="MHz" Style="{StaticResource SettingLabel}" Margin="6,0,0,0"/></StackPanel>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Items.GPU.Power}" Style="{StaticResource SettingLabel}"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal"><TextBox Style="{StaticResource InputBox}" Width="90" Text="{Binding GpuPowerMax}"/><TextBlock Text="W" Style="{StaticResource SettingLabel}" Margin="6,0,0,0"/></StackPanel>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Items.GPU.Clock}" Style="{StaticResource SettingLabel}"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal"><TextBox Style="{StaticResource InputBox}" Width="90" Text="{Binding GpuClockMax}"/><TextBlock Text="MHz" Style="{StaticResource SettingLabel}" Margin="6,0,0,0"/></StackPanel>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Items.CPU.Fan}" Style="{StaticResource SettingLabel}"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal"><TextBox Style="{StaticResource InputBox}" Width="90" Text="{Binding CpuFanMax}"/><TextBlock Text="RPM" Style="{StaticResource SettingLabel}" Margin="6,0,0,0"/></StackPanel>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Items.CPU.Pump}" Style="{StaticResource SettingLabel}"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal"><TextBox Style="{StaticResource InputBox}" Width="90" Text="{Binding CpuPumpMax}"/><TextBlock Text="RPM" Style="{StaticResource SettingLabel}" Margin="6,0,0,0"/></StackPanel>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Items.GPU.Fan}" Style="{StaticResource SettingLabel}"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal"><TextBox Style="{StaticResource InputBox}" Width="90" Text="{Binding GpuFanMax}"/><TextBlock Text="RPM" Style="{StaticResource SettingLabel}" Margin="6,0,0,0"/></StackPanel>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Items.CASE.Fan}" Style="{StaticResource SettingLabel}"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal"><TextBox Style="{StaticResource InputBox}" Width="90" Text="{Binding CaseFanMax}"/><TextBlock Text="RPM" Style="{StaticResource SettingLabel}" Margin="6,0,0,0"/></StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <Border Style="{StaticResource CardHeaderBorder}">
+                        <TextBlock Text="{loc:Loc Menu.SystemSettings}" FontWeight="Bold" />
+                    </Border>
+                    <StackPanel Margin="16,8,16,14">
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.Language}" Style="{StaticResource SettingLabel}"/>
+                            <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="180" HorizontalAlignment="Left"
+                                      ItemsSource="{Binding LanguageOptions}" SelectedItem="{Binding SelectedLanguage}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.AutoStart}" Style="{StaticResource SettingLabel}"/>
+                            <CheckBox Grid.Column="1" Content="{loc:Loc Menu.Enable}" Style="{StaticResource SettingCheck}" IsChecked="{Binding AutoStart}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.HideTrayIcon}" Style="{StaticResource SettingLabel}"/>
+                            <CheckBox Grid.Column="1" Content="{loc:Loc Menu.Enable}" Style="{StaticResource SettingCheck}" IsChecked="{Binding HideTrayIcon}"/>
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

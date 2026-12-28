@@ -191,6 +191,7 @@ namespace LiteMonitor.src.UI.Wpf.Services
         }
 
         public static SolidColorBrush GetBrush(string? hex) => GetBrush(FromHex(hex));
+        public static SolidColorBrush GetBrush(System.Drawing.Color color) => GetBrush(ToMedia(color));
 
         public static Typeface GetTypeface(string family, bool bold)
         {

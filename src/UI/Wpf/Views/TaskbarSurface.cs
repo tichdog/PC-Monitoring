@@ -7,6 +7,7 @@ using LiteMonitor.src.UI.Wpf.Services;
 using LiteMonitor.src.UI.Wpf.ViewModels;
 using MediaColor = System.Windows.Media.Color;
 using Point = System.Windows.Point;
+using AppSettings = LiteMonitor.Settings;
 
 namespace LiteMonitor.src.UI.Wpf.Views
 {
@@ -19,7 +20,7 @@ namespace LiteMonitor.src.UI.Wpf.Views
         public MediaColor WarnColor { get; init; }
         public MediaColor CritColor { get; init; }
 
-        public static TaskbarPaintStyle Create(Settings cfg, double userScale)
+        public static TaskbarPaintStyle Create(AppSettings cfg, double userScale)
         {
             var s = cfg.GetStyle();
             double sizeDip = Math.Max(6.0, s.Size * 96.0 / 72.0 * userScale);

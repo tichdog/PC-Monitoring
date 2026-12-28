@@ -1,0 +1,165 @@
+<UserControl x:Class="LiteMonitor.src.UI.Wpf.Views.Settings.MainPanelPageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:LiteMonitor.src.UI.Wpf">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20,16,20,20">
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <Border Style="{StaticResource CardHeaderBorder}">
+                        <TextBlock Text="{loc:Loc Menu.MainFormSettings}" FontWeight="Bold" />
+                    </Border>
+                    <StackPanel Margin="16,8,16,14">
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.HideMainForm}" Style="{StaticResource SettingLabel}"/>
+                            <CheckBox Grid.Column="1" Content="{loc:Loc Menu.Enable}" Style="{StaticResource SettingCheck}" IsChecked="{Binding HideMainForm}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.TopMost}" Style="{StaticResource SettingLabel}"/>
+                            <CheckBox Grid.Column="1" Content="{loc:Loc Menu.Enable}" Style="{StaticResource SettingCheck}" IsChecked="{Binding TopMost}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.ClampToScreen}" Style="{StaticResource SettingLabel}"/>
+                            <CheckBox Grid.Column="1" Content="{loc:Loc Menu.Enable}" Style="{StaticResource SettingCheck}" IsChecked="{Binding ClampToScreen}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.AutoHide}" Style="{StaticResource SettingLabel}"/>
+                            <CheckBox Grid.Column="1" Content="{loc:Loc Menu.Enable}" Style="{StaticResource SettingCheck}" IsChecked="{Binding AutoHide}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.ClickThrough}" Style="{StaticResource SettingLabel}"/>
+                            <CheckBox Grid.Column="1" Content="{loc:Loc Menu.Enable}" Style="{StaticResource SettingCheck}" IsChecked="{Binding ClickThrough}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.DoubleClickAction}" Style="{StaticResource SettingLabel}"/>
+                            <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="240" HorizontalAlignment="Left"
+                                      ItemsSource="{Binding DoubleClickActions}" SelectedIndex="{Binding DoubleClickActionIndex}"/>
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <Border Style="{StaticResource CardHeaderBorder}">
+                        <TextBlock Text="{loc:Loc Menu.Appearance}" FontWeight="Bold" />
+                    </Border>
+                    <StackPanel Margin="16,8,16,14">
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.Theme}" Style="{StaticResource SettingLabel}"/>
+                            <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="240" HorizontalAlignment="Left"
+                                      ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.DisplayMode}" Style="{StaticResource SettingLabel}"/>
+                            <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="240" HorizontalAlignment="Left"
+                                      SelectedIndex="{Binding DisplayModeIndex}">
+                                <ComboBoxItem Content="{loc:Loc Menu.Vertical}"/>
+                                <ComboBoxItem Content="{loc:Loc Menu.Horizontal}"/>
+                            </ComboBox>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.Width}" Style="{StaticResource SettingLabel}"/>
+                            <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="240" HorizontalAlignment="Left"
+                                      ItemsSource="{Binding WidthOptions}" SelectedItem="{Binding SelectedWidth}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.Opacity}" Style="{StaticResource SettingLabel}"/>
+                            <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="240" HorizontalAlignment="Left"
+                                      ItemsSource="{Binding OpacityOptions}" SelectedItem="{Binding SelectedOpacity}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.Scale}" Style="{StaticResource SettingLabel}"/>
+                            <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="240" HorizontalAlignment="Left"
+                                      ItemsSource="{Binding ScaleOptions}" SelectedItem="{Binding SelectedScale}"/>
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <Border Style="{StaticResource CardHeaderBorder}">
+                        <TextBlock Text="{loc:Loc Menu.Horizontal}" FontWeight="Bold" />
+                    </Border>
+                    <StackPanel Margin="16,8,16,14">
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.HorizontalFollowsTaskbar}" Style="{StaticResource SettingLabel}"/>
+                            <CheckBox Grid.Column="1" Content="{loc:Loc Menu.Enable}" Style="{StaticResource SettingCheck}" IsChecked="{Binding HorizontalFollowsTaskbar}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.TaskbarSingleLine}" Style="{StaticResource SettingLabel}"/>
+                            <CheckBox Grid.Column="1" Content="{loc:Loc Menu.Enable}" Style="{StaticResource SettingCheck}" IsChecked="{Binding HorizontalSingleLine}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                <TextBlock Text="{loc:Loc Menu.TaskbarItemSpacing}" Style="{StaticResource SettingLabel}" Margin="0,0,6,0"/>
+                                <TextBlock Text="px" Style="{StaticResource SettingLabel}" Foreground="{StaticResource TextSubBrush}"/>
+                            </StackPanel>
+                            <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="80" HorizontalAlignment="Left" Text="{Binding HorizontalItemSpacing}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                <TextBlock Text="{loc:Loc Menu.TaskbarInnerSpacing}" Style="{StaticResource SettingLabel}" Margin="0,0,6,0"/>
+                                <TextBlock Text="px" Style="{StaticResource SettingLabel}" Foreground="{StaticResource TextSubBrush}"/>
+                            </StackPanel>
+                            <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="80" HorizontalAlignment="Left" Text="{Binding HorizontalInnerSpacing}"/>
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <Border Style="{StaticResource CardHeaderBorder}">
+                        <TextBlock Text="{loc:Loc Menu.WebServer}" FontWeight="Bold" />
+                    </Border>
+                    <StackPanel Margin="16,8,16,14">
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.WebServerTip}" Style="{StaticResource SettingLabel}" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                            <Button Grid.Column="1" Content="{loc:Loc Menu.OpenWeb}" Style="{StaticResource ModernButton}" Command="{Binding OpenWebCommand}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.WebServer}" Style="{StaticResource SettingLabel}"/>
+                            <CheckBox Grid.Column="1" Content="{loc:Loc Menu.Enable}" Style="{StaticResource SettingCheck}" IsChecked="{Binding WebServerEnabled}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.WebServerPort}" Style="{StaticResource SettingLabel}"/>
+                            <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="80" HorizontalAlignment="Left" Text="{Binding WebServerPort}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="{loc:Loc Menu.WebServerPassword}" Style="{StaticResource SettingLabel}"/>
+                            <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="200" HorizontalAlignment="Left"
+                                     Text="{Binding WebServerPassword, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="{loc:Loc Menu.WebServerPasswordTip}"/>
+                        </Grid>
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="API (JSON): http://&lt;IP&gt;:&lt;Port&gt;/api/snapshot?pwd=123456" Style="{StaticResource HintText}" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Content="{loc:Loc Dialog.FirewallHelpLink}" Style="{StaticResource LinkButton}" Command="{Binding FirewallHelpCommand}"/>
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

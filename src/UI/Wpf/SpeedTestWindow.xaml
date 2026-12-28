@@ -1,0 +1,27 @@
+<Window x:Class="LiteMonitor.SpeedTestWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:LiteMonitor.src.UI.Wpf"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Width="420" Height="290"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Microsoft YaHei UI"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown">
+    <Border x:Name="RootBorder" CornerRadius="10">
+        <StackPanel Margin="0,24,0,20">
+            <TextBlock x:Name="TitleText" Text="{Binding Status}" HorizontalAlignment="Center" FontSize="17" FontWeight="Bold" />
+            <TextBlock x:Name="LocalSpeedText" Text="{Binding LocalSpeed}" HorizontalAlignment="Center" FontSize="25" FontWeight="Bold" Margin="0,18,0,0" />
+            <TextBlock x:Name="SpeedLineText" Text="{Binding SpeedLine}" HorizontalAlignment="Center" FontSize="13" FontWeight="Bold" Margin="0,14,0,0" />
+            <ProgressBar x:Name="Bar" Minimum="0" Maximum="100" Value="{Binding Progress}" Height="16" Margin="42,22,42,0" BorderThickness="1" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,24,0,0">
+                <Button Content="{loc:Loc SpeedTest.Retry}" Style="{StaticResource ModernButton}" Width="94" IsEnabled="{Binding CanRetry}" Click="Retry_Click" />
+                <Button Content="{loc:Loc SpeedTest.Exit}" Style="{StaticResource ModernButton}" Width="94" Click="Close_Click" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

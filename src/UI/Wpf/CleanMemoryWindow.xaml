@@ -1,0 +1,24 @@
+<Window x:Class="LiteMonitor.CleanMemoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:LiteMonitor.src.UI.Wpf"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Width="260" Height="160"
+        WindowStartupLocation="CenterScreen"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown"
+        FontFamily="Microsoft YaHei UI">
+    <Border x:Name="RootBorder" CornerRadius="10" BorderBrush="#40808080" BorderThickness="1">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Stretch" Margin="20,0">
+            <TextBlock x:Name="TitleText" HorizontalAlignment="Center" FontSize="15" FontWeight="Bold" Margin="0,0,0,12" />
+            <TextBlock x:Name="PercentText" Text="0%" HorizontalAlignment="Center" FontSize="34" FontWeight="Bold" Margin="0,0,0,14" />
+            <Border x:Name="Track" Height="7" CornerRadius="3.5">
+                <Border x:Name="Fill" Height="7" CornerRadius="3.5" HorizontalAlignment="Left" Width="0" />
+            </Border>
+        </StackPanel>
+    </Border>
+</Window>

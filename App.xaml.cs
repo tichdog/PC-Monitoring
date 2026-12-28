@@ -38,6 +38,30 @@ namespace LiteMonitor
                 EnsureLanguage(cfg);
                 LanguageManager.Load(cfg.Language);
 
+                UiDialogs.ShowMessageHandler = (text, title, kind) =>
+                {
+                    RunOnUi(() => MessageBox.Show(text, title, MessageBoxButton.OK, kind switch
+                    {
+                        UiMessageKind.Warning => MessageBoxImage.Warning,
+                        UiMessageKind.Error => MessageBoxImage.Error,
+                        UiMessageKind.Question => MessageBoxImage.Question,
+                        _ => MessageBoxImage.Information
+                    }));
+                };
+                UiDialogs.ConfirmHandler = (text, title) =>
+                {
+                    return RunOnUiResult(() => MessageBox.Show(text, title, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes);
+                };
+                UiDialogs.ShowDownloadHandler = (context, settings) =>
+                {
+                    return RunOnUiResult(() =>
+                    {
+                        var window = new DownloadWindow(context, settings);
+                        window.ShowDialog();
+                        return window.Success;
+                    });
+                };
+
                 if (!DriverInstaller.CheckPawnIOBeforeHardware(cfg))
                 {
                     Shutdown(0);
@@ -113,6 +137,20 @@ namespace LiteMonitor
                 }
             }
             return _singleInstance;
+        }
+
+        private static void RunOnUi(Action action)
+        {
+            var dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher == null || dispatcher.CheckAccess()) action();
+            else dispatcher.Invoke(action);
+        }
+
+        private static T RunOnUiResult<T>(Func<T> func)
+        {
+            var dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher == null || dispatcher.CheckAccess()) return func();
+            return dispatcher.Invoke(func);
         }
 
         private static void EnsureLanguage(Settings cfg)
