@@ -73,6 +73,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
 
     public sealed class HorizontalLayoutResult
     {
+        public PanelStyle Style { get; init; } = null!;
         public double Width { get; init; }
         public double Height { get; init; }
         public double RowHeight { get; init; }
@@ -333,8 +334,26 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
         {
             double pad = style.Padding;
             double padV = pad / 2;
-            double rowH = Math.Max(measurer.LineHeight(style.ItemFont), measurer.LineHeight(style.ValueFont));
-            return BuildHorizontalCore(cols, style, measurer, singleLine, false, rowH, pad, padV, itemGap, innerSpacing, targetWidthDip, 0, 0, targetHeightDip);
+            int rows = singleLine ? 1 : 2;
+            double baseRowH = Math.Max(measurer.LineHeight(style.ItemFont), measurer.LineHeight(style.ValueFont));
+            var effectiveStyle = style;
+            double rowH = baseRowH;
+
+            if (targetHeightDip > 0)
+            {
+                double naturalHeight = padV * 2 + rows * baseRowH;
+                double usable = Math.Max(1, targetHeightDip - padV * 2);
+                double factor = usable / (rows * baseRowH);
+                if (factor < 0.35) factor = 0.35;
+                if (factor > 6.0) factor = 6.0;
+                if (Math.Abs(factor - 1.0) > 0.02)
+                {
+                    effectiveStyle = style.WithScaledFonts(factor);
+                    rowH = Math.Max(measurer.LineHeight(effectiveStyle.ItemFont), measurer.LineHeight(effectiveStyle.ValueFont));
+                }
+            }
+
+            return BuildHorizontalCore(cols, effectiveStyle, measurer, singleLine, false, rowH, pad, padV, itemGap, innerSpacing, targetWidthDip, 0, 0, 0);
         }
 
         /// <summary>
@@ -401,16 +420,9 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
                     visibleCount--;
             }
 
-            double naturalHeight = taskbarMode
+            double finalHeight = taskbarMode
                 ? taskbarPanelHeight
                 : padV * 2 + (singleLine ? rowH : rowH * 2);
-            double extraY = 0;
-            double finalHeight = naturalHeight;
-            if (!taskbarMode && targetHeightDip > naturalHeight + 0.5)
-            {
-                extraY = (targetHeightDip - naturalHeight) / 2.0;
-                finalHeight = targetHeightDip;
-            }
 
             var placed = new List<PlacedColumn>(cols.Count);
             double x = pad;
@@ -435,7 +447,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
                 double colHeight = singleLine ? rowH : rowH * 2;
                 Rect bounds = taskbarMode
                     ? new Rect(x, 0, colWidth, colHeight)
-                    : new Rect(x, padV + extraY, colWidth, colHeight);
+                    : new Rect(x, padV, colWidth, colHeight);
 
                 Rect boundsTop;
                 Rect boundsBottom;
@@ -478,6 +490,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
 
             return new HorizontalLayoutResult
             {
+                Style = style,
                 Width = targetWidth,
                 Height = finalHeight,
                 RowHeight = rowH,
@@ -594,6 +607,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
             }
             return new HorizontalLayoutResult
             {
+                Style = style,
                 Width = w,
                 Height = y,
                 RowHeight = itemHeight,

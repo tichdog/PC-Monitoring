@@ -466,7 +466,7 @@ namespace LiteMonitor.src.UI.Wpf.Services
                     if (!_overheatStartTimes.ContainsKey(key)) _overheatStartTimes[key] = DateTime.Now;
                     if ((DateTime.Now - _overheatStartTimes[key]).TotalSeconds >= 5)
                     {
-                        alertLines.Add($"{label} {alertTitle}: рџ”Ґ{val.Value:F0}В°C{msgSuffix}");
+                        alertLines.Add($"{label} {alertTitle}: 🔥{val.Value:F0}°C{msgSuffix}");
                     }
                 }
                 else if (_overheatStartTimes.ContainsKey(key))
@@ -478,13 +478,13 @@ namespace LiteMonitor.src.UI.Wpf.Services
             Check("CPU.Temp", mon.Get("CPU.Temp"), globalThreshold, LanguageManager.T("Short.CPU.Temp"));
             Check("GPU.Temp", mon.Get("GPU.Temp"), globalThreshold, LanguageManager.T("Short.GPU.Temp"));
             Check("MOBO.Temp", mon.Get("MOBO.Temp"), globalThreshold, LanguageManager.T("Short.MOBO.Temp"));
-            Check("DISK.Temp", mon.Get("DISK.Temp"), diskThreshold, LanguageManager.T("Short.DISK.Temp"), $" (>{diskThreshold}В°C)");
+            Check("DISK.Temp", mon.Get("DISK.Temp"), diskThreshold, LanguageManager.T("Short.DISK.Temp"), $" (>{diskThreshold}°C)");
 
             if (alertLines.Count > 0)
             {
                 string thresholdText = (alertLines.Count == 1 && alertLines[0].StartsWith("DISK"))
-                    ? $"(>{diskThreshold}В°C)"
-                    : $"(>{globalThreshold}В°C)";
+                    ? $"(>{diskThreshold}°C)"
+                    : $"(>{globalThreshold}°C)";
                 alertTitle += $" {thresholdText}";
                 string bodyText = string.Join("\n", alertLines);
                 ShowNotification(alertTitle, bodyText, TrayNotificationKind.Warning);

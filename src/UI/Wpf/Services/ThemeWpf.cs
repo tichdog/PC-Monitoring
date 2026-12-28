@@ -64,6 +64,53 @@ namespace LiteMonitor.src.UI.Wpf.Services
             return isValueText ? ValueSafe : BarLow;
         }
 
+        public PanelStyle WithScaledFonts(double factor)
+        {
+            if (factor <= 0.05) factor = 0.05;
+            FontSpec ScaleFont(FontSpec f)
+            {
+                double size = Math.Max(4.0, f.Size * factor);
+                return new FontSpec
+                {
+                    Family = f.Family,
+                    Size = size,
+                    Bold = f.Bold,
+                    LineHeight = Math.Ceiling(size * 1.32)
+                };
+            }
+
+            return new PanelStyle
+            {
+                Theme = Theme,
+                Scale = Scale,
+                Padding = Padding,
+                RowHeight = RowHeight,
+                CornerRadius = CornerRadius,
+                GroupRadius = GroupRadius,
+                GroupPadding = GroupPadding,
+                GroupSpacing = GroupSpacing,
+                GroupBottom = GroupBottom,
+                ItemGap = ItemGap,
+                GroupTitleOffset = GroupTitleOffset,
+                TitleFont = ScaleFont(TitleFont),
+                GroupFont = ScaleFont(GroupFont),
+                ItemFont = ScaleFont(ItemFont),
+                ValueFont = ScaleFont(ValueFont),
+                Background = Background,
+                TextTitle = TextTitle,
+                TextGroup = TextGroup,
+                TextPrimary = TextPrimary,
+                ValueSafe = ValueSafe,
+                ValueWarn = ValueWarn,
+                ValueCrit = ValueCrit,
+                BarBackground = BarBackground,
+                BarLow = BarLow,
+                BarMid = BarMid,
+                BarHigh = BarHigh,
+                GroupBackground = GroupBackground
+            };
+        }
+
         public PanelStyle WithTaskbarFont(FontSpec font)
         {
             return new PanelStyle

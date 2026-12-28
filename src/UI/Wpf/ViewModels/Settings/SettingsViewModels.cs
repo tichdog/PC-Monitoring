@@ -204,7 +204,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
     // ================================================================
     public sealed class MainPanelPageViewModel : SettingsPageViewModel
     {
-        public override string Title => "рџ–ҐпёЏ " + LanguageManager.T("Menu.MainFormSettings");
+        public override string Title => "🖥️ " + LanguageManager.T("Menu.MainFormSettings");
 
         public string[] DoubleClickActions { get; } = {
             LanguageManager.T("Menu.ActionSwitchLayout"),
@@ -275,7 +275,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
             catch { return new[] { Settings.DEFAULT_TB_FONT }; }
         });
 
-        public override string Title => "вћ– " + LanguageManager.T("Menu.TaskbarSettings");
+        public override string Title => "➖ " + LanguageManager.T("Menu.TaskbarSettings");
 
         public string[] StyleOptions { get; } = { LanguageManager.T("Menu.TaskbarStyleBold"), LanguageManager.T("Menu.TaskbarStyleRegular") };
         public string[] DoubleClickActions { get; } = {
@@ -448,7 +448,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
 
     public sealed class ThresholdPageViewModel : SettingsPageViewModel
     {
-        public override string Title => "рџ”” " + LanguageManager.T("Menu.Thresholds");
+        public override string Title => "🔔 " + LanguageManager.T("Menu.Thresholds");
         public bool AlertTempEnabled { get => Draft.AlertTempEnabled; set { Draft.AlertTempEnabled = value; OnPropertyChanged(); } }
         public int AlertThreshold { get => Draft.AlertTempThreshold; set { Draft.AlertTempThreshold = value; OnPropertyChanged(); } }
 
@@ -462,7 +462,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
             HardwareRows = new[]
             {
                 new ThresholdRowViewModel(LanguageManager.T("Menu.HardwareLoad"), "%", th.Load),
-                new ThresholdRowViewModel(LanguageManager.T("Menu.HardwareTemp"), "В°C", th.Temp)
+                new ThresholdRowViewModel(LanguageManager.T("Menu.HardwareTemp"), "°C", th.Temp)
             };
             NetworkRows = new[]
             {
@@ -493,7 +493,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
         private bool _loadedHardware;
         private bool _loadingHardware;
 
-        public override string Title => "вљ™пёЏ " + LanguageManager.T("Menu.SystemHardwar");
+        public override string Title => "⚙️ " + LanguageManager.T("Menu.SystemHardwar");
 
         public string[] MemoryModeOptions { get; } = {
             LanguageManager.T("Menu.Percent"),

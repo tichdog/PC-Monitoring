@@ -222,7 +222,7 @@
     "IgnoreSMBTraffic": "不统计局域网SMB流量",
     "MemoryDisplayMode": "内存/显存显示",
     "ShowAllDevices": "显示所有设备",
-    "UsedOfMax": "?? / ??",
+    "UsedOfMax": "已用 / 最大",
     "MaxSize": "最大值",
     "__Comment_Page6__": "--- 6. 插件管理 (PluginPage) ---",
     "Plugins": "插件管理",

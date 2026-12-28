@@ -17,6 +17,9 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
     /// </summary>
     public sealed class PanelController : IDisposable
     {
+        private const int MinVerticalWidthLogical = 180;
+        private const int MinHorizontalWidthLogical = 60;
+
         private readonly Settings _cfg;
         private readonly HardwareMonitor _mon;
         private readonly DispatcherTimer _timer;
@@ -104,11 +107,18 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
         {
             double scale = Style?.Scale ?? 1.0;
             if (scale <= 0) scale = 1.0;
-            int logical = Math.Max(60, (int)Math.Round(widthDip / scale));
+            int minLogical = _cfg.HorizontalMode ? MinHorizontalWidthLogical : MinVerticalWidthLogical;
+            int logical = Math.Max(minLogical, (int)Math.Round(widthDip / scale));
             if (_cfg.HorizontalMode) _cfg.HorizontalWidth = logical;
             else _cfg.PanelWidth = logical;
             _layoutDirty = true;
             RebuildSnapshot();
+
+            if (!_cfg.HorizontalMode)
+            {
+                double actual = CurrentSnapshot?.Width ?? logical * scale;
+                _cfg.PanelWidth = Math.Max(MinVerticalWidthLogical, (int)Math.Round(actual / scale));
+            }
         }
 
         public void SetUserHeightDip(double heightDip)
@@ -149,7 +159,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
                 CurrentSnapshot = new PanelSnapshot
                 {
                     IsHorizontal = true,
-                    Style = Style,
+                    Style = hx.Style ?? Style,
                     Width = hx.Width,
                     Height = hx.Height,
                     Horizontal = hx,
@@ -160,7 +170,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
             }
             else
             {
-                double panelWidth = Math.Max(60, _cfg.PanelWidth) * Style.Scale;
+                double panelWidth = Math.Max(MinVerticalWidthLogical, _cfg.PanelWidth) * Style.Scale;
                 double targetHeightDip = _cfg.PanelHeight > 0 ? _cfg.PanelHeight * Style.Scale : 0;
                 var vt = PanelLayoutEngine.BuildVertical(_groups, Style, panelWidth, _cfg.ShowMainTitle, mainTitle, targetHeightDip);
                 CurrentSnapshot = new PanelSnapshot

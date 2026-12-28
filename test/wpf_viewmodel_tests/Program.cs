@@ -49,8 +49,8 @@ internal static class Program
     // ------------------------------------------------------------------
     private sealed class FixedMeasurer : ITextMeasurer
     {
-        public double MeasureText(string? text, FontSpec font) => string.IsNullOrEmpty(text) ? 0 : text.Length * 7.0;
-        public double LineHeight(FontSpec font) => 16.0;
+        public double MeasureText(string? text, FontSpec font) => string.IsNullOrEmpty(text) ? 0 : text.Length * 7.0 * (font.Size / 16.0);
+        public double LineHeight(FontSpec font) => font.LineHeight;
     }
 
     private static Column MakeColumn(string key, string shortLabel)
@@ -126,9 +126,16 @@ internal static class Program
         var auto = PanelLayoutEngine.BuildMainHorizontal(cols, style, measurer, false, 12, 8, 0);
         double targetH = auto.Height + 60;
         var tall = PanelLayoutEngine.BuildMainHorizontal(cols, style, measurer, false, 12, 8, 0, targetH);
-        Check(Math.Abs(tall.Height - targetH) < 0.01, "Горизонтальная панель должна принимать заданную высоту");
-        Check(tall.Columns[0].Bounds.Top > auto.Columns[0].Bounds.Top, "Строки горизонтальной панели должны центрироваться по высоте");
-        Check(tall.Columns[0].Bounds.Bottom <= tall.Height, "Контент горизонтальной панели не должен выходить за окно");
+        Check(Math.Abs(tall.Height - targetH) < 4.0, "Горизонтальная панель должна принимать заданную высоту");
+        Check(tall.Style.ItemFont.Size > auto.Style.ItemFont.Size, "При увеличении высоты шрифты/иконки должны масштабироваться");
+        Check(tall.Columns[0].Bounds.Height > auto.Columns[0].Bounds.Height, "Строки горизонтальной панели должны заполнять высоту");
+        Check(tall.Columns[0].Bounds.Top <= style.Padding, "Не должно появляться пустое место сверху");
+        Check(tall.Columns[0].Bounds.Bottom <= tall.Height + 0.01, "Контент горизонтальной панели не должен выходить за окно");
+        double emptyBottom = tall.Height - tall.Columns[0].Bounds.Bottom;
+        Check(emptyBottom <= style.Padding / 2 + 0.5, "Под контентом не должно оставаться большой пустой области");
+        var small = PanelLayoutEngine.BuildMainHorizontal(cols, style, measurer, false, 12, 8, 0, auto.Height - 10);
+        Check(small.Style.ItemFont.Size < auto.Style.ItemFont.Size, "При уменьшении высоты шрифты должны уменьшаться");
+        Check(small.Height < auto.Height, "Горизонтальная панель должна уметь сжиматься по высоте");
     }
 
     private static void MemoryModesTest()
