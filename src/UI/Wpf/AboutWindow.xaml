@@ -8,20 +8,20 @@
         WindowStartupLocation="CenterScreen"
         ShowInTaskbar="False"
         Topmost="True"
-        Background="{StaticResource AppBackgroundBrush}"
-        Foreground="{StaticResource TextMainBrush}"
-        FontFamily="{StaticResource AppFontFamily}" FontSize="13"
+        Background="{DynamicResource AppBackgroundBrush}"
+        Foreground="{DynamicResource TextMainBrush}"
+        FontFamily="{DynamicResource AppFontFamily}" FontSize="13"
         UseLayoutRounding="True">
     <Grid x:Name="RootGrid">
         <StackPanel Margin="30,26,30,24">
             <TextBlock Text="LiteMonitor" FontSize="26" FontWeight="SemiBold"
-                       Foreground="{StaticResource TextMainBrush}" x:Name="TitleText" />
+                       Foreground="{DynamicResource TextMainBrush}" x:Name="TitleText" />
             <TextBlock x:Name="VersionText" Margin="1,6,0,0" FontSize="12.5"
-                       Foreground="{StaticResource PrimaryBrush}" />
+                       Foreground="{DynamicResource PrimaryBrush}" />
             <TextBlock x:Name="DescText" Margin="0,16,0,0" TextWrapping="Wrap" FontSize="13"
-                       LineHeight="20" Foreground="{StaticResource TextSubBrush}" />
-            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource BorderBrushLight}"
-                    BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,20,0,0">
+                       LineHeight="20" Foreground="{DynamicResource TextSubBrush}" />
+            <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrushLight}"
+                    BorderThickness="{DynamicResource SkinCardBorderThickness}" CornerRadius="{DynamicResource SkinCardCornerRadius}" Padding="14,10" Margin="0,20,0,0">
                 <StackPanel>
                     <Button Content="GitHub: github.com/tichdog/LiteMonitorRu" Style="{StaticResource LinkButton}"
                             HorizontalAlignment="Left" Click="Website_Click" />

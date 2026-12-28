@@ -20,10 +20,10 @@ namespace LiteMonitor.src.UI.Wpf.Views
 
         public ThemePreviewControl()
         {
-            Background = new SolidColorBrush(MediaColor.FromRgb(14, 19, 26));
-            BorderBrush = new SolidColorBrush(MediaColor.FromRgb(37, 49, 66));
-            BorderThickness = new Thickness(1);
-            CornerRadius = new CornerRadius(14);
+            SetResourceReference(BackgroundProperty, "SidebarBrush");
+            SetResourceReference(BorderBrushProperty, "BorderBrushLight");
+            SetResourceReference(BorderThicknessProperty, "SkinCardBorderThickness");
+            SetResourceReference(CornerRadiusProperty, "SkinWindowCornerRadius");
             Padding = new Thickness(10);
             HorizontalAlignment = System.Windows.HorizontalAlignment.Left;
             VerticalAlignment = System.Windows.VerticalAlignment.Top;
@@ -52,7 +52,7 @@ namespace LiteMonitor.src.UI.Wpf.Views
                 _panelBorder.Width = layout.Width;
                 _panelBorder.Height = layout.Height;
                 _panelBorder.CornerRadius = new CornerRadius(Math.Min(style.CornerRadius, 20));
-                _panelBorder.Background = ThemeWpf.GetBrush(style.Background);
+                _panelBorder.Background = SkinManager.CreatePanelBackgroundBrush(style.Background);
                 _panelBorder.Clip = new RectangleGeometry(new Rect(0, 0, layout.Width, layout.Height), Math.Min(style.CornerRadius, 20), Math.Min(style.CornerRadius, 20));
                 Width = layout.Width + Padding.Left + Padding.Right;
                 Height = layout.Height + Padding.Top + Padding.Bottom;

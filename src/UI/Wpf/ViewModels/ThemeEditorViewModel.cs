@@ -81,7 +81,21 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
 
         public ObservableCollection<string> Themes { get; } = new();
         public ObservableCollection<ThemeColorField> ColorFields { get; } = new();
+        public ObservableCollection<ThemeColorField> SkinColorFields { get; } = new();
         public string[] FontFamilies => AllFonts.Value;
+
+        public static readonly string[] PatternValues = { "none", "dirt", "stone", "planks", "grid" };
+        public string[] PatternOptions { get; } = {
+            LanguageManager.T("ThemeEditor.PatternNone"),
+            LanguageManager.T("ThemeEditor.PatternDirt"),
+            LanguageManager.T("ThemeEditor.PatternStone"),
+            LanguageManager.T("ThemeEditor.PatternPlanks"),
+            LanguageManager.T("ThemeEditor.PatternGrid")
+        };
+        public string[] SkinStyleOptions { get; } = {
+            LanguageManager.T("ThemeEditor.SkinStyleModern"),
+            LanguageManager.T("ThemeEditor.SkinStylePixel")
+        };
         public Theme? Current => _current;
         public string? CurrentName { get; private set; }
 
@@ -113,7 +127,41 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
             ColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.ColorBarLow"), t => t.Color.BarLow, (t, v) => t.Color.BarLow = v, NotifyPreview));
             ColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.ColorBarMid"), t => t.Color.BarMid, (t, v) => t.Color.BarMid = v, NotifyPreview));
             ColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.ColorBarHigh"), t => t.Color.BarHigh, (t, v) => t.Color.BarHigh = v, NotifyPreview));
-            RefreshList();
+
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinWindowBackground"), t => t.Skin.WindowBackground, (t, v) => t.Skin.WindowBackground = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinSidebarBackground"), t => t.Skin.SidebarBackground, (t, v) => t.Skin.SidebarBackground = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinPanelBackground"), t => t.Skin.PanelBackground, (t, v) => t.Skin.PanelBackground = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinElevatedBackground"), t => t.Skin.ElevatedBackground, (t, v) => t.Skin.ElevatedBackground = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinGroupHeaderBackground"), t => t.Skin.GroupHeaderBackground, (t, v) => t.Skin.GroupHeaderBackground = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinBorder"), t => t.Skin.Border, (t, v) => t.Skin.Border = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinSubtleBorder"), t => t.Skin.SubtleBorder, (t, v) => t.Skin.SubtleBorder = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinButtonBackground"), t => t.Skin.ButtonBackground, (t, v) => t.Skin.ButtonBackground = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinButtonHover"), t => t.Skin.ButtonHover, (t, v) => t.Skin.ButtonHover = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinButtonPressed"), t => t.Skin.ButtonPressed, (t, v) => t.Skin.ButtonPressed = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinButtonBorder"), t => t.Skin.ButtonBorder, (t, v) => t.Skin.ButtonBorder = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinButtonBorderHover"), t => t.Skin.ButtonBorderHover, (t, v) => t.Skin.ButtonBorderHover = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinAccent"), t => t.Skin.Accent, (t, v) => t.Skin.Accent = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinAccentHover"), t => t.Skin.AccentHover, (t, v) => t.Skin.AccentHover = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinAccentPressed"), t => t.Skin.AccentPressed, (t, v) => t.Skin.AccentPressed = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinAccentSoft"), t => t.Skin.AccentSoft, (t, v) => t.Skin.AccentSoft = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinTextMain"), t => t.Skin.TextMain, (t, v) => t.Skin.TextMain = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinTextSub"), t => t.Skin.TextSub, (t, v) => t.Skin.TextSub = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinTextMuted"), t => t.Skin.TextMuted, (t, v) => t.Skin.TextMuted = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinWarning"), t => t.Skin.Warning, (t, v) => t.Skin.Warning = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinDanger"), t => t.Skin.Danger, (t, v) => t.Skin.Danger = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinSuccess"), t => t.Skin.Success, (t, v) => t.Skin.Success = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinInputBackground"), t => t.Skin.InputBackground, (t, v) => t.Skin.InputBackground = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinInputBorder"), t => t.Skin.InputBorder, (t, v) => t.Skin.InputBorder = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinHover"), t => t.Skin.Hover, (t, v) => t.Skin.Hover = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinSelected"), t => t.Skin.Selected, (t, v) => t.Skin.Selected = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinChartUp"), t => t.Skin.ChartUp, (t, v) => t.Skin.ChartUp = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinChartDown"), t => t.Skin.ChartDown, (t, v) => t.Skin.ChartDown = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinChartGrid"), t => t.Skin.ChartGrid, (t, v) => t.Skin.ChartGrid = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinChartAxis"), t => t.Skin.ChartAxis, (t, v) => t.Skin.ChartAxis = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinScrollThumb"), t => t.Skin.ScrollThumb, (t, v) => t.Skin.ScrollThumb = v, NotifyPreview));
+            string? active = null;
+            try { active = Settings.Load().Skin; } catch { }
+            RefreshList(active);
         }
 
         public void RefreshList(string? select = null)
@@ -121,7 +169,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
             Themes.Clear();
             foreach (var t in ThemeFileService.ListThemes()) Themes.Add(t);
             if (Themes.Count == 0) return;
-            string target = select ?? Themes[0];
+            string target = !string.IsNullOrEmpty(select) && Themes.Contains(select!) ? select! : Themes[0];
             _selectedTheme = target;
             OnPropertyChanged(nameof(SelectedTheme));
             LoadTheme(target);
@@ -139,13 +187,18 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
                 MessageBox.Show(LanguageManager.T("ThemeEditor.LoadError") + "\n" + ex.Message);
                 return;
             }
+            _current.Color ??= new ColorConfig();
+            _current.Skin ??= new SkinConfig();
+            SkinManager.Normalize(_current.Skin);
             foreach (var f in ColorFields) f.BindTheme(_current);
+            foreach (var f in SkinColorFields) f.BindTheme(_current);
             OnPropertyChanged(string.Empty);
             NotifyPreview();
         }
 
         private void NotifyPreview()
         {
+            SkinManager.Apply(_current);
             OnPropertyChanged(nameof(Current));
             ThemeChanged?.Invoke();
         }
@@ -218,6 +271,110 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
         public string GroupBottomText { get => LayoutGet(l => l.GroupBottom); set => LayoutSet(l => l.GroupBottom, (l, v) => l.GroupBottom = v, value, nameof(GroupBottomText)); }
         public string ItemGapText { get => LayoutGet(l => l.ItemGap); set => LayoutSet(l => l.ItemGap, (l, v) => l.ItemGap = v, value, nameof(ItemGapText)); }
         public string GroupTitleOffsetText { get => LayoutGet(l => l.GroupTitleOffset); set => LayoutSet(l => l.GroupTitleOffset, (l, v) => l.GroupTitleOffset = v, value, nameof(GroupTitleOffsetText)); }
+
+        // ---- Shell skin editing ------------------------------------------------
+        public int SkinStyleIndex
+        {
+            get => string.Equals(_current?.Skin?.Style, "pixel", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+            set
+            {
+                if (_current == null || value < 0) return;
+                ApplySkinStylePreset(value == 1);
+                OnPropertyChanged(string.Empty);
+                NotifyPreview();
+            }
+        }
+
+        private void ApplySkinStylePreset(bool pixel)
+        {
+            if (_current == null) return;
+            var sk = _current.Skin ??= new SkinConfig();
+            if (pixel)
+            {
+                sk.Style = "pixel";
+                sk.Bevel = true;
+                sk.CornerRadius = 0;
+                sk.CardCornerRadius = 0;
+                sk.SmallCornerRadius = 0;
+                sk.BorderThickness = 2;
+                sk.ButtonBorderThickness = 2;
+                sk.PatternPixelSize = 4;
+                sk.PatternOpacity = 0.8;
+                if (sk.WindowPattern == "none") sk.WindowPattern = "dirt";
+                if (sk.PanelPattern == "none") sk.PanelPattern = "stone";
+            }
+            else
+            {
+                sk.Style = "modern";
+                sk.Bevel = false;
+                sk.CornerRadius = 10;
+                sk.CardCornerRadius = 12;
+                sk.SmallCornerRadius = 8;
+                sk.BorderThickness = 1;
+                sk.ButtonBorderThickness = 1;
+                sk.WindowPattern = "none";
+                sk.PanelPattern = "none";
+                sk.SidebarPattern = "none";
+            }
+        }
+
+        private static int PatternIndex(string? value)
+        {
+            for (int i = 0; i < PatternValues.Length; i++)
+                if (string.Equals(PatternValues[i], value, StringComparison.OrdinalIgnoreCase)) return i;
+            return 0;
+        }
+
+        public int WindowPatternIndex
+        {
+            get => PatternIndex(_current?.Skin?.WindowPattern);
+            set { if (_current != null && value >= 0 && value < PatternValues.Length) { _current.Skin.WindowPattern = PatternValues[value]; OnPropertyChanged(); NotifyPreview(); } }
+        }
+        public int PanelPatternIndex
+        {
+            get => PatternIndex(_current?.Skin?.PanelPattern);
+            set { if (_current != null && value >= 0 && value < PatternValues.Length) { _current.Skin.PanelPattern = PatternValues[value]; OnPropertyChanged(); NotifyPreview(); } }
+        }
+        public int SidebarPatternIndex
+        {
+            get => PatternIndex(_current?.Skin?.SidebarPattern);
+            set { if (_current != null && value >= 0 && value < PatternValues.Length) { _current.Skin.SidebarPattern = PatternValues[value]; OnPropertyChanged(); NotifyPreview(); } }
+        }
+        public bool SkinBevel
+        {
+            get => _current?.Skin?.Bevel ?? false;
+            set { if (_current != null) { _current.Skin.Bevel = value; OnPropertyChanged(); NotifyPreview(); } }
+        }
+
+        private string SkinIntGet(Func<SkinConfig, int> get) => _current == null ? "" : get(_current.Skin).ToString(CultureInfo.InvariantCulture);
+        private void SkinIntSet(Func<SkinConfig, int> get, Action<SkinConfig, int> set, string? value, string propName)
+        {
+            if (_current == null || !TryInt(value, out int v) || v < 0) return;
+            set(_current.Skin, v);
+            OnPropertyChanged(propName);
+            NotifyPreview();
+        }
+
+        public string SkinCornerRadiusText
+        {
+            get => SkinIntGet(s => s.CornerRadius);
+            set => SkinIntSet(s => s.CornerRadius, (s, v) => s.CornerRadius = v, value, nameof(SkinCornerRadiusText));
+        }
+        public string SkinCardCornerRadiusText
+        {
+            get => SkinIntGet(s => s.CardCornerRadius);
+            set => SkinIntSet(s => s.CardCornerRadius, (s, v) => s.CardCornerRadius = v, value, nameof(SkinCardCornerRadiusText));
+        }
+        public string SkinBorderThicknessText
+        {
+            get => SkinIntGet(s => s.BorderThickness);
+            set => SkinIntSet(s => s.BorderThickness, (s, v) => s.BorderThickness = v, value, nameof(SkinBorderThicknessText));
+        }
+        public string SkinButtonBorderThicknessText
+        {
+            get => SkinIntGet(s => s.ButtonBorderThickness);
+            set => SkinIntSet(s => s.ButtonBorderThickness, (s, v) => s.ButtonBorderThickness = v, value, nameof(SkinButtonBorderThicknessText));
+        }
 
         public void NewTheme()
         {

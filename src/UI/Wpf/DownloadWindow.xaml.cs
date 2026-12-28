@@ -57,7 +57,7 @@ namespace LiteMonitor
                 var link = new Hyperlink(new Run(url))
                 {
                     NavigateUri = new Uri(url),
-                    Foreground = new SolidColorBrush(Color.FromRgb(76, 141, 255))
+                    Foreground = ThemeWpf.GetBrush(SkinManager.Current.Accent)
                 };
                 link.RequestNavigate += (_, e) =>
                 {

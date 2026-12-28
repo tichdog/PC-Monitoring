@@ -278,6 +278,9 @@ internal static class Program
         }
         var red = ThemeManager.ParseColor("#FF0000");
         Check(red.R == 255 && red.G == 0 && red.B == 0, "Парсер hex-цветов работает неверно");
+        var mc = ThemeManager.Load("Minecraft");
+        Check(mc.Skin != null && mc.Skin.Style == "pixel" && mc.Skin.Bevel && mc.Skin.WindowPattern == "dirt",
+            "Скин Minecraft должен загружаться с пиксельным стилем, фаской и узором");
     }
 
     private static void SmokeXamlLoadTest()

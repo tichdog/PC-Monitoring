@@ -23,13 +23,20 @@ namespace LiteMonitor.src.UI.Wpf.Services
             }
         }
 
+        public static void Refresh(Window window)
+        {
+            if (window == null) return;
+            if (new WindowInteropHelper(window).Handle != IntPtr.Zero)
+                Apply(window);
+        }
+
         private static void Apply(Window window)
         {
             try
             {
                 var hwnd = new WindowInteropHelper(window).Handle;
                 if (hwnd == IntPtr.Zero) return;
-                int value = 1;
+                int value = SkinManager.Current?.PreferDarkTitleBar == true ? 1 : 0;
                 DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref value, sizeof(int));
                 DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1, ref value, sizeof(int));
             }

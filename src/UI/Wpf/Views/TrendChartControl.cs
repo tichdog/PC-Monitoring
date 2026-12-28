@@ -36,13 +36,20 @@ namespace LiteMonitor.src.UI.Wpf.Views
 
     public sealed class TrendChartControl : FrameworkElement
     {
-        private static readonly MediaColor GridColor = MediaColor.FromRgb(29, 40, 55);
-        private static readonly MediaColor AxisColor = MediaColor.FromRgb(49, 65, 86);
-        private static readonly MediaColor TextColor = MediaColor.FromRgb(230, 237, 247);
-        private static readonly MediaColor DimTextColor = MediaColor.FromRgb(140, 155, 176);
-        private static readonly MediaColor TooltipBack = MediaColor.FromArgb(245, 24, 33, 45);
-        private static readonly MediaColor BackColor = MediaColor.FromRgb(18, 25, 34);
-        private static readonly MediaColor ThresholdColor = MediaColor.FromRgb(255, 107, 107);
+        private static MediaColor GridColor => SkinManager.Current.ChartGrid;
+        private static MediaColor AxisColor => SkinManager.Current.ChartAxis;
+        private static MediaColor TextColor => SkinManager.Current.TextMain;
+        private static MediaColor DimTextColor => SkinManager.Current.TextSub;
+        private static MediaColor TooltipBack
+        {
+            get
+            {
+                var c = SkinManager.Current.ElevatedBackground;
+                return MediaColor.FromArgb(245, c.R, c.G, c.B);
+            }
+        }
+        private static MediaColor BackColor => SkinManager.Current.PanelBackground;
+        private static MediaColor ThresholdColor => SkinManager.Current.Danger;
 
         private List<TrendChartSeries> _series = new();
         private readonly HashSet<string> _hiddenKeys = new(StringComparer.OrdinalIgnoreCase);
@@ -51,6 +58,14 @@ namespace LiteMonitor.src.UI.Wpf.Views
         private string? _highlightKey;
         private int _legendRows = 1;
         private double _pixelsPerDip = 1.0;
+
+        public TrendChartControl()
+        {
+            Loaded += (_, __) => SkinManager.SkinChanged += OnSkinChanged;
+            Unloaded += (_, __) => SkinManager.SkinChanged -= OnSkinChanged;
+        }
+
+        private void OnSkinChanged() => InvalidateVisual();
 
         public static readonly DependencyProperty SeriesProperty = DependencyProperty.Register(
             nameof(Series), typeof(IEnumerable<TrendChartSeries>), typeof(TrendChartControl),
@@ -376,7 +391,7 @@ namespace LiteMonitor.src.UI.Wpf.Views
             double top = plot.Top + 8;
 
             var bg = new SolidColorBrush(TooltipBack);
-            var border = new Pen(new SolidColorBrush(MediaColor.FromRgb(49, 65, 86)), 1);
+            var border = new Pen(new SolidColorBrush(SkinManager.Current.Border), 1);
             dc.DrawRoundedRectangle(bg, border, new Rect(left, top, width, height), 8, 8);
             for (int i = 0; i < texts.Count; i++)
                 dc.DrawText(texts[i], new Point(left + 9, top + 6 + i * rowHeight));
@@ -388,7 +403,7 @@ namespace LiteMonitor.src.UI.Wpf.Views
                 text ?? "",
                 CultureInfo.CurrentCulture,
                 System.Windows.FlowDirection.LeftToRight,
-                ThemeWpf.GetTypeface("Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI", bold),
+                ThemeWpf.GetTypeface(SkinManager.Current.UiFont.Source, bold),
                 size,
                 new SolidColorBrush(color),
                 _pixelsPerDip);

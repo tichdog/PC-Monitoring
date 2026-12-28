@@ -28,17 +28,17 @@
         </DataTemplate>
 
         <DataTemplate x:Key="PluginTargetTemplate">
-            <Border Background="{StaticResource InputBackgroundBrush}" BorderBrush="{StaticResource BorderSubtleBrush}"
-                    BorderThickness="1" CornerRadius="10" Margin="0,10,0,4" Padding="14,10">
+            <Border Background="{DynamicResource InputBackgroundBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="{DynamicResource SkinBorderThickness}" CornerRadius="{DynamicResource SkinCardCornerRadius}" Margin="0,10,0,4" Padding="14,10">
                 <StackPanel>
                     <Grid Margin="0,0,0,4">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{StaticResource PrimaryBrush}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" />
                         <Button Grid.Column="1" Content="{loc:Loc Menu.PluginRemoveTarget}" Style="{StaticResource LinkButton}"
-                                Foreground="{StaticResource TextCritBrush}" Command="{Binding RemoveCommand}"
+                                Foreground="{DynamicResource TextCritBrush}" Command="{Binding RemoveCommand}"
                                 Visibility="{Binding CanRemove, Converter={StaticResource BoolToVis}}" />
                     </Grid>
                     <ItemsControl ItemsSource="{Binding Fields}" ItemTemplate="{StaticResource PluginFieldTemplate}" />
@@ -74,7 +74,7 @@
                                             <Button Content="{loc:Loc Menu.PluginCreateCopy}" Style="{StaticResource PrimaryButton}"
                                                     Command="{Binding CopyCommand}" Visibility="{Binding ShowCopy, Converter={StaticResource BoolToVis}}" />
                                             <Button Content="{loc:Loc Menu.PluginDeleteCopy}" Style="{StaticResource ModernButton}"
-                                                    Foreground="{StaticResource TextCritBrush}" Command="{Binding DeleteCommand}"
+                                                    Foreground="{DynamicResource TextCritBrush}" Command="{Binding DeleteCommand}"
                                                     Visibility="{Binding ShowDelete, Converter={StaticResource BoolToVis}}" />
                                         </StackPanel>
                                     </Grid>

@@ -7,32 +7,32 @@
         Title="{loc:Loc Menu.MonitorHistory}"
         Width="1080" Height="740" MinWidth="940" MinHeight="620"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource AppBackgroundBrush}"
-        Foreground="{StaticResource TextMainBrush}"
-        FontFamily="{StaticResource AppFontFamily}" FontSize="13"
+        Background="{DynamicResource AppBackgroundBrush}"
+        Foreground="{DynamicResource TextMainBrush}"
+        FontFamily="{DynamicResource AppFontFamily}" FontSize="13"
         UseLayoutRounding="True">
     <Window.Resources>
         <conv:MediaColorToBrushConverter x:Key="ColorToBrush" />
         <Style x:Key="PeriodItemStyle" TargetType="ListBoxItem">
             <Setter Property="Padding" Value="13,6" />
             <Setter Property="Margin" Value="0,0,4,0" />
-            <Setter Property="Foreground" Value="{StaticResource TextSubBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSubBrush}" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="Bd" Background="Transparent" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="{DynamicResource SkinButtonCornerRadius}" Padding="{TemplateBinding Padding}">
                             <ContentPresenter />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource HoverBrush}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBrush}" />
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoftBrush}" />
-                                <Setter Property="Foreground" Value="{StaticResource TextMainBrush}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextMainBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -63,28 +63,28 @@
         </Style>
         <Style x:Key="DarkColHeader" TargetType="DataGridColumnHeader">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{StaticResource TextSubBrush}" />
-            <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSubBrush}" />
+            <Setter Property="FontFamily" Value="{DynamicResource AppFontFamily}" />
             <Setter Property="FontSize" Value="11.5" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="Padding" Value="12,11" />
-            <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
             <Setter Property="BorderThickness" Value="0,0,1,1" />
         </Style>
         <Style x:Key="DarkGrid" TargetType="DataGrid">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{StaticResource TextMainBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMainBrush}" />
             <Setter Property="RowBackground" Value="Transparent" />
             <Setter Property="GridLinesVisibility" Value="Horizontal" />
-            <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource BorderSubtleBrush}" />
+            <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource BorderSubtleBrush}" />
             <Setter Property="HeadersVisibility" Value="Column" />
             <Setter Property="CanUserAddRows" Value="False" />
             <Setter Property="CanUserDeleteRows" Value="False" />
             <Setter Property="IsReadOnly" Value="True" />
             <Setter Property="AutoGenerateColumns" Value="False" />
             <Setter Property="RowHeight" Value="36" />
-            <Setter Property="FontFamily" Value="{StaticResource MonoFontFamily}" />
+            <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="ColumnHeaderStyle" Value="{StaticResource DarkColHeader}" />
             <Setter Property="BorderThickness" Value="0" />
@@ -110,11 +110,11 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="{loc:Loc Trend.Category}" Foreground="{StaticResource TextSubBrush}"
+                <TextBlock Text="{loc:Loc Trend.Category}" Foreground="{DynamicResource TextSubBrush}"
                            VerticalAlignment="Center" Margin="0,0,10,0" />
                 <ListBox Style="{StaticResource TransparentList}" ItemsSource="{Binding Categories}"
                          SelectedItem="{Binding SelectedCategory, Mode=TwoWay}" Margin="0,0,20,0" />
-                <TextBlock Text="{loc:Loc Trend.Period}" Foreground="{StaticResource TextSubBrush}"
+                <TextBlock Text="{loc:Loc Trend.Period}" Foreground="{DynamicResource TextSubBrush}"
                            VerticalAlignment="Center" Margin="0,0,10,0" />
                 <ListBox Style="{StaticResource TransparentList}" ItemsSource="{Binding Ranges}"
                          SelectedItem="{Binding SelectedRange, Mode=TwoWay}" />
@@ -134,18 +134,18 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="{StaticResource CardElevatedBrush}"
-                                BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1"
-                                CornerRadius="10" Height="46" Margin="0,0,10,0" Width="220">
+                        <Border Background="{DynamicResource CardElevatedBrush}"
+                                BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="{DynamicResource SkinBorderThickness}"
+                                CornerRadius="{DynamicResource SkinCardCornerRadius}" Height="46" Margin="0,0,10,0" Width="220">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="3" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <Border Background="{Binding AccentColor, Converter={StaticResource ColorToBrush}}"
-                                        CornerRadius="1.5" Margin="12,11,0,11" />
+                                        CornerRadius="{DynamicResource SkinNavIndicatorCornerRadius}" Margin="12,11,0,11" />
                                 <TextBlock Grid.Column="1" Text="{Binding Text}"
-                                           Foreground="{StaticResource TextMainBrush}" FontSize="11.5"
+                                           Foreground="{DynamicResource TextMainBrush}" FontSize="11.5"
                                            VerticalAlignment="Center" Margin="10,0,10,0"
                                            TextTrimming="CharacterEllipsis" />
                             </Grid>
@@ -156,9 +156,9 @@
         </ScrollViewer>
 
         <!-- Chart card -->
-        <Border Grid.Row="2" Background="{StaticResource CardBrush}"
-                BorderBrush="{StaticResource BorderBrushLight}" BorderThickness="1"
-                CornerRadius="12" Margin="24,0,24,12" Padding="1">
+        <Border Grid.Row="2" Background="{DynamicResource CardBrush}"
+                BorderBrush="{DynamicResource BorderBrushLight}" BorderThickness="{DynamicResource SkinCardBorderThickness}"
+                CornerRadius="{DynamicResource SkinCardCornerRadius}" Margin="24,0,24,12" Padding="1">
             <views:TrendChartControl x:Name="Chart"
                                      Series="{Binding Series}"
                                      Title="{Binding ChartTitle}"
@@ -168,9 +168,9 @@
         </Border>
 
         <!-- Table card -->
-        <Border Grid.Row="3" Background="{StaticResource CardBrush}"
-                BorderBrush="{StaticResource BorderBrushLight}" BorderThickness="1"
-                CornerRadius="12" Margin="24,0,24,20" Padding="4,6">
+        <Border Grid.Row="3" Background="{DynamicResource CardBrush}"
+                BorderBrush="{DynamicResource BorderBrushLight}" BorderThickness="{DynamicResource SkinCardBorderThickness}"
+                CornerRadius="{DynamicResource SkinCardCornerRadius}" Margin="24,0,24,20" Padding="4,6">
             <DataGrid Style="{StaticResource DarkGrid}"
                       ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
                       SelectionMode="Single" SelectionUnit="FullRow"
@@ -178,16 +178,16 @@
                 <DataGrid.RowStyle>
                     <Style TargetType="DataGridRow">
                         <Setter Property="Background" Value="Transparent" />
-                        <Setter Property="Foreground" Value="{StaticResource TextMainBrush}" />
-                        <Setter Property="FontFamily" Value="{StaticResource MonoFontFamily}" />
+                        <Setter Property="Foreground" Value="{DynamicResource TextMainBrush}" />
+                        <Setter Property="FontFamily" Value="{DynamicResource MonoFontFamily}" />
                         <Setter Property="FontSize" Value="12" />
                         <Style.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="{StaticResource HoverBrush}" />
+                                <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter Property="Background" Value="{StaticResource SelectedBrush}" />
-                                <Setter Property="Foreground" Value="{StaticResource TextMainBrush}" />
+                                <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextMainBrush}" />
                             </Trigger>
                         </Style.Triggers>
                     </Style>
@@ -199,7 +199,7 @@
                                 <TextBlock Text="{Binding Name}"
                                            Foreground="{Binding Color, Converter={StaticResource ColorToBrush}}"
                                            Margin="12,0" VerticalAlignment="Center"
-                                           FontFamily="{StaticResource AppFontFamily}" />
+                                           FontFamily="{DynamicResource AppFontFamily}" />
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>

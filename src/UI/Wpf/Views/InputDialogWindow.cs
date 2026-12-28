@@ -26,7 +26,8 @@ namespace LiteMonitor.src.UI.Wpf.Views
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             ShowInTaskbar = false;
             Topmost = true;
-            FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI");
+            FontFamily = Application.Current?.TryFindResource("AppFontFamily") as FontFamily
+                         ?? new FontFamily("Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI");
             FontSize = 13;
             ApplyThemeSurface();
 
@@ -96,7 +97,8 @@ namespace LiteMonitor.src.UI.Wpf.Views
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             ShowInTaskbar = false;
             Topmost = true;
-            FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI");
+            FontFamily = Application.Current?.TryFindResource("AppFontFamily") as FontFamily
+                         ?? new FontFamily("Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI");
             FontSize = 13;
 
             var bg = Application.Current?.TryFindResource("AppBackgroundBrush") as Brush

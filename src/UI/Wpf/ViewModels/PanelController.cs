@@ -70,6 +70,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
         {
             ThemeManager.Load(name);
             var rawTheme = ThemeManager.Current;
+            SkinManager.Apply(rawTheme);
 
             // Snapshot style uses raw layout values scaled only by user scale (WPF handles system DPI).
             Style = PanelStyle.FromTheme(rawTheme, _cfg.UIScale);

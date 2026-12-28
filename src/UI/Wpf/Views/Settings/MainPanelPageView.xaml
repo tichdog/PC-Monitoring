@@ -57,6 +57,7 @@
                             <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="240" HorizontalAlignment="Left"
                                       ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}"/>
                         </Grid>
+                        <TextBlock Text="{loc:Loc Menu.ThemeSkinHint}" Style="{StaticResource HintText}" Margin="0,2,0,4" />
                         <Grid Margin="0,5">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                             <TextBlock Text="{loc:Loc Menu.DisplayMode}" Style="{StaticResource SettingLabel}"/>
@@ -108,7 +109,7 @@
                             <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Orientation="Horizontal">
                                 <TextBlock Text="{loc:Loc Menu.TaskbarItemSpacing}" Style="{StaticResource SettingLabel}" Margin="0,0,6,0"/>
-                                <TextBlock Text="px" Style="{StaticResource SettingLabel}" Foreground="{StaticResource TextSubBrush}"/>
+                                <TextBlock Text="px" Style="{StaticResource SettingLabel}" Foreground="{DynamicResource TextSubBrush}"/>
                             </StackPanel>
                             <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="80" HorizontalAlignment="Left" Text="{Binding HorizontalItemSpacing}"/>
                         </Grid>
@@ -116,7 +117,7 @@
                             <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Orientation="Horizontal">
                                 <TextBlock Text="{loc:Loc Menu.TaskbarInnerSpacing}" Style="{StaticResource SettingLabel}" Margin="0,0,6,0"/>
-                                <TextBlock Text="px" Style="{StaticResource SettingLabel}" Foreground="{StaticResource TextSubBrush}"/>
+                                <TextBlock Text="px" Style="{StaticResource SettingLabel}" Foreground="{DynamicResource TextSubBrush}"/>
                             </StackPanel>
                             <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="80" HorizontalAlignment="Left" Text="{Binding HorizontalInnerSpacing}"/>
                         </Grid>

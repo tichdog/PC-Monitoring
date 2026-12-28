@@ -11,24 +11,24 @@
         Width="300" Height="180"
         WindowStartupLocation="CenterScreen"
         MouseLeftButtonDown="Window_MouseLeftButtonDown"
-        FontFamily="{StaticResource AppFontFamily}"
+        FontFamily="{DynamicResource AppFontFamily}"
         UseLayoutRounding="True">
     <Grid Margin="12">
-        <Border x:Name="RootBorder" CornerRadius="16" BorderThickness="1"
-                Background="{StaticResource CardBrush}"
-                BorderBrush="{StaticResource BorderBrushLight}">
+        <Border x:Name="RootBorder" CornerRadius="{DynamicResource SkinWindowCornerRadius}" BorderThickness="{DynamicResource SkinCardBorderThickness}"
+                Background="{DynamicResource CardBrush}"
+                BorderBrush="{DynamicResource BorderBrushLight}">
             <Border.Effect>
                 <DropShadowEffect BlurRadius="26" ShadowDepth="8" Direction="270"
                                   Opacity="0.45" Color="Black" />
             </Border.Effect>
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Stretch" Margin="24,0">
                 <TextBlock x:Name="TitleText" HorizontalAlignment="Center" FontSize="14" FontWeight="SemiBold"
-                           Foreground="{StaticResource TextSubBrush}" Margin="0,0,0,10" />
+                           Foreground="{DynamicResource TextSubBrush}" Margin="0,0,0,10" />
                 <TextBlock x:Name="PercentText" Text="0%" HorizontalAlignment="Center" FontSize="36"
-                           FontWeight="SemiBold" Foreground="{StaticResource TextMainBrush}" Margin="0,0,0,14" />
-                <Border x:Name="Track" Height="8" CornerRadius="4" Background="{StaticResource InputBackgroundBrush}">
-                    <Border x:Name="Fill" Height="8" CornerRadius="4" HorizontalAlignment="Left" Width="0"
-                            Background="{StaticResource PrimaryBrush}" />
+                           FontWeight="SemiBold" Foreground="{DynamicResource TextMainBrush}" Margin="0,0,0,14" />
+                <Border x:Name="Track" Height="8" CornerRadius="{DynamicResource SkinPillCornerRadius}" Background="{DynamicResource InputBackgroundBrush}">
+                    <Border x:Name="Fill" Height="8" CornerRadius="{DynamicResource SkinPillCornerRadius}" HorizontalAlignment="Left" Width="0"
+                            Background="{DynamicResource PrimaryBrush}" />
                 </Border>
             </StackPanel>
         </Border>

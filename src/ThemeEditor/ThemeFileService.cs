@@ -54,6 +54,11 @@ namespace LiteMonitor.ThemeEditor
             if (theme == null)
                 throw new Exception($"Не удалось разобрать JSON темы: {name}");
 
+            theme.Layout ??= new LayoutConfig();
+            theme.Font ??= new FontConfig();
+            theme.Color ??= new ColorConfig();
+            theme.Thresholds ??= new ThresholdConfig();
+            theme.Skin ??= new SkinConfig();
             return theme;
         }
 

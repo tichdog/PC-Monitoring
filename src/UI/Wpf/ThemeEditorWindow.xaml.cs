@@ -1,4 +1,5 @@
 using System.Windows;
+using LiteMonitor.src.Core;
 using LiteMonitor.src.UI.Wpf.Services;
 using LiteMonitor.src.UI.Wpf.ViewModels;
 
@@ -16,6 +17,10 @@ namespace LiteMonitor
             DataContext = _vm;
             _vm.ThemeChanged += () => Preview.SetTheme(_vm.Current);
             Preview.SetTheme(_vm.Current);
+            Closed += (_, __) =>
+            {
+                try { SkinManager.Apply(ThemeManager.Current); } catch { }
+            };
         }
 
         private void New_Click(object sender, RoutedEventArgs e) => _vm.NewTheme();

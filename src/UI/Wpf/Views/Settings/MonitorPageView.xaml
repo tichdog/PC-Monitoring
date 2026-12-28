@@ -15,7 +15,7 @@
                     <ColumnDefinition Width="85" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{Binding Key}" ToolTip="{Binding Key}" VerticalAlignment="Center" Margin="8,0" Foreground="{StaticResource TextSubBrush}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="0" Text="{Binding Key}" ToolTip="{Binding Key}" VerticalAlignment="Center" Margin="8,0" Foreground="{DynamicResource TextSubBrush}" FontSize="11" TextTrimming="CharacterEllipsis" />
                 <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Margin="4,5" Text="{Binding NameText, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBox Grid.Column="2" Style="{StaticResource InputBox}" Margin="4,5" Text="{Binding UnitText, UpdateSourceTrigger=PropertyChanged}" />
                 <CheckBox Grid.Column="3" IsChecked="{Binding Visible}" HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -36,7 +36,7 @@
                     <ColumnDefinition Width="85" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{Binding ResolvedName}" ToolTip="{Binding Key}" VerticalAlignment="Center" Margin="8,0" Foreground="{StaticResource TextSubBrush}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="0" Text="{Binding ResolvedName}" ToolTip="{Binding Key}" VerticalAlignment="Center" Margin="8,0" Foreground="{DynamicResource TextSubBrush}" FontSize="11" TextTrimming="CharacterEllipsis" />
                 <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Margin="4,5" Text="{Binding ShortText, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBox Grid.Column="2" Style="{StaticResource InputBox}" Margin="4,5" Text="{Binding UnitText, UpdateSourceTrigger=PropertyChanged}" />
                 <CheckBox Grid.Column="3" IsChecked="{Binding Visible}" HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -56,7 +56,7 @@
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <Border Grid.Row="0" Background="Transparent" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
+                <Border Grid.Row="0" Background="Transparent" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
                     <Grid Margin="20,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="155" />
@@ -66,20 +66,20 @@
                             <ColumnDefinition Width="85" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="{loc:Loc Menu.MonitorItem}" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Foreground="{StaticResource TextSubBrush}" />
-                        <TextBlock Grid.Column="1" Text="{loc:Loc Menu.name}" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Foreground="{StaticResource TextSubBrush}" />
-                        <TextBlock Grid.Column="2" Text="{loc:Loc Menu.unit}" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Foreground="{StaticResource TextSubBrush}" />
-                        <TextBlock Grid.Column="3" Text="{loc:Loc Menu.showHide}" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Foreground="{StaticResource TextSubBrush}" />
-                        <TextBlock Grid.Column="4" Text="{loc:Loc Menu.sort}" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Foreground="{StaticResource TextSubBrush}" />
+                        <TextBlock Grid.Column="0" Text="{loc:Loc Menu.MonitorItem}" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource TextSubBrush}" />
+                        <TextBlock Grid.Column="1" Text="{loc:Loc Menu.name}" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource TextSubBrush}" />
+                        <TextBlock Grid.Column="2" Text="{loc:Loc Menu.unit}" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource TextSubBrush}" />
+                        <TextBlock Grid.Column="3" Text="{loc:Loc Menu.showHide}" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource TextSubBrush}" />
+                        <TextBlock Grid.Column="4" Text="{loc:Loc Menu.sort}" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource TextSubBrush}" />
                     </Grid>
                 </Border>
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Background="Transparent">
                     <ItemsControl ItemsSource="{Binding PanelGroups}" Margin="8,8,8,8">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border BorderBrush="{StaticResource BorderBrushLight}" BorderThickness="1" CornerRadius="12" Margin="0,0,0,14" Background="{StaticResource CardBrush}">
+                                <Border BorderBrush="{DynamicResource BorderBrushLight}" BorderThickness="{DynamicResource SkinCardBorderThickness}" CornerRadius="{DynamicResource SkinCardCornerRadius}" Margin="0,0,0,14" Background="{DynamicResource CardBrush}">
                                     <StackPanel>
-                                        <Border Background="{StaticResource GroupHeaderBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1" CornerRadius="11,11,0,0" Padding="8,3">
+                                        <Border Background="{DynamicResource GroupHeaderBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1" CornerRadius="{DynamicResource SkinCardTopCornerRadius}" Padding="8,3">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="155" />
@@ -89,7 +89,7 @@
                                                     <ColumnDefinition Width="85" />
                                                     <ColumnDefinition Width="*" />
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Grid.Column="0" Text="{Binding GroupKey}" FontWeight="Bold" Foreground="{StaticResource TextSubBrush}" VerticalAlignment="Center" Margin="4,0" />
+                                                <TextBlock Grid.Column="0" Text="{Binding GroupKey}" FontWeight="Bold" Foreground="{DynamicResource TextSubBrush}" VerticalAlignment="Center" Margin="4,0" />
                                                 <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Margin="4,2" Text="{Binding AliasText, UpdateSourceTrigger=PropertyChanged}" />
                                                 <CheckBox Grid.Column="3" IsChecked="{Binding AllChecked}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                 <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -120,7 +120,7 @@
                     <CheckBox Content="{loc:Loc Menu.HorizontalFollowsTaskbar}" Style="{StaticResource SettingCheck}" IsChecked="{Binding LinkHorizontal}" Margin="0,0,20,0" />
                     <CheckBox Content="{loc:Loc Menu.OnlyShowEnabled}" Style="{StaticResource SettingCheck}" IsChecked="{Binding OnlyVisible}" />
                 </StackPanel>
-                <Border Grid.Row="1" Background="Transparent" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
+                <Border Grid.Row="1" Background="Transparent" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
                     <Grid Margin="20,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="175" />
@@ -130,16 +130,16 @@
                             <ColumnDefinition Width="85" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="{loc:Loc Menu.MonitorItem}" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Foreground="{StaticResource TextSubBrush}" />
-                        <TextBlock Grid.Column="1" Text="{loc:Loc Menu.short}" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Foreground="{StaticResource TextSubBrush}" />
-                        <TextBlock Grid.Column="2" Text="{loc:Loc Menu.unit}" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Foreground="{StaticResource TextSubBrush}" />
-                        <TextBlock Grid.Column="3" Text="{loc:Loc Menu.showHide}" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Foreground="{StaticResource TextSubBrush}" />
-                        <TextBlock Grid.Column="4" Text="{loc:Loc Menu.sort}" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Foreground="{StaticResource TextSubBrush}" />
+                        <TextBlock Grid.Column="0" Text="{loc:Loc Menu.MonitorItem}" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource TextSubBrush}" />
+                        <TextBlock Grid.Column="1" Text="{loc:Loc Menu.short}" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource TextSubBrush}" />
+                        <TextBlock Grid.Column="2" Text="{loc:Loc Menu.unit}" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource TextSubBrush}" />
+                        <TextBlock Grid.Column="3" Text="{loc:Loc Menu.showHide}" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource TextSubBrush}" />
+                        <TextBlock Grid.Column="4" Text="{loc:Loc Menu.sort}" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource TextSubBrush}" />
                     </Grid>
                 </Border>
                 <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Background="Transparent">
-                    <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource BorderBrushLight}"
-                            BorderThickness="1" CornerRadius="12" Padding="6,4" Margin="0,0,0,8">
+                    <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrushLight}"
+                            BorderThickness="{DynamicResource SkinCardBorderThickness}" CornerRadius="{DynamicResource SkinCardCornerRadius}" Padding="6,4" Margin="0,0,0,8">
                         <ItemsControl ItemsSource="{Binding TaskbarRows}" ItemTemplate="{StaticResource TaskbarRowTemplate}" />
                     </Border>
                 </ScrollViewer>

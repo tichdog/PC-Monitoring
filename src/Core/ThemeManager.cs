@@ -93,15 +93,79 @@ namespace LiteMonitor.src.Core
         public string GroupBackground { get; set; } = "#2B2D31";
     }
 
+    /// <summary>
+    /// Full application shell skin: palette, control shape, bevels, fonts and
+    /// procedural background patterns. Stored inside each theme JSON.
+    /// </summary>
+    public class SkinConfig
+    {
+        public string Style { get; set; } = "modern";
+
+        public string FontFamily { get; set; } = "Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI";
+        public string MonoFontFamily { get; set; } = "Cascadia Mono, Consolas, Microsoft YaHei UI";
+
+        public string WindowBackground { get; set; } = "#0B0F14";
+        public string SidebarBackground { get; set; } = "#0E131A";
+        public string PanelBackground { get; set; } = "#121922";
+        public string ElevatedBackground { get; set; } = "#18212D";
+        public string GroupHeaderBackground { get; set; } = "#151D27";
+        public string Border { get; set; } = "#253142";
+        public string SubtleBorder { get; set; } = "#1A2330";
+
+        public string ButtonBackground { get; set; } = "#1A2431";
+        public string ButtonHover { get; set; } = "#223043";
+        public string ButtonPressed { get; set; } = "#16202C";
+        public string ButtonBorder { get; set; } = "#2A3748";
+        public string ButtonBorderHover { get; set; } = "#3A4B63";
+
+        public string Accent { get; set; } = "#4C8DFF";
+        public string AccentHover { get; set; } = "#6CA4FF";
+        public string AccentPressed { get; set; } = "#3A76DE";
+        public string AccentSoft { get; set; } = "#172842";
+
+        public string TextMain { get; set; } = "#E6EDF7";
+        public string TextSub { get; set; } = "#8C9BB0";
+        public string TextMuted { get; set; } = "#637287";
+        public string Warning { get; set; } = "#F5B955";
+        public string Danger { get; set; } = "#FF6B6B";
+        public string Success { get; set; } = "#45D483";
+
+        public string InputBackground { get; set; } = "#0D131B";
+        public string InputBorder { get; set; } = "#2A3748";
+        public string Hover { get; set; } = "#1A2533";
+        public string Selected { get; set; } = "#1E2E47";
+
+        public string ChartUp { get; set; } = "#5B9DFF";
+        public string ChartDown { get; set; } = "#45D483";
+        public string ChartGrid { get; set; } = "#1D2837";
+        public string ChartAxis { get; set; } = "#314156";
+        public string ScrollThumb { get; set; } = "#33445A";
+
+        public string WindowPattern { get; set; } = "none";
+        public string PanelPattern { get; set; } = "none";
+        public string SidebarPattern { get; set; } = "none";
+        public double PatternOpacity { get; set; } = 0.35;
+        public int PatternPixelSize { get; set; } = 4;
+
+        public int CornerRadius { get; set; } = 10;
+        public int CardCornerRadius { get; set; } = 12;
+        public int SmallCornerRadius { get; set; } = 8;
+        public int BorderThickness { get; set; } = 1;
+        public int ButtonBorderThickness { get; set; } = 1;
+        public bool Bevel { get; set; } = false;
+        public bool Shadow { get; set; } = true;
+    }
+
     public class Theme
     {
         public string Name { get; set; } = "Default";
-        public int Version { get; set; } = 3;
+        public int Version { get; set; } = 4;
 
         public LayoutConfig Layout { get; set; } = new();
         public FontConfig Font { get; set; } = new();
         public ThresholdConfig Thresholds { get; set; } = new();
         public ColorConfig Color { get; set; } = new();
+        public SkinConfig Skin { get; set; } = new();
     }
 
     public static class ThemeManager
@@ -167,6 +231,7 @@ namespace LiteMonitor.src.Core
                 theme.Font ??= new FontConfig();
                 theme.Color ??= new ColorConfig();
                 theme.Thresholds ??= new ThresholdConfig();
+                theme.Skin ??= new SkinConfig();
 
                 Current = theme;
                 return theme;

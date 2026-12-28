@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Media;
+using LiteMonitor.src.UI.Wpf.Services;
 using MediaColor = System.Windows.Media.Color;
 
 namespace LiteMonitor.src.UI.Wpf.Views
@@ -21,9 +22,17 @@ namespace LiteMonitor.src.UI.Wpf.Views
         public long Upload { get => (long)GetValue(UploadProperty); set => SetValue(UploadProperty, value); }
         public long Download { get => (long)GetValue(DownloadProperty); set => SetValue(DownloadProperty, value); }
 
-        private static readonly MediaColor BarBg = MediaColor.FromRgb(30, 41, 56);
-        private static readonly MediaColor UpColor = MediaColor.FromRgb(91, 157, 255);
-        private static readonly MediaColor DownColor = MediaColor.FromRgb(69, 212, 131);
+        private static MediaColor BarBg => SkinManager.Current.Hover;
+        private static MediaColor UpColor => SkinManager.Current.ChartUp;
+        private static MediaColor DownColor => SkinManager.Current.ChartDown;
+
+        public TrafficBarControl()
+        {
+            Loaded += (_, __) => SkinManager.SkinChanged += OnSkinChanged;
+            Unloaded += (_, __) => SkinManager.SkinChanged -= OnSkinChanged;
+        }
+
+        private void OnSkinChanged() => InvalidateVisual();
 
         protected override void OnRender(DrawingContext dc)
         {

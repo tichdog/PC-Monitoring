@@ -49,6 +49,9 @@ namespace LiteMonitor
         private DockEdge _dockEdge = DockEdge.None;
         private NativeMethods.RECT _autoHideArea;
         private bool _fadeInStarted;
+        private Brush? _panelBackgroundBrush;
+        private Color _panelBackgroundColor;
+        private ResolvedSkin? _panelBackgroundSkin;
 
         public event Action? TaskbarCreated;
         public event Action? DisplayChanged;
@@ -73,6 +76,10 @@ namespace LiteMonitor
             PreviewMouseRightButtonUp += OnMouseRightButtonUp;
             MouseLeave += OnMouseLeave;
             LostMouseCapture += OnLostMouseCapture;
+            SkinManager.SkinChanged += () => Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (_panel != null) OnPanelUpdated();
+            }));
         }
 
         private void OnLostMouseCapture(object sender, MouseEventArgs e)
@@ -137,7 +144,14 @@ namespace LiteMonitor
             if (snap == null) return;
 
             RootBorder.CornerRadius = new CornerRadius(Math.Min(Math.Max(0, snap.Style.CornerRadius), 32));
-            RootBorder.Background = ThemeWpf.GetBrush(snap.Style.Background);
+            var activeSkin = SkinManager.Current;
+            if (_panelBackgroundBrush == null || !ReferenceEquals(_panelBackgroundSkin, activeSkin) || _panelBackgroundColor != snap.Style.Background)
+            {
+                _panelBackgroundSkin = activeSkin;
+                _panelBackgroundColor = snap.Style.Background;
+                _panelBackgroundBrush = SkinManager.CreatePanelBackgroundBrush(snap.Style.Background);
+            }
+            RootBorder.Background = _panelBackgroundBrush;
             ResizeGrip.Foreground = ThemeWpf.GetBrush(snap.Style.TextGroup);
 
             double w = Math.Max(1, snap.Width);
