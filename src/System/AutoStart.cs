@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Security.Principal;
 using System.Windows.Forms;
-using System.Xml.Linq; // 新增：用于 XDocument
+using System.Xml.Linq;
 
 namespace LiteMonitor.src.SystemServices
 {
@@ -15,13 +15,13 @@ namespace LiteMonitor.src.SystemServices
         {
             string exePath = Process.GetCurrentProcess().MainModule!.FileName!;
 
-            // 1. 网络路径拦截 (保留你的原始逻辑)
+
             try
             {
                 string root = Path.GetPathRoot(exePath)!;
                 if ((!string.IsNullOrEmpty(root) && new DriveInfo(root).DriveType == DriveType.Network) || new Uri(exePath).IsUnc)
                 {
-                    MessageBox.Show("Windows 计划任务不支持在网络路径下运行。\n请移动到本地硬盘。", "错误", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Планировщик заданий Windows не поддерживает запуск с сетевого пути.\nПереместите программу на локальный диск.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
             }
@@ -31,55 +31,55 @@ namespace LiteMonitor.src.SystemServices
             {
                 if (IsEnabledForCurrentExe(exePath)) return;
 
-                // 使用 XML 方案，这是唯一能同时满足 [不报PowerShell错误] + [实现电池启动] 的方案
+
                 string tempXmlPath = Path.Combine(Path.GetTempPath(), $"LiteMonitor_Task_{Guid.NewGuid()}.xml");
 
                 try
                 {
-                    // 生成 XML 内容 (修改为获取 XDocument 对象)
+
                     var doc = GetTaskXml(exePath);
-                    
-                    // 写入临时文件 (修改为 doc.Save，它会自动处理 UTF-16 编码)
+
+
                     doc.Save(tempXmlPath);
 
-                    // 调用 schtasks 导入 XML
-                    // /F: 强制覆盖
-                    // /TN: 任务名
-                    // /XML: 指定配置文件
+
+
+
+
                     var startInfo = new ProcessStartInfo
                     {
                         FileName = "schtasks.exe",
                         Arguments = $"/Create /TN \"{TaskName}\" /XML \"{tempXmlPath}\" /F",
                         CreateNoWindow = true,
-                        UseShellExecute = false // 必须为 false 才能配合 CreateNoWindow 隐藏窗口
+                        UseShellExecute = false
                     };
-                    
+
                     using (var p = Process.Start(startInfo))
                     {
                         p?.WaitForExit();
-                        
-                        // 可选：检查退出码，如果非0则记录日志
+
+
                         // if (p.ExitCode != 0) { ... }
                     }
                 }
                 catch (Exception ex)
                 {
-                    // 捕获所有 IO 或 进程异常
-                    MessageBox.Show($"设置失败: {ex.Message}", "错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+                    MessageBox.Show($"Ошибка настройки: {ex.Message}", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 finally
                 {
-                    // 确保无论是否出错，都尝试清理临时文件
+
                     try
                     {
                         if (File.Exists(tempXmlPath)) File.Delete(tempXmlPath);
                     }
-                    catch { /* 忽略删除失败，临时文件残留无害 */ }
+                    catch {  }
                 }
             }
             else
             {
-                // 删除任务 (逻辑保持不变)
+
                 var startInfo = new ProcessStartInfo
                 {
                     FileName = "schtasks.exe",
@@ -140,7 +140,7 @@ namespace LiteMonitor.src.SystemServices
                                              x.Parent?.Name.LocalName == "Settings")
                         ?.Value;
 
-                    // 如果任务被用户或系统禁用，即使命令路径一致，也不能跳过重建/启用。
+
                     bool taskEnabled = !string.Equals(enabled, "false", StringComparison.OrdinalIgnoreCase);
                     return taskEnabled && string.Equals(command, exePath, StringComparison.OrdinalIgnoreCase);
                 }
@@ -152,19 +152,19 @@ namespace LiteMonitor.src.SystemServices
         }
 
         /// <summary>
-        /// 生成 XML 配置：完美复刻原始逻辑 + 增加高级电池/延迟设置
-        /// (已重构为 XDocument 方式)
+
+
         /// </summary>
         private static XDocument GetTaskXml(string exePath)
         {
-            // 细节保留：获取工作目录，对应你原始代码的 /STRTIN
+
             string exeDir = Path.GetDirectoryName(exePath)!;
 
             XNamespace ns = "http://schemas.microsoft.com/windows/2004/02/mit/task";
 
-            // 使用 XDocument 构建 XML
-            // 自动处理特殊字符转义（如路径中的 & ' 等）
-            // 自动处理编码声明 (UTF-16)
+
+
+
             var doc = new XDocument(
                 new XDeclaration("1.0", "UTF-16", null),
                 new XElement(ns + "Task",
@@ -216,6 +216,6 @@ namespace LiteMonitor.src.SystemServices
             return doc;
         }
 
-        // 原 EscapeXml 方法已移除，因 XDocument 会自动处理转义
+
     }
 }

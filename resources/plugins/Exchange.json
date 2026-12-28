@@ -1,15 +1,15 @@
 {
   "id": "Exchange",
   "meta": {
-    "name": "实时汇率监控",
+    "name": "Курсы валют",
     "version": "1.0",
-    "author": "LiteMonitor",
-    "description": "实时汇率监控，输入货币对，如 USD, EUR, GBP, JPY"
+    "author": "LiteMonitorRu",
+    "description": "Курсы валют в реальном времени; укажите валютную пару, например USD, EUR, GBP, JPY"
   },
   "inputs": [
     {
       "key": "from",
-      "label": "持有货币",
+      "label": "Исходная валюта",
       "type": "text",
       "default": "USD",
       "placeholder": "USD, EUR, GBP, JPY",
@@ -17,7 +17,7 @@
     },
     {
       "key": "to",
-      "label": "目标货币",
+      "label": "Целевая валюта",
       "type": "text",
       "default": "CNY",
       "placeholder": "CNY, USD, HKD",

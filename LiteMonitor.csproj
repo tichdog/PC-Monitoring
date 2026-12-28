@@ -11,10 +11,10 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <DebugType>none</DebugType>
 		<DebugSymbols>false</DebugSymbols>
-	  
-    <Version>1.3.7</Version><!-- 程序主版本（UpdateChecker / About用） -->
-    <AssemblyVersion>1.0.0.0</AssemblyVersion><!-- 稳定不动 -->
-    <FileVersion>1.3.7.0</FileVersion><!-- 文件属性显示 -->
+
+    <Version>1.3.7</Version><!-- основная версия программы (About) -->
+    <AssemblyVersion>1.0.0.0</AssemblyVersion><!-- не изменяется -->
+    <FileVersion>1.3.7.0</FileVersion><!-- отображается в свойствах файла -->
   </PropertyGroup>
 
 
@@ -23,7 +23,7 @@
     <PackageReference Include="System.Text.Json" Version="9.0.10" />
   </ItemGroup>
 
-    <!-- 自动复制 themes 与 lang 目录下的所有文件 -->
+    <!-- Автоматическое копирование файлов из каталогов themes и lang -->
     <ItemGroup>
         <Content Include="resources\themes\*.json">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
@@ -41,26 +41,20 @@
         </Content>
     </ItemGroup>
 	<ItemGroup>
-		<Content Include="resources\LiteMonitor.Updater.exe">
-			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
-		</Content>
-    <Content Include="使用说明(必读).txt">
+    <Content Include="ИНСТРУКЦИЯ.txt">
 			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</Content>
 	</ItemGroup>
-	
-	
+
+
 <ItemGroup>
   <Compile Remove="test\**" />
-  <Compile Remove="LiteMonitor.Updater\**" />
   <Compile Remove="LiteMonitor.Wpf\**" />
-  <EmbeddedResource Remove="LiteMonitor.Updater\**" />
   <EmbeddedResource Remove="LiteMonitor.Wpf\**" />
-  <None Remove="LiteMonitor.Updater\**" />
   <None Remove="LiteMonitor.Wpf\**" />
 </ItemGroup>
-	
-<!-- 引入文件资源管理 -->
+
+<!-- Подключение менеджера файловых ресурсов -->
   <ItemGroup>
     <Compile Update="Properties\Resources.Designer.cs">
       <DesignTime>True</DesignTime>
@@ -68,7 +62,7 @@
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
   </ItemGroup>
-<!-- 引入文件资源管理 -->
+<!-- Подключение менеджера файловых ресурсов -->
   <ItemGroup>
     <EmbeddedResource Update="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>

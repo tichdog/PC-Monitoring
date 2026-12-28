@@ -25,78 +25,78 @@ internal static class Program
 
     private static async Task<int> Main()
     {
-        // 测试只使用内存配置与模拟硬件，不打开驱动或保存用户设置。
+        
         typeof(Settings).GetField("_instance", BindingFlags.Static | BindingFlags.NonPublic)!.SetValue(null, new Settings());
         SettingsHelper.GlobalBlockSave = true;
-        await Run("自动模式优先保留主显卡风扇", () => GpuTest("", checkFan: true));
-        await Run("失效显卡首选项按自动模式刷新补充传感器", () => GpuTest("不存在的显卡"));
-        await Run("同名显卡旧配置按自动模式刷新补充传感器", () => GpuTest("同名显卡", duplicate: true));
-        await Run("有效显卡首选项保持严格单卡采集", () => GpuTest("/gpu/primary", explicitSelection: true));
-        await Run("关闭 GPU 监控时不预热显卡", GpuDisabledTest);
-        await Run("首次更新后才出现的传感器可以建图", GpuDelayedTest);
+        await Run("Авторежим сохраняет вентилятор основной видеокарты", () => GpuTest("", checkFan: true));
+        await Run("Недействительный выбор GPU обновляется в авторежиме", () => GpuTest("Несуществующая видеокарта"));
+        await Run("Старый выбор одноимённой GPU обновляется в авторежиме", () => GpuTest("Одноимённая видеокарта", duplicate: true));
+        await Run("Действительный выбор GPU сохраняет строгий сбор одной карты", () => GpuTest("/gpu/primary", explicitSelection: true));
+        await Run("При отключённом мониторинге GPU прогрев не выполняется", GpuDisabledTest);
+        await Run("Датчики, появившиеся после первого обновления, добавляются в карту", GpuDelayedTest);
         foreach (var (name, nominal, percent, registry, expected) in new (string, float?, float?, float, float?)[]
         {
-            ("标称频率结合睿频百分比", 3000, 150, 2500, 4500),
-            ("标称频率结合降频百分比", 3000, 50, 2500, 1500),
-            ("缺少标称计数器时用注册表基准", null, 160, 2500, 4000),
-            ("缺少百分比时回退标称值", 3000, null, 2500, 3000),
-            ("计数器均缺失时交给硬件传感器", null, null, 2500, null),
-            ("拒绝非数值性能百分比", 3000, float.NaN, 2500, null),
-            ("拒绝无限性能百分比", 3000, float.PositiveInfinity, 2500, null),
-            ("拒绝负性能百分比", 3000, -1, 2500, null),
-            ("拒绝零性能百分比", 3000, 0, 2500, null),
-            ("拒绝换算后过高频率", 3000, 1000, 2500, null),
-            ("拒绝无效基准频率", null, 100, float.NaN, null)
+            ("Номинальная частота с процентом турбо", 3000, 150, 2500, 4500),
+            ("Номинальная частота с процентом снижения", 3000, 50, 2500, 1500),
+            ("Без счётчика номинала используется база из реестра", null, 160, 2500, 4000),
+            ("Без процента используется номинальное значение", 3000, null, 2500, 3000),
+            ("Без счётчиков используется аппаратный датчик", null, null, 2500, null),
+            ("Отклонение нечислового процента производительности", 3000, float.NaN, 2500, null),
+            ("Отклонение бесконечного процента производительности", 3000, float.PositiveInfinity, 2500, null),
+            ("Отклонение отрицательного процента", 3000, -1, 2500, null),
+            ("Отклонение нулевого процента", 3000, 0, 2500, null),
+            ("Отклонение завышенной частоты после пересчёта", 3000, 1000, 2500, null),
+            ("Отклонение недействительной базовой частоты", null, 100, float.NaN, null)
         })
         {
-            await Run("CPU 频率：" + name, () =>
+            await Run("Частота CPU: " + name, () =>
             {
                 var method = typeof(PerformanceCounterManager).GetMethod("ResolveCpuFrequency", BindingFlags.Static | BindingFlags.NonPublic)!;
                 float? actual = (float?)method.Invoke(null, new object?[] { nominal, percent, registry });
-                Check(actual == expected, "频率回退计算不符合预期");
+                Check(actual == expected, "Резервный расчёт частоты не совпал с ожидаемым");
                 return Task.CompletedTask;
             });
         }
-        await Run("特殊字符密码可正常认证且拒绝重复参数", AuthTest);
-        await Run("未完整发送的请求头不能进入快照处理", PartialHeaderTest);
-        await Run("慢请求头在截止时间后释放连接", HeaderTimeoutTest);
-        await Run("超过上限的请求头不能进入快照处理", HeaderSizeTest);
-        await Run("股票代码清洗兼容指数与普通美股", StockTest);
-        await Run("内存和显存的数值与自定义单位一致", MemoryTest);
-        await Run("TLS：插件拒绝不可信服务器证书", async () =>
+        await Run("Пароль со спецсимволами проходит аутентификацию, дубли параметров отклоняются", AuthTest);
+        await Run("Неполные заголовки не попадают в обработку снимка", PartialHeaderTest);
+        await Run("Медленный запрос освобождает соединение по тайм-ауту", HeaderTimeoutTest);
+        await Run("Слишком большой заголовок не попадает в обработку снимка", HeaderSizeTest);
+        await Run("Плагин акций использует глобальный API", StockTest);
+        await Run("Значения ОЗУ и видеопамяти согласованы с настраиваемыми единицами", MemoryTest);
+        await Run("TLS: плагин отклоняет недоверенный сертификат", async () =>
         {
             using var executor = new PluginExecutor();
             var http = (HttpClient)typeof(PluginExecutor).GetField("_http", Private)!.GetValue(executor)!;
             await RejectUntrustedCertificate(_ => http);
         });
-        await Run("TLS：插件代理拒绝不可信服务器证书", async () =>
+        await Run("TLS: прокси плагина отклоняет недоверенный сертификат", async () =>
         {
             using var executor = new PluginExecutor();
             var getClient = typeof(PluginExecutor).GetMethod("GetClient", Private)!;
             await RejectUntrustedCertificate(port => (HttpClient)getClient.Invoke(executor, new object[] { "http://127.0.0.1:" + port })!, proxy: true);
         });
-        foreach (var type in new[] { typeof(UpdateChecker), typeof(NetworkSpeedTester) })
+        foreach (var type in new[] { typeof(NetworkSpeedTester) })
         {
-            await Run("TLS：" + type.Name + " 拒绝不可信服务器证书", async () =>
+            await Run("TLS：" + type.Name + " отклоняет недоверенный сертификат", async () =>
             {
                 var http = (HttpClient)type.GetField("http", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
                 await RejectUntrustedCertificate(_ => http);
             });
         }
-        await Run("TLS：原生行情客户端拒绝不可信服务器证书", async () =>
+        await Run("TLS: нативный клиент котировок отклоняет недоверенный сертификат", async () =>
         {
             using var http = (HttpClient)typeof(CryptoNative).GetMethod("CreateClient", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, null)!;
             await RejectUntrustedCertificate(_ => http);
         });
 
-        Console.WriteLine($"发版审查：通过 {_passed} 项，失败 {_failed} 项。");
+        Console.WriteLine($"Проверка выпуска: пройдено {_passed}, провалено {_failed}.");
         return _failed == 0 ? 0 : 1;
     }
 
     private static Task GpuTest(string preference, bool checkFan = false, bool explicitSelection = false, bool duplicate = false)
     {
-        var primary = Hardware(HardwareType.GpuNvidia, duplicate ? "同名显卡" : "主显卡", "primary");
-        var secondary = Hardware(HardwareType.GpuIntel, duplicate ? "同名显卡" : "Intel UHD", "secondary");
+        var primary = Hardware(HardwareType.GpuNvidia, duplicate ? "Одноимённая видеокарта" : "Основная видеокарта", "primary");
+        var secondary = Hardware(HardwareType.GpuIntel, duplicate ? "Одноимённая видеокарта" : "Intel UHD", "secondary");
         Proxy(primary).Values["Sensors"] = new[] { Sensor(primary, "GPU Core", SensorType.Load), Sensor(primary, "Fan", SensorType.Fan) };
         Proxy(secondary).Values["Sensors"] = new[] { Sensor(secondary, "GPU Core", SensorType.Temperature), Sensor(secondary, "Fan", SensorType.Fan) };
         var computer = Computer(primary, secondary);
@@ -107,7 +107,7 @@ internal static class Program
         map.Rebuild(computer, cfg);
         if (checkFan)
         {
-            Check(map.TryGetSensor("GPU.Fan", out var fan) && ReferenceEquals(fan!.Hardware, primary), "低优先级显卡覆盖了主显卡风扇");
+            Check(map.TryGetSensor("GPU.Fan", out var fan) && ReferenceEquals(fan!.Hardware, primary), "Вентилятор карты с низким приоритетом перекрыл вентилятор основной");
         }
         else
         {
@@ -115,32 +115,32 @@ internal static class Program
             typeof(HardwareMonitor).GetField("_cfg", Private)!.SetValue(monitor, cfg);
             typeof(HardwareMonitor).GetField("_sensorMap", Private)!.SetValue(monitor, map);
             bool refresh = (bool)typeof(HardwareMonitor).GetMethod("ShouldUpdateGpuHardware", Private)!.Invoke(monitor, new object[] { secondary })!;
-            Check(refresh == !explicitSelection, "显卡刷新规则与建图选择规则不一致");
-            Check(map.TryGetSensor("GPU.Temp", out _) == !explicitSelection, "显卡映射范围不符合预期");
+            Check(refresh == !explicitSelection, "Правило обновления GPU не совпадает с правилом выбора карты");
+            Check(map.TryGetSensor("GPU.Temp", out _) == !explicitSelection, "Диапазон сопоставления GPU не соответствует ожидаемому");
         }
         return Task.CompletedTask;
     }
 
     private static Task GpuDisabledTest()
     {
-        var gpu = Hardware(HardwareType.GpuNvidia, "主显卡", "primary");
+        var gpu = Hardware(HardwareType.GpuNvidia, "Основная видеокарта", "primary");
         var cfg = new Settings();
         cfg.MonitorItems.Clear();
         new SensorMap().Rebuild(Computer(gpu), cfg);
-        Check(Proxy(gpu).Updates == 0, "禁用 GPU 后仍然预热");
+        Check(Proxy(gpu).Updates == 0, "GPU прогревается даже при отключённом мониторинге");
         return Task.CompletedTask;
     }
 
     private static Task GpuDelayedTest()
     {
-        var gpu = Hardware(HardwareType.GpuNvidia, "主显卡", "primary");
+        var gpu = Hardware(HardwareType.GpuNvidia, "Основная видеокарта", "primary");
         Proxy(gpu).OnUpdate = () => Proxy(gpu).Values["Sensors"] = new[] { Sensor(gpu, "GPU Core", SensorType.Load) };
         var cfg = new Settings();
         cfg.MonitorItems.Clear();
         cfg.MonitorItems.Add(new MonitorItemConfig { Key = "GPU.Load", VisibleInPanel = true });
         var map = new SensorMap();
         map.Rebuild(Computer(gpu), cfg);
-        Check(Proxy(gpu).Updates == 1 && map.TryGetSensor("GPU.Load", out _), "首次更新产生的传感器没有映射");
+        Check(Proxy(gpu).Updates == 1 && map.TryGetSensor("GPU.Load", out _), "Датчики первого обновления не сопоставлены");
         return Task.CompletedTask;
     }
 
@@ -151,14 +151,14 @@ internal static class Program
         bool Accept(string target) => (bool)auth.Invoke(manager, new object[] { $"GET {target} HTTP/1.1\r\nHost: localhost\r\n\r\n" })!;
         try
         {
-            foreach (var password in new[] { "中文空 格+&=%", "a+b", "a b", "plain" })
+            foreach (var password in new[] { "тест пароль+&=?", "a+b", "a b", "plain" })
             {
                 Settings.Load().WebServerPassword = password;
                 string encoded = Uri.EscapeDataString(password);
-                Check(Accept("/api/snapshot?pwd=" + encoded), "编码后的密码认证失败");
-                Check(!Accept("/api/snapshot?pwd=wrong"), "错误密码通过认证");
-                Check(!Accept("/api/snapshot?pwd=" + encoded + "&pwd=wrong"), "重复密码参数应拒绝");
-                Check(!Accept("/api/snapshot?other=pwd=" + encoded), "非独立参数通过认证");
+                Check(Accept("/api/snapshot?pwd=" + encoded), "Аутентификация закодированного пароля не прошла");
+                Check(!Accept("/api/snapshot?pwd=wrong"), "Неверный пароль прошёл аутентификацию");
+                Check(!Accept("/api/snapshot?pwd=" + encoded + "&pwd=wrong"), "Повторяющийся параметр пароля должен отклоняться");
+                Check(!Accept("/api/snapshot?other=pwd=" + encoded), "Неотдельный параметр прошёл аутентификацию");
             }
         }
         finally { Settings.Load().WebServerPassword = ""; }
@@ -173,7 +173,7 @@ internal static class Program
             client.Client.Shutdown(SocketShutdown.Send);
             byte[] buffer = new byte[1024];
             int count = await stream.ReadAsync(buffer).AsTask().WaitAsync(TimeSpan.FromSeconds(2));
-            Check(count == 0, "未完整请求头不应得到快照数据");
+            Check(count == 0, "При неполном заголовке снимок не должен возвращаться");
             await handler.WaitAsync(TimeSpan.FromSeconds(2));
         });
     }
@@ -185,7 +185,7 @@ internal static class Program
             await stream.WriteAsync(Encoding.ASCII.GetBytes("GET / HTTP/1.1\r\n"));
             await handler.WaitAsync(TimeSpan.FromSeconds(7));
             byte[] buffer = new byte[1];
-            Check(await stream.ReadAsync(buffer).AsTask().WaitAsync(TimeSpan.FromSeconds(1)) == 0, "截止时间后连接未释放");
+            Check(await stream.ReadAsync(buffer).AsTask().WaitAsync(TimeSpan.FromSeconds(1)) == 0, "Соединение не освобождено после тайм-аута");
         });
     }
 
@@ -196,7 +196,7 @@ internal static class Program
             await stream.WriteAsync(Encoding.ASCII.GetBytes("GET /api/snapshot HTTP/1.1\r\nPadding: " + new string('a', 8192)));
             await handler.WaitAsync(TimeSpan.FromSeconds(2));
             byte[] buffer = new byte[1];
-            try { Check(await stream.ReadAsync(buffer).AsTask().WaitAsync(TimeSpan.FromSeconds(1)) == 0, "超长请求不应得到快照数据"); }
+            try { Check(await stream.ReadAsync(buffer).AsTask().WaitAsync(TimeSpan.FromSeconds(1)) == 0, "При слишком большом запросе снимок не должен возвращаться"); }
             catch (IOException) { }
         });
     }
@@ -223,18 +223,14 @@ internal static class Program
     private static Task StockTest()
     {
         var template = JsonSerializer.Deserialize<PluginTemplate>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Stock.json")))!;
-        foreach (var (input, expected) in new[] { ("us.NDX", "usNDX"), ("usBABA.N", "usBABA"), ("usAAPL.O", "usAAPL"), ("sh600519", "sh600519") })
-        {
-            var context = new Dictionary<string, string> { ["code"] = input };
-            PluginProcessor.ApplyTransforms(template.Execution.Steps![0].Process!, context);
-            Check(context["code"] == expected, "股票代码清洗错误：" + input);
-        }
+        string url = template.Execution.Steps![0].Url ?? "";
+        Check(url.Contains("finance.yahoo.com", StringComparison.OrdinalIgnoreCase), "Плагин акций должен использовать Yahoo Finance");
         return Task.CompletedTask;
     }
 
     private static async Task RejectUntrustedCertificate(Func<int, HttpClient> getClient, bool proxy = false)
     {
-        // 只在本地生成临时自签名证书，不修改系统信任存储，也不依赖外部测试网站。
+        
         using var key = RSA.Create(2048);
         var request = new CertificateRequest("CN=localhost", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
         var names = new SubjectAlternativeNameBuilder();
@@ -242,7 +238,7 @@ internal static class Program
         names.AddDnsName("localhost");
         request.CertificateExtensions.Add(names.Build());
         using var generated = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
-        // Windows 的 TLS 服务端需要导入带私钥的证书；仅导入内存对象，不加入信任存储。
+        
         using var certificate = new X509Certificate2(generated.Export(X509ContentType.Pfx));
         var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
@@ -259,10 +255,10 @@ internal static class Program
                 while (!header.ToString().EndsWith("\r\n\r\n"))
                 {
                     int count = await network.ReadAsync(one, timeout.Token);
-                    if (count == 0 || header.Length > 8192) throw new IOException("代理请求不完整");
+                    if (count == 0 || header.Length > 8192) throw new IOException("Неполный запрос прокси");
                     header.Append((char)one[0]);
                 }
-                Check(header.ToString().StartsWith("CONNECT "), "应通过显式代理建立隧道");
+                Check(header.ToString().StartsWith("CONNECT "), "Должен создаваться туннель через явный прокси");
                 await network.WriteAsync(Encoding.ASCII.GetBytes("HTTP/1.1 200 Connection Established\r\n\r\n"), timeout.Token);
             }
             using var ssl = new SslStream(network);
@@ -283,7 +279,7 @@ internal static class Program
             bool rejected = false;
             try { await http.GetStringAsync(proxy ? "https://localhost/" : $"https://127.0.0.1:{port}/", timeout.Token); }
             catch (HttpRequestException ex) when (ex.InnerException is AuthenticationException) { rejected = true; }
-            Check(rejected, "不可信证书被接受，或请求未到达证书校验阶段");
+            Check(rejected, "Недоверенный сертификат принят или запрос не дошёл до проверки");
         }
         finally
         {
@@ -302,11 +298,11 @@ internal static class Program
         foreach (string key in new[] { "MEM.Load", "GPU.VRAM" })
         {
             string expectedCapacity = key == "MEM.Load" ? "16.0" : "4.00";
-            Check(MetricUtils.GetValueStr(key, 50, false, "%") == "50.0", "百分号单位未保留百分比数值");
-            Check(MetricUtils.GetValueStr(key, 50, false, "{u}") == expectedCapacity, "默认容量转换错误");
+            Check(MetricUtils.GetValueStr(key, 50, false, "%") == "50.0", "Единица % не сохранила процентное значение");
+            Check(MetricUtils.GetValueStr(key, 50, false, "{u}") == expectedCapacity, "Ошибка преобразования объёма по умолчанию");
             var item = new MetricItem { Key = key, DisplayValue = 50, BoundConfig = new MonitorItemConfig { Key = key, UnitPanel = "%", UnitTaskbar = "{u}" } };
-            Check(item.GetFormattedText(false) == "50.0%", "面板格式化不一致");
-            Check(item.GetFormattedText(true) == expectedCapacity + "GB", "任务栏格式化不一致");
+            Check(item.GetFormattedText(false) == "50.0%", "Форматирование панели не совпадает");
+            Check(item.GetFormattedText(true) == expectedCapacity + "GB", "Форматирование панели задач не совпадает");
         }
         return Task.CompletedTask;
     }
@@ -340,12 +336,12 @@ internal static class Program
     private static void Check(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
     private static async Task Run(string name, Func<Task> test)
     {
-        try { await test(); _passed++; Console.WriteLine("通过：" + name); }
-        catch (Exception ex) { _failed++; Console.WriteLine($"失败：{name}：{ex.GetBaseException().Message}"); }
+        try { await test(); _passed++; Console.WriteLine("Пройдено: " + name); }
+        catch (Exception ex) { _failed++; Console.WriteLine($"Провалено: {name}: {ex.GetBaseException().Message}"); }
     }
 }
 
-// 用动态代理模拟硬件接口，只向真实业务代码提供测试所需的传感器。
+
 public class StubProxy : DispatchProxy
 {
     public Dictionary<string, object?> Values = new();

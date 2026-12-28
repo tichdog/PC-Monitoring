@@ -23,22 +23,22 @@ internal static class Program
     [STAThread]
     private static int Main()
     {
-        // 只使用内存配置，避免读取或保存用户的真实配置。
+        
         typeof(Settings).GetField("_instance", BindingFlags.Static | BindingFlags.NonPublic)!.SetValue(null, new Settings());
-        LanguageManager.Load("zh");
-        Run("WebSocket 与 HTTP 回归", () => NetworkTests().GetAwaiter().GetResult(), count: false);
-        Run("中文分组别名保存与重置", () => AliasTests("zh"));
-        Run("英文分组别名保存与重置", () => AliasTests("en"));
-        Run("映射到期后更新循环同步缓存", CacheTests);
-        Run("汇率货币对与自定义简称", ExchangeTests);
-        Console.WriteLine($"总计通过 {_passed} 项，失败 {_failed} 项。");
+        LanguageManager.Load("ru");
+        Run("Регрессия WebSocket и HTTP", () => NetworkTests().GetAwaiter().GetResult(), count: false);
+        Run("Групповые псевдонимы (ru)", () => AliasTests("ru"));
+        Run("Групповые псевдонимы (en)", () => AliasTests("en"));
+        Run("Синхронизация кэша при обновлении после истечения срока", CacheTests);
+        Run("Валютная пара и пользовательский псевдоним", ExchangeTests);
+        Console.WriteLine($"Всего пройдено {_passed}, провалено {_failed}.");
         return _failed == 0 ? 0 : 1;
     }
 
     private static void Run(string name, Action test, bool count = true)
     {
-        try { test(); if (count) _passed++; Console.WriteLine($"通过：{name}"); }
-        catch (Exception ex) { _failed++; Console.WriteLine($"失败：{name}：{ex.GetBaseException().Message}"); }
+        try { test(); if (count) _passed++; Console.WriteLine($"Пройдено: {name}"); }
+        catch (Exception ex) { _failed++; Console.WriteLine($"Провалено: {name}: {ex.GetBaseException().Message}"); }
     }
 
     private static void Check(bool condition, string message)
@@ -55,7 +55,7 @@ internal static class Program
             await Exchange(Request(header + Key), "HTTP/1.1 101", websocket: true);
         await Exchange(Request("Sec-WebSocket-Key: \t" + Key + " \t", upgrade: "upgrade:\tWebSocket"), "HTTP/1.1 101", websocket: true, fragmented: true);
 
-        // 非法键、重复键、伪字段和正文不能被误当作合法握手键。
+        
         foreach (var header in new[] { "", "Sec-WebSocket-Key:", "Sec-WebSocket-Key: invalid!", "Sec-WebSocket-Key: YQ==", "X-Sec-WebSocket-Key: " + Key, "Sec-WebSocket-Key: " + Key + "\r\nsec-websocket-key: " + Key })
             await Exchange(Request(header), "");
         await Exchange(Request("") + "Sec-WebSocket-Key: " + Key, "");
@@ -94,7 +94,7 @@ internal static class Program
             {
                 await stream.WriteAsync(requestBytes.AsMemory(0, requestBytes.Length - 2), deadline.Token);
                 await Task.Delay(40);
-                Check(!handler.IsCompleted, "分段请求尚未结束时不应提前处理");
+                Check(!handler.IsCompleted, "Фрагментированный запрос не должен обрабатываться досрочно");
                 await stream.WriteAsync(requestBytes.AsMemory(requestBytes.Length - 2), deadline.Token);
             }
             else await stream.WriteAsync(requestBytes, deadline.Token);
@@ -109,26 +109,26 @@ internal static class Program
                 if (websocket && Encoding.ASCII.GetString(response.ToArray()).Contains("\r\n\r\n")) break;
             }
             string text = Encoding.UTF8.GetString(response.ToArray());
-            Check(expected == "" ? text == "" : text.StartsWith(expected), $"预期 {expected}，实际 {text.Split('\r')[0]}");
+            Check(expected == "" ? text == "" : text.StartsWith(expected), $"Ожидалось {expected}, получено {text.Split('\r')[0]}");
             if (websocket)
             {
-                Check(text.Contains("Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo="), "标准握手键计算错误");
-                Check(!handler.IsCompleted, "成功握手后连接被提前关闭");
+                Check(text.Contains("Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo="), "Ошибка расчёта стандартного ключа рукопожатия");
+                Check(!handler.IsCompleted, "Соединение закрыто досрочно после успешного рукопожатия");
                 if (broadcast)
                 {
                     manager.Start();
                     byte[] frameHeader = new byte[2];
                     await stream.ReadExactlyAsync(frameHeader, deadline.Token);
-                    Check(frameHeader[0] == 0x81 && frameHeader[1] == 11, "广播帧头错误");
+                    Check(frameHeader[0] == 0x81 && frameHeader[1] == 11, "Ошибка заголовка кадра рассылки");
                     byte[] payload = new byte[frameHeader[1]];
                     await stream.ReadExactlyAsync(payload, deadline.Token);
-                    Check(Encoding.UTF8.GetString(payload) == "{\"test\":42}", "广播数据错误");
+                    Check(Encoding.UTF8.GetString(payload) == "{\"test\":42}", "Ошибка данных рассылки");
                 }
-                // 合法空关闭帧带掩码，确认收循环退出并释放连接。
+                
                 await stream.WriteAsync(new byte[] { 0x88, 0x80, 0, 0, 0, 0 }, deadline.Token);
-                Check(await stream.ReadAsync(buffer, deadline.Token) == 0, "关闭帧后连接未释放");
+                Check(await stream.ReadAsync(buffer, deadline.Token) == 0, "Соединение не освобождено после кадра закрытия");
             }
-            if (snapshot) Check(text.EndsWith("{\"test\":42}"), "HTTP 快照数据变化");
+            if (snapshot) Check(text.EndsWith("{\"test\":42}"), "Данные HTTP-снимка изменились");
             await handler.WaitAsync(TimeSpan.FromSeconds(2));
             _passed++;
         }
@@ -146,15 +146,15 @@ internal static class Program
         LanguageManager.Load(language);
         LanguageManager.ClearOverrides();
         string original = LanguageManager.GetOriginal("Groups.CPU");
-        LanguageManager.SetOverride("Groups.CPU", "自定义处理器");
+        LanguageManager.SetOverride("Groups.CPU", "Свой процессор");
         using var defaultHeader = new MonitorGroupHeader("CPU", "");
-        Check(defaultHeader.InputAlias.Inner.Text == original, "无别名时被旧翻译覆盖污染");
+        Check(defaultHeader.InputAlias.Inner.Text == original, "Без псевдонима значение перекрыто старым переводом");
         using var page = new MonitorPage();
         var cfg = new Settings();
-        cfg.GroupAliases["CPU"] = "自定义处理器";
+        cfg.GroupAliases["CPU"] = "Свой процессор";
         SetField(page, typeof(SettingsPageBase), "Config", cfg);
         SetField(page, typeof(MonitorPage), "_workingList", new List<MonitorItemConfig>());
-        using var header = new MonitorGroupHeader("CPU", "自定义处理器");
+        using var header = new MonitorGroupHeader("CPU", "Свой процессор");
         using var rows = new Panel();
         var blockType = typeof(MonitorPage).GetNestedType("GroupBlock", BindingFlags.NonPublic)!;
         using var block = (Control)Activator.CreateInstance(blockType, header, rows)!;
@@ -162,23 +162,23 @@ internal static class Program
         container.Controls.Add(block);
         var save = typeof(MonitorPage).GetMethod("SaveToWorkingList", Fields)!;
         for (int i = 0; i < 3; i++) save.Invoke(page, new object?[] { null });
-        Check(cfg.GroupAliases.GetValueOrDefault("CPU") == "自定义处理器", "反复保存清除了别名");
-        header.InputAlias.Inner.Text = " 新名称 ";
+        Check(cfg.GroupAliases.GetValueOrDefault("CPU") == "Свой процессор", "Многократное сохранение удалило псевдоним");
+        header.InputAlias.Inner.Text = " Новое имя ";
         save.Invoke(page, new object?[] { null });
-        Check(cfg.GroupAliases["CPU"] == "新名称", "修改别名或去空格失败");
+        Check(cfg.GroupAliases["CPU"] == "Новое имя", "Не удалось изменить или обрезать пробелы псевдонима");
         header.InputAlias.Inner.Text = original;
         save.Invoke(page, new object?[] { null });
-        Check(!cfg.GroupAliases.ContainsKey("CPU"), "默认名称没有清除自定义别名");
+        Check(!cfg.GroupAliases.ContainsKey("CPU"), "Значение по умолчанию не удалило пользовательский псевдоним");
         header.InputAlias.Inner.Text = " ";
-        cfg.GroupAliases["CPU"] = "旧名称";
+        cfg.GroupAliases["CPU"] = "Старое имя";
         save.Invoke(page, new object?[] { null });
-        Check(!cfg.GroupAliases.ContainsKey("CPU"), "空别名没有恢复默认值");
+        Check(!cfg.GroupAliases.ContainsKey("CPU"), "Пустой псевдоним не восстановил значение по умолчанию");
         LanguageManager.ClearOverrides();
     }
 
     private static void CacheTests()
     {
-        // 不打开硬件或安装驱动，只给真实更新循环注入空硬件树和旧缓存。
+        
         var cfg = new Settings { UseWinPerCounters = false };
         var computer = new Computer();
         var map = new SensorMap();
@@ -196,15 +196,15 @@ internal static class Program
         bool completed = false;
         monitor.OnValuesUpdated += () => completed = true;
         monitor.UpdateAll();
-        Check(completed, "更新循环未正常结束");
+        Check(completed, "Цикл обновления завершился некорректно");
         var refreshed = (Dictionary<string, ISensor>)GetField(provider, "_manualSensorCache");
-        Check(!ReferenceEquals(cache, refreshed) && !refreshed.ContainsKey("GPU.Load"), "到期重建后仍持有旧对象缓存");
-        Check(tickCache.Count == 0, "帧缓存没有清除");
+        Check(!ReferenceEquals(cache, refreshed) && !refreshed.ContainsKey("GPU.Load"), "После перестроения остался кэш старых объектов");
+        Check(tickCache.Count == 0, "Кэш кадров не очищен");
         monitor.UpdateAll();
-        Check(ReferenceEquals(refreshed, GetField(provider, "_manualSensorCache")), "未到期却重复预热缓存");
+        Check(ReferenceEquals(refreshed, GetField(provider, "_manualSensorCache")), "Повторный прогрев кэша до истечения срока");
         SetField(map, typeof(SensorMap), "_lastMapBuild", DateTime.Now.AddMinutes(-11));
         monitor.UpdateAll();
-        Check(!ReferenceEquals(refreshed, GetField(provider, "_manualSensorCache")), "再次到期没有同步缓存");
+        Check(!ReferenceEquals(refreshed, GetField(provider, "_manualSensorCache")), "Кэш не синхронизирован при повторном истечении срока");
     }
 
     private static void ExchangeTests()
@@ -212,12 +212,12 @@ internal static class Program
         var template = JsonSerializer.Deserialize<PluginTemplate>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "resources/plugins/Exchange.json")))!;
         var output = template.Outputs.Single();
         string Label(string to) => PluginProcessor.ResolveTemplate(output.ShortLabel, new() { ["from"] = "USD", ["to"] = to });
-        Check(Label("JPY") == "USD/JPY" && Label("GBP") == "USD/GBP", "相同基础货币的简称无法区分");
-        Check(PluginProcessor.ResolveTemplate(output.Format, new() { ["rate"] = "7.12" }) == "7.12", "汇率数值格式变化");
-        var config = new MonitorItemConfig { Key = "DASH.回归汇率", DynamicTaskbarLabel = Label("JPY"), TaskbarLabel = "自定简称" };
-        Check(MetricLabelResolver.ResolveShortLabel(config) == "自定简称", "覆盖了用户自定义简称");
+        Check(Label("JPY") == "USD/JPY" && Label("GBP") == "USD/GBP", "Псевдонимы для одной базовой валюты не различаются");
+        Check(PluginProcessor.ResolveTemplate(output.Format, new() { ["rate"] = "7.12" }) == "7.12", "Формат значения курса изменился");
+        var config = new MonitorItemConfig { Key = "DASH.ТестКурса", DynamicTaskbarLabel = Label("JPY"), TaskbarLabel = "СвойКурс" };
+        Check(MetricLabelResolver.ResolveShortLabel(config) == "СвойКурс", "Перезаписан пользовательский псевдоним");
         config.TaskbarLabel = "";
-        Check(MetricLabelResolver.ResolveShortLabel(config) == "USD/JPY", "默认简称回退失败");
+        Check(MetricLabelResolver.ResolveShortLabel(config) == "USD/JPY", "Не сработал откат к псевдониму по умолчанию");
     }
 
     private static object GetField(object target, string name) => target.GetType().GetField(name, Fields)!.GetValue(target)!;

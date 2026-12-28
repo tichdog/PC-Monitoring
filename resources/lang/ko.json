@@ -106,9 +106,7 @@
     "CancelShutdown": "종료 취소",
     "MinutesLater": "분 후",
     "HoursLater": "시간 후",
-    "CheckUpdate": "업데이트 확인",
     "Feedback": "피드백",
-    "Changelog": "변경 로그",
     "RestartApp": "앱 재시작",
 
     "__Comment_Page1__": "--- 1. Main Panel ---",
@@ -208,11 +206,10 @@
 
     "__Comment_Page5__": "--- 5. System ---",
     "SystemHardwar": "시스템",
-    
+
     "SystemSettings": "일반",
     "Language": "언어 / Language",
     "AutoStart": "자동 실행",
-    "AutoCheckUpdate": "자동 확인",
     "HideTrayIcon": "트레이 숨김",
 
     "Calibration": "보정",

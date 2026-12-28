@@ -6,8 +6,8 @@ using System.Text.RegularExpressions;
 namespace LiteMonitor.src.Plugins
 {
     /// <summary>
-    /// 插件数据处理类
-    /// 负责 JSON 解析、变量提取和数据转换
+
+
     /// </summary>
     public static class PluginProcessor
     {
@@ -15,8 +15,8 @@ namespace LiteMonitor.src.Plugins
         private static readonly Regex _templateRegex = new Regex(@"\{\{(.+?)\}\}", RegexOptions.Compiled);
 
         /// <summary>
-        /// 从 JSON 对象中提取值
-        /// 支持路径语法: "data.current.temp" 或 "list[0].id"
+
+
         /// </summary>
         public static string ExtractJsonValue(JsonElement root, string path)
         {
@@ -24,7 +24,7 @@ namespace LiteMonitor.src.Plugins
             {
                 var current = root;
                 // [Optimization] Avoid frequent Split if path is simple
-                if (!path.Contains('.') && !path.Contains('[')) 
+                if (!path.Contains('.') && !path.Contains('['))
                 {
                     if (current.ValueKind == JsonValueKind.Object && current.TryGetProperty(path, out var prop))
                         return JsonElementToString(prop);
@@ -40,7 +40,7 @@ namespace LiteMonitor.src.Plugins
                         // Handle Array Index: list[0]
                         int idxStart = part.IndexOf('[');
                         string name = part.Substring(0, idxStart);
-                        
+
                         // Parse index (fast span-like logic not available in .NET Framework / Standard 2.0 easily, keep substring)
                         if (!int.TryParse(part.Substring(idxStart + 1, part.Length - idxStart - 2), out int index)) return PluginConstants.STATUS_UNKNOWN;
 
@@ -48,7 +48,7 @@ namespace LiteMonitor.src.Plugins
                         {
                             if (current.ValueKind != JsonValueKind.Object || !current.TryGetProperty(name, out current)) return PluginConstants.STATUS_UNKNOWN;
                         }
-                        
+
                         if (current.ValueKind != JsonValueKind.Array || index >= current.GetArrayLength()) return PluginConstants.STATUS_UNKNOWN;
                         current = current[index];
                     }
@@ -81,7 +81,7 @@ namespace LiteMonitor.src.Plugins
         }
 
         /// <summary>
-        /// 应用数据转换规则 (Transforms)
+
         /// </summary>
         public static void ApplyTransforms(List<PluginTransform> transforms, Dictionary<string, string> context)
         {
@@ -91,7 +91,7 @@ namespace LiteMonitor.src.Plugins
             {
                 string src = !string.IsNullOrEmpty(t.SourceVar) ? t.SourceVar : t.TargetVar;
 
-                if (!context.ContainsKey(src)) continue; 
+                if (!context.ContainsKey(src)) continue;
 
                 string val = context[src];
 
@@ -123,7 +123,7 @@ namespace LiteMonitor.src.Plugins
             try
             {
                 string replacement = t.To;
-                if (replacement.Contains("{{")) 
+                if (replacement.Contains("{{"))
                 {
                     replacement = ResolveTemplate(replacement, context);
                 }
@@ -141,7 +141,7 @@ namespace LiteMonitor.src.Plugins
                 {
                     int groupIndex = 1;
                     if (int.TryParse(t.To, out int idx)) groupIndex = idx;
-                    
+
                     if (groupIndex < match.Groups.Count)
                     {
                         return match.Groups[groupIndex].Value;
@@ -174,22 +174,22 @@ namespace LiteMonitor.src.Plugins
                     }
                     sorted.Sort((a, b) => a.Th.CompareTo(b.Th));
 
-                    string result = sorted[0].Val; 
-                    
+                    string result = sorted[0].Val;
+
                     for (int i = 0; i < sorted.Count; i++)
                     {
                         if (numVal >= sorted[i].Th) result = sorted[i].Val;
-                        else break; 
+                        else break;
                     }
                     return result;
                 }
-                return "0"; 
+                return "0";
             }
             return "0";
         }
 
         /// <summary>
-        /// 处理字符串模版替换
+
         /// </summary>
         public static string ResolveTemplate(string template, Dictionary<string, string> context)
         {
@@ -199,7 +199,7 @@ namespace LiteMonitor.src.Plugins
             return _templateRegex.Replace(template, m =>
             {
                 string content = m.Groups[1].Value.Trim();
-                
+
                 // Handle Ternary Syntax: "cond ? trueVal : falseVal"
                 int qIdx = content.IndexOf('?');
                 int cIdx = content.LastIndexOf(':');
@@ -243,13 +243,13 @@ namespace LiteMonitor.src.Plugins
                     }
                     return ""; // All fallbacks failed
                 }
-                
+
                 // Standard Lookup
                 if (context.TryGetValue(content, out string value))
                 {
                     return value;
                 }
-                
+
                 return "";
             });
         }

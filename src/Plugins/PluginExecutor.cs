@@ -16,22 +16,22 @@ using LiteMonitor.src.Core;
 namespace LiteMonitor.src.Plugins
 {
     /// <summary>
-    /// 插件执行引擎 (Refactored)
-    /// 负责执行 API 请求、链式步骤、数据处理和结果注入
+
+
     /// </summary>
     public class PluginExecutor : IDisposable
     {
         private HttpClient _http;
         private readonly ConcurrentDictionary<string, Task<string>> _inflightRequests = new();
         private readonly object _httpLock = new object();
-        
+
         // Key = InstanceID_StepID_ParamsHash
         private class CacheItem
         {
-            public string RawResponse { get; set; } 
+            public string RawResponse { get; set; }
             public DateTime Timestamp { get; set; }
         }
-        
+
         private readonly ConcurrentDictionary<string, CacheItem> _stepCache = new();
 
         public event Action OnSchemaChanged;
@@ -39,7 +39,7 @@ namespace LiteMonitor.src.Plugins
         public PluginExecutor()
         {
             InitializeDefaultClient();
-            
+
             System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
         }
 
@@ -49,16 +49,16 @@ namespace LiteMonitor.src.Plugins
             {
                 _http = new HttpClient(new SocketsHttpHandler
                 {
-                    // 关键修复：允许 HttpClient 自动识别并解压 GZip 或 Deflate 数据
+
                     AutomaticDecompression = System.Net.DecompressionMethods.GZip | System.Net.DecompressionMethods.Deflate,
-                    
-                    // 使用系统默认证书校验，拒绝不可信或域名不匹配的 HTTPS 服务。
+
+
                     // [Fix] Reduce pooled connection lifetime to ensure timely DNS updates and socket release
                     PooledConnectionLifetime = TimeSpan.FromMinutes(2),
                     // [Fix] Limit connections per server to prevent ephemeral port exhaustion
                     MaxConnectionsPerServer = 20
                 });
-                _http.Timeout = TimeSpan.FromSeconds(10); 
+                _http.Timeout = TimeSpan.FromSeconds(10);
                 _http.DefaultRequestHeaders.Add("User-Agent", "LiteMonitor/1.0");
             }
         }
@@ -78,22 +78,21 @@ namespace LiteMonitor.src.Plugins
                 var oldProxies = new List<HttpClient>(_proxyClients.Values);
 
                 InitializeDefaultClient();
-                
+
                 // [Optimized] Clear proxy clients dictionary but do NOT dispose them.
                 // Other threads might be using them. Removing them from the dictionary ensures
                 // new requests get fresh clients, while old requests can finish (or fail safely).
                 _proxyClients.Clear();
-                
+
                 // [Fix] Also reset native resolvers that might hold network state or cache
-                CityCodeResolver.ResetClient();
                 CryptoNative.ResetClient();
 
                 // [Fix] Delay dispose old clients to allow inflight requests to complete (or timeout)
                 // This prevents ObjectDisposedException while ensuring Sockets are eventually released
-                Task.Run(async () => 
+                Task.Run(async () =>
                 {
                     await Task.Delay(TimeSpan.FromSeconds(30));
-                    try 
+                    try
                     {
                         oldHttp?.Dispose();
                         foreach(var c in oldProxies) c.Dispose();
@@ -101,7 +100,7 @@ namespace LiteMonitor.src.Plugins
                     catch {}
                 });
             }
-            
+
         }
 
         public void Dispose()
@@ -139,20 +138,20 @@ namespace LiteMonitor.src.Plugins
             {
                 if (token.IsCancellationRequested) break;
 
-                var idx = i; 
+                var idx = i;
                 // Explicitly specify Task<bool> to avoid ambiguity
-                tasks.Add(Task.Run<bool>(async () => 
+                tasks.Add(Task.Run<bool>(async () =>
                 {
                     if (token.IsCancellationRequested) return false;
 
-                    if (idx > 0) 
+                    if (idx > 0)
                     {
                         try { await Task.Delay(idx * 50, token); } catch (OperationCanceledException) { return false; }
                     }
 
                     var mergedInputs = new Dictionary<string, string>(inst.InputValues);
                     foreach (var kv in targets[idx]) mergedInputs[kv.Key] = kv.Value;
-                    
+
                     if (tmpl.Inputs != null)
                     {
                         foreach (var input in tmpl.Inputs)
@@ -162,7 +161,7 @@ namespace LiteMonitor.src.Plugins
                     }
 
                     string keySuffix = (inst.Targets != null && inst.Targets.Count > 0) ? $".{idx}" : "";
-                    
+
                     return await ExecuteSingleTargetAsync(inst, tmpl, mergedInputs, keySuffix, token);
                 }, token));
             }
@@ -196,7 +195,7 @@ namespace LiteMonitor.src.Plugins
                         Body = body,
                         Method = tmpl.Execution.Method,
                         Headers = tmpl.Execution.Headers,
-                        ResponseEncoding = null 
+                        ResponseEncoding = null
                     };
 
                     // Direct fetch (no caching logic for legacy root level yet, or use step logic?)
@@ -228,7 +227,7 @@ namespace LiteMonitor.src.Plugins
                     }
 
                     PluginProcessor.ApplyTransforms(tmpl.Execution.Process, inputs);
-                    
+
                     if (tmpl.Outputs != null)
                     {
                         ProcessOutputs(inst, tmpl, inputs, keySuffix);
@@ -242,10 +241,10 @@ namespace LiteMonitor.src.Plugins
                 }
                 return true;
             }
-            catch (OperationCanceledException opEx) 
+            catch (OperationCanceledException opEx)
             {
                 if (token.IsCancellationRequested) return false;
-                
+
                 // If token is NOT cancelled, it's a timeout. Treat as error to trigger reset logic.
                 HandleExecutionError(inst, tmpl, inputs, keySuffix, opEx);
                 return false;
@@ -265,7 +264,7 @@ namespace LiteMonitor.src.Plugins
                 return;
             }
 
-            // 可回退的步骤只在成功后合并变量，避免部分结果或错误标记阻止备用步骤。
+
             var stepContext = new Dictionary<string, string>(context);
             try
             {
@@ -276,7 +275,7 @@ namespace LiteMonitor.src.Plugins
             }
             catch (Exception ex)
             {
-                // 请求超时也允许回退，但用户停用插件或退出时的取消必须继续传播。
+
                 token.ThrowIfCancellationRequested();
                 Debug.WriteLine($"Step {step.Id} fallback: {ex.Message}");
             }
@@ -304,7 +303,7 @@ namespace LiteMonitor.src.Plugins
 
                 string body = PluginProcessor.ResolveTemplate(step.Body ?? "", context);
 
-                string contentHash = (url + "|" + body).GetHashCode().ToString("X"); 
+                string contentHash = (url + "|" + body).GetHashCode().ToString("X");
                 string cacheKey = $"{inst.Id}{keySuffix}_{step.Id}_{contentHash}";
 
                 bool hit = false;
@@ -321,14 +320,14 @@ namespace LiteMonitor.src.Plugins
                         }
                         else
                         {
-                            _stepCache.TryRemove(cacheKey, out _); 
+                            _stepCache.TryRemove(cacheKey, out _);
                         }
                     }
                 }
 
                 if (!hit)
                 {
-                    // [Feature] Support Native Native Handlers (Weather, Crypto)
+                    // [Feature] Support Native Handlers (Crypto, NewYear)
                     if (url.StartsWith("native://"))
                     {
                         resultRaw = await ExecuteNativeAsync(url, context);
@@ -340,13 +339,13 @@ namespace LiteMonitor.src.Plugins
                         {
                              proxy = PluginProcessor.ResolveTemplate(proxy, context);
                         }
-                        // 1. 先解析 Header 中的占位符 (例如 Authorization: Bearer {{token}})
+
                         var resolvedHeaders = ResolveHeaders(step.Headers, context);
-                        
+
                         // Request Coalescing
-                        var task = _inflightRequests.GetOrAdd(cacheKey, _ => FetchRawAsync(step.Method, url, body, resolvedHeaders, step.ResponseEncoding, CancellationToken.None, proxy));     
-                        
-                        try 
+                        var task = _inflightRequests.GetOrAdd(cacheKey, _ => FetchRawAsync(step.Method, url, body, resolvedHeaders, step.ResponseEncoding, CancellationToken.None, proxy));
+
+                        try
                         {
                             // Wait with cancellation support
                             var tcs = new TaskCompletionSource<string>();
@@ -378,7 +377,7 @@ namespace LiteMonitor.src.Plugins
 
                 // Parse
                 ParseAndExtract(resultRaw, step.Extract, context, step.ResponseFormat);
-                
+
                 // Process
                 PluginProcessor.ApplyTransforms(step.Process, context);
 
@@ -419,7 +418,7 @@ namespace LiteMonitor.src.Plugins
                                 .Take(20)
                                 .Select(kv => kv.Key)
                                 .ToList();
-                                
+
                             foreach(var k in keysToRemove) _stepCache.TryRemove(k, out _);
                         }
 
@@ -438,7 +437,7 @@ namespace LiteMonitor.src.Plugins
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Step {step.Id} Error: {ex.Message}");
-                throw; 
+                throw;
             }
         }
 
@@ -452,17 +451,17 @@ namespace LiteMonitor.src.Plugins
                 lock (_httpLock) return _http;
             }
 
-            return _proxyClients.GetOrAdd(proxy.Trim(), p => 
+            return _proxyClients.GetOrAdd(proxy.Trim(), p =>
             {
                 var handler = new SocketsHttpHandler();
                 handler.Proxy = new System.Net.WebProxy(p);
                 handler.UseProxy = true;
-                // 补上这一行，确保代理请求也能解压缩
+
                 handler.AutomaticDecompression = System.Net.DecompressionMethods.GZip | System.Net.DecompressionMethods.Deflate;
                 // [Fix] Limit pooled connections for proxies too
                 handler.PooledConnectionLifetime = TimeSpan.FromMinutes(2);
                 handler.MaxConnectionsPerServer = 20;
-                
+
                 var client = new HttpClient(handler);
                 client.Timeout = TimeSpan.FromSeconds(10);
                 client.DefaultRequestHeaders.Add("User-Agent", "LiteMonitor/1.0");
@@ -472,9 +471,9 @@ namespace LiteMonitor.src.Plugins
 
         private async Task<string> ExecuteNativeAsync(string url, Dictionary<string, string> context)
         {
-            // url: native://citycode?province=...
+            // url: native://crypto?...
             var uri = new Uri(url);
-            
+
             // Simple Query Parse
             var args = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             if (!string.IsNullOrEmpty(uri.Query))
@@ -483,21 +482,14 @@ namespace LiteMonitor.src.Plugins
                 foreach (var part in q.Split('&', StringSplitOptions.RemoveEmptyEntries))
                 {
                     var kv = part.Split(new[] { '=' }, 2);
-                    if (kv.Length == 2) 
+                    if (kv.Length == 2)
                     {
                         args[kv[0]] = System.Net.WebUtility.UrlDecode(kv[1]);
                     }
                 }
             }
 
-            if (uri.Host.Equals("citycode", StringComparison.OrdinalIgnoreCase))
-            {
-                string p = args.ContainsKey("province") ? args["province"] : "";
-                string c = args.ContainsKey("city") ? args["city"] : "";
-                string d = args.ContainsKey("district") ? args["district"] : "";
-                return await CityCodeResolver.ResolveAsync(p, c, d);
-            }
-            else if (uri.Host.Equals("crypto", StringComparison.OrdinalIgnoreCase))
+            if (uri.Host.Equals("crypto", StringComparison.OrdinalIgnoreCase))
             {
                 string s = args.ContainsKey("symbol") ? args["symbol"] : "BTC";
                 string fb = args.ContainsKey("fallback") ? args["fallback"] : "";
@@ -507,7 +499,7 @@ namespace LiteMonitor.src.Plugins
             {
                 return NewYearNative.GetCountdownJson(DateTime.Today);
             }
-            
+
             throw new Exception($"Unknown native host: {uri.Host}");
         }
 
@@ -516,7 +508,7 @@ namespace LiteMonitor.src.Plugins
             HttpMethod method = HttpMethod.Get;
             if (methodStr?.ToUpper() == "POST") method = HttpMethod.Post;
             else if (methodStr?.ToUpper() == "HEAD") method = HttpMethod.Head;
-            
+
             // Log($"[Start] {method} {url} Proxy:{proxy ?? "None"}");
 
             using var request = new HttpRequestMessage(method, url);
@@ -537,12 +529,12 @@ namespace LiteMonitor.src.Plugins
 
                 // [Fix] Enforce success status code to prevent caching error pages (e.g. 404/500 HTML)
                 response.EnsureSuccessStatusCode();
-                
+
                 // [Optimization] HEAD request optimization
                 if (method == HttpMethod.Head) return "";
 
                 byte[] bytes = await response.Content.ReadAsByteArrayAsync(token);
-                
+
                 if (encoding?.ToLower() == "gbk")
                 {
                     return Encoding.GetEncoding("GBK").GetString(bytes);
@@ -563,7 +555,7 @@ namespace LiteMonitor.src.Plugins
 
             string json = resultRaw.Trim();
             string fmt = format?.ToLower() ?? "json";
-            
+
             if (fmt == "jsonp")
             {
                 if (json.StartsWith("(") && json.EndsWith(")"))
@@ -571,15 +563,15 @@ namespace LiteMonitor.src.Plugins
                     json = json.Substring(1, json.Length - 2);
                 }
             }
-            
+
             if (fmt == "json" || fmt == "jsonp")
             {
-                // 必须实际解析响应，不能将 HTML 或空正文误判为成功并写入步骤缓存。
+
                 using var doc = JsonDocument.Parse(json);
                 var root = doc.RootElement;
                 foreach (var kv in extractRules)
                 {
-                    // 支持 rates.{{to}} 这样的动态字段路径。
+
                     string resolvedPath = PluginProcessor.ResolveTemplate(kv.Value, context);
                     context[kv.Key] = PluginProcessor.ExtractJsonValue(root, resolvedPath);
                 }
@@ -600,15 +592,15 @@ namespace LiteMonitor.src.Plugins
         {
             // [Optimization] Use Unified KeyCache from PluginInstanceConfig
             // Cache Key format: "{keySuffix}.{outputKey}" (e.g. ".0.main" or ".main")
-            
+
             foreach (var output in tmpl.Outputs)
             {
                 string cacheKey = keySuffix + "." + output.Key;
-                
-                var keys = inst.KeyCache.GetOrAdd(cacheKey, _ => 
+
+                var keys = inst.KeyCache.GetOrAdd(cacheKey, _ =>
                 {
                     var k = new PluginOutputKeys();
-                    
+
                     // 1. InjectKey: "Id.0.Key"
                     string rawInjectKey = inst.Id + keySuffix + "." + output.Key;
                     k.InjectKey = UIUtils.Intern(rawInjectKey);
@@ -621,14 +613,14 @@ namespace LiteMonitor.src.Plugins
                     string itemKey = PluginConstants.DASH_PREFIX + rawInjectKey;
                     k.PropLabelKey = UIUtils.Intern("PROP.Label." + itemKey);
                     k.PropShortKey = UIUtils.Intern("PROP.ShortLabel." + itemKey);
-                    
+
                     return k;
                 });
 
                 // 1. Value Injection
                 string val = PluginProcessor.ResolveTemplate(output.Format, inputs);
                 if (string.IsNullOrEmpty(val)) val = PluginConstants.STATUS_EMPTY;
-                
+
                 // [Optimization] Check existing value to avoid string churn
                 string currentVal = InfoService.Instance.GetValue(keys.InjectKey);
                 if (val != currentVal)
@@ -641,7 +633,7 @@ namespace LiteMonitor.src.Plugins
                 {
                     string colorState = PluginProcessor.ResolveTemplate(output.Color, inputs);
                     string currentColor = InfoService.Instance.GetValue(keys.InjectColorKey);
-                    
+
                     if (colorState != currentColor)
                     {
                         InfoService.Instance.InjectValue(keys.InjectColorKey, colorState);
@@ -662,10 +654,10 @@ namespace LiteMonitor.src.Plugins
 
                 // 4. Dynamic Label Logic
                 string labelPattern = !string.IsNullOrEmpty(output.Label) ? output.Label : (tmpl.Meta.Name + " " + output.Key);
-                
+
                 string newName = PluginProcessor.ResolveTemplate(labelPattern, inputs);
                 string newShort = PluginProcessor.ResolveTemplate(output.ShortLabel ?? "", inputs);
-                
+
                 // Apply default values for missing inputs in labels
                 if (tmpl.Inputs != null)
                 {
@@ -700,19 +692,19 @@ namespace LiteMonitor.src.Plugins
             // [Improvement] Even on error, try to resolve labels if possible (so user knows which item failed)
             if (tmpl.Outputs != null)
             {
-                foreach(var output in tmpl.Outputs) 
+                foreach(var output in tmpl.Outputs)
                 {
                     string injectKey = inst.Id + keySuffix + "." + output.Key;
-                    
+
                     // Inject Error Status
                     InfoService.Instance.InjectValue(injectKey, PluginConstants.STATUS_ERROR);
 
                     // Try resolve label (ignore errors in template resolution)
-                    try 
+                    try
                     {
                         string itemKey = PluginConstants.DASH_PREFIX + injectKey;
                         string labelPattern = !string.IsNullOrEmpty(output.Label) ? output.Label : (tmpl.Meta.Name + " " + output.Key);
-                        
+
                         string newName = PluginProcessor.ResolveTemplate(labelPattern, inputs);
                         string newShort = PluginProcessor.ResolveTemplate(output.ShortLabel ?? "", inputs);
 
@@ -742,13 +734,13 @@ namespace LiteMonitor.src.Plugins
                     {
                         System.Diagnostics.Debug.WriteLine($"Label resolution failed during error handling: {lblEx.Message}");
                         // [Fix] Fallback to raw pattern if template resolution fails, to avoid showing raw keys like DASH.GitHub.0.stats
-                        try 
+                        try
                         {
                             string itemKey = PluginConstants.DASH_PREFIX + injectKey;
                             string fallback = !string.IsNullOrEmpty(output.Label) ? output.Label : (tmpl.Meta.Name + " " + output.Key);
-                            
+
                             // Remove template markers to make it look cleaner if possible
-                            if (fallback.Contains("{{")) 
+                            if (fallback.Contains("{{"))
                             {
                                 // Simple cleanup: remove {{...}} parts or keep them, keeping them is better than nothing
                             }

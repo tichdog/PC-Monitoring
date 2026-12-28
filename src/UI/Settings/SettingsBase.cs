@@ -18,15 +18,15 @@ namespace LiteMonitor.src.UI.SettingsPage
         protected Settings Config;
         protected MainForm MainForm;
         protected UIController UI;
-        
+
         // ★★★ Refresh Mechanism for Deferred Load ★★★
         protected List<Action> _refreshActions = new List<Action>();
 
-        public static readonly Color GlobalBackColor = Color.FromArgb(249, 249, 249); 
+        public static readonly Color GlobalBackColor = Color.FromArgb(249, 249, 249);
 
-        public SettingsPageBase() 
+        public SettingsPageBase()
         {
-            this.BackColor = GlobalBackColor; 
+            this.BackColor = GlobalBackColor;
             this.Dock = DockStyle.Fill;
             this.DoubleBuffered = true;
         }
@@ -56,7 +56,7 @@ namespace LiteMonitor.src.UI.SettingsPage
         public virtual void OnShow()
         {
             // Base implementation can be empty or used for common logic
-            
+
             // Execute refresh actions to ensure UI reflects the latest Config
             if (Config != null)
             {
@@ -95,9 +95,9 @@ namespace LiteMonitor.src.UI.SettingsPage
 
             if (hideMain && hideTray && !showBar)
             {
-                MessageBox.Show("为了防止程序无法唤出，不能同时隐藏 [主界面]、[托盘图标] 和 [任务栏]。", 
-                                "安全警告", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                
+                MessageBox.Show("Чтобы программа не стала недоступной, нельзя одновременно скрывать [Главное окно], [Значок в трее] и [Панель задач].",
+                                "Предупреждение безопасности", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
                 if (chkHideMain != null) chkHideMain.Checked = false;
                 if (chkHideTray != null) chkHideTray.Checked = false;
                 if (chkShowTaskbar != null) chkShowTaskbar.Checked = true;

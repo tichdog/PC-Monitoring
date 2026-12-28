@@ -3,7 +3,7 @@ using System.Windows.Forms;
 
 namespace LiteMonitor
 {
-    partial class UpdateDialog
+    partial class DownloadDialog
     {
         /// <summary>
         /// Required designer variable.
@@ -15,7 +15,7 @@ namespace LiteMonitor
         private System.Windows.Forms.ProgressBar progress;
         private System.Windows.Forms.Button btnUpdate;
         private System.Windows.Forms.Button btnCancel;
-        // [新增] 状态标签：显示下载速度和进度
+
         private System.Windows.Forms.Label lblStatus;
 
         /// <summary>
@@ -47,9 +47,9 @@ namespace LiteMonitor
             lblStatus = new Label();
             label1 = new Label();
             SuspendLayout();
-            // 
+            //
             // lblVersion
-            // 
+            //
             lblVersion.AutoSize = true;
             lblVersion.Font = new Font("Microsoft YaHei UI", 12F, FontStyle.Bold);
             lblVersion.Location = new Point(79, 52);
@@ -58,9 +58,9 @@ namespace LiteMonitor
             lblVersion.TabIndex = 0;
             lblVersion.Text = "⚡️LiteMonitor_v1.0.6";
             lblVersion.TextAlign = ContentAlignment.MiddleCenter;
-            // 
+            //
             // rtbChangelog
-            // 
+            //
             rtbChangelog.BackColor = SystemColors.ControlLight;
             rtbChangelog.BorderStyle = BorderStyle.None;
             rtbChangelog.Font = new Font("Microsoft YaHei UI", 10F);
@@ -70,36 +70,36 @@ namespace LiteMonitor
             rtbChangelog.Size = new Size(319, 121);
             rtbChangelog.TabIndex = 1;
             rtbChangelog.Text = "";
-            // 
+            //
             // progress
-            // 
+            //
             progress.Location = new Point(23, 245);
             progress.Name = "progress";
             progress.Size = new Size(300, 22);
             progress.TabIndex = 2;
-            // 
+            //
             // btnUpdate
-            // 
+            //
             btnUpdate.Location = new Point(82, 285);
             btnUpdate.Name = "btnUpdate";
             btnUpdate.Size = new Size(80, 30);
             btnUpdate.TabIndex = 3;
-            btnUpdate.Text = "立即更新";
+            btnUpdate.Text = "Обновить";
             btnUpdate.UseVisualStyleBackColor = true;
             btnUpdate.Click += btnUpdate_Click;
-            // 
+            //
             // btnCancel
-            // 
+            //
             btnCancel.Location = new Point(185, 285);
             btnCancel.Name = "btnCancel";
             btnCancel.Size = new Size(80, 30);
             btnCancel.TabIndex = 4;
-            btnCancel.Text = "取消";
+            btnCancel.Text = "Отмена";
             btnCancel.UseVisualStyleBackColor = true;
             btnCancel.Click += btnCancel_Click;
-            // 
+            //
             // lblStatus
-            // 
+            //
             lblStatus.AutoSize = true;
             lblStatus.Font = new Font("Microsoft YaHei UI", 9F);
             lblStatus.ForeColor = SystemColors.GrayText;
@@ -107,21 +107,21 @@ namespace LiteMonitor
             lblStatus.Name = "lblStatus";
             lblStatus.Size = new Size(56, 17);
             lblStatus.TabIndex = 5;
-            lblStatus.Text = "准备就绪";
-            // 
+            lblStatus.Text = "Готово";
+            //
             // label1
-            // 
+            //
             label1.AutoSize = true;
             label1.Font = new Font("Microsoft YaHei UI", 12F, FontStyle.Bold);
             label1.Location = new Point(122, 18);
             label1.Name = "label1";
             label1.Size = new Size(106, 22);
             label1.TabIndex = 6;
-            label1.Text = "发现新版本！";
+            label1.Text = "Доступна новая версия!";
             label1.TextAlign = ContentAlignment.TopCenter;
-            // 
-            // UpdateDialog
-            // 
+            //
+            // DownloadDialog
+            //
             AutoScaleDimensions = new SizeF(7F, 17F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(348, 335);
@@ -135,7 +135,7 @@ namespace LiteMonitor
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
-            Name = "UpdateDialog";
+            Name = "DownloadDialog";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "⚡️LiteMonitor";
             ResumeLayout(false);

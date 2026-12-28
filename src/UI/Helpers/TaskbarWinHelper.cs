@@ -11,38 +11,38 @@ using static LiteMonitor.src.UI.Helpers.NativeMethods;
 namespace LiteMonitor.src.UI.Helpers
 {
     /// <summary>
-    /// 任务栏集成策略接口
-    /// 定义了不同系统版本下任务栏挂载和布局的统一行为
+
+
     /// </summary>
     public interface ITaskbarStrategy
     {
         /// <summary>
-        /// 是否准备就绪
+
         /// </summary>
         bool IsReady { get; }
 
         /// <summary>
-        /// 挂载到任务栏
+
         /// </summary>
         void Attach(IntPtr taskbarHandle);
 
         /// <summary>
-        /// 设置位置和大小
+
         /// </summary>
         void SetPosition(IntPtr taskbarHandle, int left, int top, int w, int h, int manualOffset, bool alignLeft);
 
         /// <summary>
-        /// 恢复任务栏原始布局（如果做过修改）
+
         /// </summary>
         void Restore();
 
         /// <summary>
-        /// 获取期望的父窗口句柄（用于检测是否脱离）
+
         /// </summary>
         IntPtr GetExpectedParent(IntPtr taskbarHandle);
 
         /// <summary>
-        /// 是否拥有内部布局逻辑（如 Win10 挤占模式）
+
         /// </summary>
         bool HasInternalLayout { get; }
     }
@@ -86,28 +86,28 @@ namespace LiteMonitor.src.UI.Helpers
     }
 
     /// <summary>
-    /// 任务栏窗口底层助手 (Windows Helper) - Facade
-    /// 职责：作为统一入口，根据系统版本委托给具体的策略 (Strategy) 处理挂载和布局
+
+
     /// </summary>
     public class TaskbarWinHelper
     {
         private readonly Form _form;
         private readonly ITaskbarStrategy _strategy;
 
-        // ★★★ 性能优化缓存 ★★★
+
         private Rectangle _lastWindowRect = Rectangle.Empty;
         private Rectangle _cachedResult = Rectangle.Empty;
         private bool _isCacheValid = false;
 
-        // [Optimization] 静态缓存系统版本检测结果
+
         private static readonly bool _isWin11 = Environment.OSVersion.Version.Major == 10 && Environment.OSVersion.Version.Build >= 22000;
 
         public bool UsesInternalLayout => _strategy.HasInternalLayout;
-        
+
         public TaskbarWinHelper(Form form)
         {
             _form = form;
-            // 策略工厂模式：根据系统版本选择合适的集成策略
+
             if (_isWin11)
             {
                 _strategy = new TaskbarStrategyWin11(form);
@@ -119,12 +119,12 @@ namespace LiteMonitor.src.UI.Helpers
         }
 
         // =================================================================
-        // 样式与图层
+
         // =================================================================
         public void ApplyLayeredStyle(Color transparentKey, bool clickThrough)
         {
             _form.BackColor = transparentKey;
-            
+
             if (_form.IsHandleCreated)
             {
                 uint colorKey = (uint)(transparentKey.R | (transparentKey.G << 8) | (transparentKey.B << 16));
@@ -132,10 +132,10 @@ namespace LiteMonitor.src.UI.Helpers
             }
 
             int exStyle = GetWindowLong(_form.Handle, GWL_EXSTYLE);
-            if (clickThrough) exStyle |= WS_EX_TRANSPARENT; 
-            else exStyle &= ~WS_EX_TRANSPARENT; 
+            if (clickThrough) exStyle |= WS_EX_TRANSPARENT;
+            else exStyle &= ~WS_EX_TRANSPARENT;
             SetWindowLong(_form.Handle, GWL_EXSTYLE, exStyle);
-            
+
             _form.Invalidate();
         }
 
@@ -155,7 +155,7 @@ namespace LiteMonitor.src.UI.Helpers
         }
 
         // =================================================================
-        // 挂载逻辑 (委托给策略)
+
         // =================================================================
         public void AttachToTaskbar(IntPtr taskbarHandle)
         {
@@ -164,7 +164,7 @@ namespace LiteMonitor.src.UI.Helpers
 
         public void SetPosition(IntPtr taskbarHandle, int left, int top, int w, int h, int manualOffset = 0, bool alignLeft = true)
         {
-            // 检查父窗口是否正确，防止脱离
+
             IntPtr currentParent = GetParent(_form.Handle);
             IntPtr expectedParent = _strategy.GetExpectedParent(taskbarHandle);
 
@@ -182,7 +182,7 @@ namespace LiteMonitor.src.UI.Helpers
         }
 
         // =================================================================
-        // 句柄与信息获取 (通用逻辑)
+
         // =================================================================
         public (IntPtr hTaskbar, IntPtr hTray) FindHandles(string targetDevice)
         {
@@ -222,24 +222,24 @@ namespace LiteMonitor.src.UI.Helpers
         {
             if (hTaskbar == IntPtr.Zero) return Rectangle.Empty;
 
-            // 1. 获取物理矩形
+
             if (!GetWindowRect(hTaskbar, out RECT r)) return Rectangle.Empty;
             var rectPhys = Rectangle.FromLTRB(r.left, r.top, r.right, r.bottom);
 
-            // 缓存检查
+
             if (_isCacheValid && rectPhys == _lastWindowRect) return _cachedResult;
 
             Rectangle finalRect = rectPhys;
 
             // =========================================================================
-            // [SIMPLIFIED FIX] 极简稳定方案：基于 WorkingArea 和 强制高度修正 (DPI适配版)
+
             // =========================================================================
             try
             {
                 Screen screen = null;
-                if (!string.IsNullOrEmpty(targetDevice)) 
+                if (!string.IsNullOrEmpty(targetDevice))
                     screen = Screen.AllScreens.FirstOrDefault(s => s.DeviceName == targetDevice);
-                if (screen == null) 
+                if (screen == null)
                     screen = Screen.FromHandle(hTaskbar);
 
                 if (screen != null)
@@ -248,18 +248,18 @@ namespace LiteMonitor.src.UI.Helpers
                     Rectangle screenBounds = screen.Bounds;
                     int reservedBottom = screenBounds.Bottom - workArea.Bottom;
 
-                    // 场景 A: 锚定模式
-                    if (reservedBottom > 2) 
+
+                    if (reservedBottom > 2)
                     {
                         finalRect = new Rectangle(rectPhys.Left, workArea.Bottom, rectPhys.Width, reservedBottom);
                     }
-                    // 场景 B: 悬浮模式
+
                     else
                     {
                         if (_isWin11)
                         {
-                            // [Fix] 增加对垂直任务栏的判断，防止误判
-                            // StartAllBack 等软件可能启用垂直任务栏，此时不应应用底部水平任务栏的高度修正
+
+
                             bool isVertical = rectPhys.Height > rectPhys.Width;
 
                             if (!isVertical)
@@ -270,9 +270,9 @@ namespace LiteMonitor.src.UI.Helpers
                                 if (rectPhys.Height > (standardHeight * 0.8))
                                 {
                                     finalRect = new Rectangle(
-                                        rectPhys.Left, 
-                                        rectPhys.Bottom - standardHeight, 
-                                        rectPhys.Width, 
+                                        rectPhys.Left,
+                                        rectPhys.Bottom - standardHeight,
+                                        rectPhys.Width,
                                         standardHeight);
                                 }
                             }
@@ -302,7 +302,7 @@ namespace LiteMonitor.src.UI.Helpers
 
         public static bool IsCenterAligned()
         {
-            if (Environment.OSVersion.Version.Major < 10 || Environment.OSVersion.Version.Build < 22000) 
+            if (Environment.OSVersion.Version.Major < 10 || Environment.OSVersion.Version.Build < 22000)
                 return false;
             try
             {
@@ -331,7 +331,7 @@ namespace LiteMonitor.src.UI.Helpers
                 string pkg = Path.Combine(local, "Packages");
                 bool hasWidgetPkg = false;
                 try { hasWidgetPkg = Directory.GetDirectories(pkg, "MicrosoftWindows.Client.WebExperience*").Any(); } catch {}
-                
+
                 if (!hasWidgetPkg) return 0;
 
                 using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced");
@@ -350,7 +350,7 @@ namespace LiteMonitor.src.UI.Helpers
         public static void ApplyChildWindowStyle(IntPtr hWnd)
         {
             int style = GetWindowLong(hWnd, GWL_STYLE);
-            style &= (int)~0x80000000; 
+            style &= (int)~0x80000000;
             style |= WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS;
             SetWindowLong(hWnd, GWL_STYLE, style);
         }

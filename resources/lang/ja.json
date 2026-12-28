@@ -107,9 +107,7 @@
     "CancelShutdown": "予約キャンセル",
     "MinutesLater": "分後",
     "HoursLater": "時間後",
-    "CheckUpdate": "更新確認",
     "Feedback": "フィードバック",
-    "Changelog": "更新履歴",
     "RestartApp": "再起動",
 
     "__Comment_Page1__": "--- 1. メイン画面 ---",
@@ -209,11 +207,10 @@
 
     "__Comment_Page5__": "--- 5. システム ---",
     "SystemHardwar": "システム",
-    
+
     "SystemSettings": "一般設定",
     "Language": "言語 / Language",
     "AutoStart": "自動起動",
-    "AutoCheckUpdate": "自動更新確認",
     "HideTrayIcon": "トレイ非表示",
 
     "Calibration": "ハードウェア校正",

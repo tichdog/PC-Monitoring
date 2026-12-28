@@ -12,8 +12,8 @@ using LiteMonitor.src.SystemServices;
 namespace LiteMonitor.src.UI.Helpers
 {
     /// <summary>
-    /// 主窗口业务助手 (Business Helper)
-    /// 职责：自动隐藏、托盘交互、快捷动作、启动流程、布局切换
+
+
     /// </summary>
     public class MainFormBizHelper : IDisposable
     {
@@ -23,7 +23,7 @@ namespace LiteMonitor.src.UI.Helpers
         private readonly MainFormWinHelper _winHelper;
         private readonly NotifyIcon _tray;
 
-        // 自动隐藏相关
+
         private System.Windows.Forms.Timer? _autoHideTimer;
         private System.Windows.Forms.Timer? _topMostTimer;
         private bool _isHidden = false;
@@ -53,7 +53,7 @@ namespace LiteMonitor.src.UI.Helpers
         }
 
         // =================================================================
-        // 自动隐藏逻辑
+
         // =================================================================
         public void StartTimer()
         {
@@ -73,7 +73,7 @@ namespace LiteMonitor.src.UI.Helpers
             {
                 _isHidden = false;
                 _dock = DockEdge.None;
-                ClampToScreen(force: true); // 强制拉回
+                ClampToScreen(force: true);
             }
             KeepVisible(3.0);
         }
@@ -123,7 +123,7 @@ namespace LiteMonitor.src.UI.Helpers
 
             bool shouldHide = nearLeft || nearRight || nearTop;
 
-            // 靠边 -> 隐藏
+
             if (!_isHidden && shouldHide && !_form.Bounds.Contains(cursor))
             {
                 if (nearRight) { _form.Left = area.Right - _hideWidth; _dock = DockEdge.Right; }
@@ -133,7 +133,7 @@ namespace LiteMonitor.src.UI.Helpers
                 return;
             }
 
-            // 鼠标靠近 -> 弹出
+
             if (_isHidden)
             {
                 const int hoverBand = 30;
@@ -153,7 +153,7 @@ namespace LiteMonitor.src.UI.Helpers
         }
 
         // =================================================================
-        // 托盘管理
+
         // =================================================================
         private void InitTray()
         {
@@ -163,7 +163,7 @@ namespace LiteMonitor.src.UI.Helpers
 
             RebuildMenus();
 
-            _tray.MouseUp += (_, e) => 
+            _tray.MouseUp += (_, e) =>
             {
                 if (e.Button == MouseButtons.Right)
                 {
@@ -171,10 +171,10 @@ namespace LiteMonitor.src.UI.Helpers
                     _form.ContextMenuStrip?.Show(Cursor.Position);
                 }
             };
-            
-            _tray.MouseDoubleClick += (_, e) => 
+
+            _tray.MouseDoubleClick += (_, e) =>
             {
-                if (e.Button == MouseButtons.Left) 
+                if (e.Button == MouseButtons.Left)
                 {
                     if (_form.Visible) ((MainForm)_form).HideMainWindow();
                     else ((MainForm)_form).ShowMainWindow();
@@ -201,20 +201,20 @@ namespace LiteMonitor.src.UI.Helpers
         public void SetTrayVisible(bool visible) => _tray.Visible = visible;
 
         // =================================================================
-        // 布局切换与位置管理
+
         // =================================================================
         public void ToggleLayoutMode()
         {
             _form.SuspendLayout();
             try
             {
-                // 记录旧模式
+
                 bool oldMode = _cfg.HorizontalMode;
-                
+
                 _cfg.HorizontalMode = !oldMode;
                 _cfg.Save();
-                
-                // ★ 统一使用 AppActions，传入旧模式以触发自动居中
+
+
                 Core.Actions.AppActions.ApplyThemeAndLayout(_cfg, _ui, (MainForm)_form, oldMode);
             }
             finally
@@ -248,12 +248,12 @@ namespace LiteMonitor.src.UI.Helpers
                 int x = _cfg.Position.X;
                 int y = _cfg.Position.Y;
                 SetSafeLocation(area, x, y);
-                
-                // [Fix #288] 恢复位置后，重置隐藏状态，并让 Timer 重新接管
-                // 防止之前是 Hidden 状态，恢复后 Location 变了但 _isHidden 仍为 true，导致自动隐藏逻辑失效
+
+
+
                 _isHidden = false;
                 _dock = DockEdge.None;
-                KeepVisible(0.5); // 短暂保持可见，让用户确认位置，随后由 Timer 自动隐藏
+                KeepVisible(0.5);
             }
             else
             {
@@ -262,7 +262,7 @@ namespace LiteMonitor.src.UI.Helpers
                 if (_cfg.Position.X >= 0) _form.Location = _cfg.Position;
                 else
                 {
-                    int x = area.Right - _form.Width - 50; 
+                    int x = area.Right - _form.Width - 50;
                     int y = area.Top + (area.Height - _form.Height) / 2;
                     _form.Location = new Point(x, y);
                 }
@@ -277,10 +277,10 @@ namespace LiteMonitor.src.UI.Helpers
             int x = _form.Left;
             int y = _form.Top;
 
-            // 修复逻辑：
-            // 如果启用了自动隐藏，允许窗口稍微贴边，而不是强制弹开
-            // 只有当窗口完全跑出屏幕外时，才强制拉回
-            // 之前的 margin = _hideThreshold + 1 逻辑会导致：用户刚拖到边缘想隐藏，就被弹回来了
+
+
+
+
 
             if (x < area.Left) x = area.Left;
             if (x + _form.Width > area.Right) x = area.Right - _form.Width;
@@ -300,7 +300,7 @@ namespace LiteMonitor.src.UI.Helpers
         }
 
         // =================================================================
-        // 快捷动作
+
         // =================================================================
         public void HandleDoubleClick()
         {
@@ -338,40 +338,20 @@ namespace LiteMonitor.src.UI.Helpers
         }
 
         // =================================================================
-        // 启动流程
+
         // =================================================================
         public async Task RunStartupChecksAsync()
         {
             try
             {
                 if (HardwareMonitor.Instance != null) await HardwareMonitor.Instance.SmartCheckDriver();
-                await UpdateChecker.CheckAsync();
-                CheckUpdateSuccess();
 
-                // 如果发现新版本，重新构建菜单以显示“发现新版本”按钮
-                if (UpdateChecker.IsUpdateFound)
-                {
-                    _form.BeginInvoke(new Action(() => RebuildMenus()));
-                }
 
-                // [Fix] 再次确认窗口属性（置顶、穿透），作为启动后的二次校验，确保功能与 UI 勾选一致
                 _form.BeginInvoke(new Action(() => {
                     Core.Actions.AppActions.ApplyWindowAttributes(_cfg, (MainForm)_form);
                 }));
             }
             catch { }
-        }
-
-        private void CheckUpdateSuccess()
-        {
-            string tokenPath = Path.Combine(AppContext.BaseDirectory, "update_success");
-            if (File.Exists(tokenPath))
-            {
-                try { File.Delete(tokenPath); } catch { }
-                string title = "⚡️LiteMonitor_v" + UpdateChecker.GetCurrentVersion();
-                string content = _cfg.Language == "zh" ? "🎉 软件已成功更新到最新版本！" : "🎉 Software updated to latest version!";
-                ShowNotification(title, content, ToolTipIcon.Info);
-            }
         }
 
         public void Dispose()

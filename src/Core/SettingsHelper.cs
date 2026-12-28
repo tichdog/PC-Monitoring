@@ -24,7 +24,7 @@ namespace LiteMonitor
         {
             // Note: The singleton instance management is kept in Settings.Load() facade
             // or handled by the caller. This method strictly loads from disk/creates default.
-            
+
             Settings s;
             lock (_ioLock)
             {
@@ -59,20 +59,20 @@ namespace LiteMonitor
                 }
             }
 
-            // [Fix] Removed redundant SyncToLanguage call. 
+            // [Fix] Removed redundant SyncToLanguage call.
             // Caller (AppActions.ApplyAllSettings) is responsible for syncing language state.
             // s.SyncToLanguage();
-            
-            // [Migration] 兼容老用户：如果未设置 PresetStyle (-1)，根据旧的 FontSize 推断  
-            // 未来1.2.9几个版本后，将TaskbarPresetStyle 默认配置改成1即可
+
+
+
             if (s.TaskbarPresetStyle == -1)
             {
-                // 9.0pt => 小字模式(0), 其他 => 大字模式(1)
+
                 s.TaskbarPresetStyle = (Math.Abs(s.TaskbarFontSize - Settings.DEFAULT_TB_SIZE_REGULAR) < 0.1f) ? 0 : 1;
             }
 
             s.InternAllStrings();
-            
+
             return s;
         }
 
@@ -163,7 +163,7 @@ namespace LiteMonitor
                 new MonitorItemConfig { Key = "DASH.Time", SortIndex = 102, TaskbarSortIndex = 1200, VisibleInPanel = false, TaskbarLabel = " " },
                 new MonitorItemConfig { Key = "DASH.Uptime", SortIndex = 103, TaskbarSortIndex = 1300, VisibleInPanel = true, TaskbarLabel = " " },
                 new MonitorItemConfig { Key = "DASH.IP",   SortIndex = 104, TaskbarSortIndex = 1400, VisibleInPanel = false, TaskbarLabel = " " },
-               
+
                 // [2xx] CPU
                 new MonitorItemConfig { Key = "CPU.Load",  SortIndex = 201, VisibleInPanel = true, VisibleInTaskbar = true },
                 new MonitorItemConfig { Key = "CPU.Temp",  SortIndex = 202, VisibleInPanel = true, VisibleInTaskbar = true },
@@ -188,7 +188,7 @@ namespace LiteMonitor
                 new MonitorItemConfig { Key = "MOBO.Temp", SortIndex = 403, VisibleInPanel = false },
                 new MonitorItemConfig { Key = "DISK.Temp", SortIndex = 404, VisibleInPanel = false },
                 new MonitorItemConfig { Key = "CASE.Fan",  SortIndex = 405, VisibleInPanel = false },
-                
+
                 // [5xx] BATTERY (New Group)
                 new MonitorItemConfig { Key = "BAT.Percent", SortIndex = 501, VisibleInPanel = false, VisibleInTaskbar = false },
                 new MonitorItemConfig { Key = "BAT.Power",   SortIndex = 502, VisibleInPanel = false },
@@ -208,9 +208,9 @@ namespace LiteMonitor
                 new MonitorItemConfig { Key = "DATA.DayDown",SortIndex = 802, VisibleInPanel = true },
             };
         }
-        // [Sync] 同步到语言设置
-        // 作用：将配置中的组别名和监控项标签同步到语言管理器
-        // 注意：这会清除所有当前的语言覆盖
+
+
+
         public static void SyncToLanguage(this Settings settings)
         {
             LanguageManager.ClearOverrides();
@@ -232,7 +232,7 @@ namespace LiteMonitor
         }
 
         // Cache for standard keys to avoid repeated allocations
-        private static readonly Lazy<HashSet<string>> _standardKeys = new Lazy<HashSet<string>>(() => 
+        private static readonly Lazy<HashSet<string>> _standardKeys = new Lazy<HashSet<string>>(() =>
         {
             var s = new Settings();
             s.InitDefaultItems();
@@ -253,21 +253,21 @@ namespace LiteMonitor
                 foreach (var item in settings.MonitorItems)
                 {
                     if (item == null) continue;
-                    
+
                     item.Key = UIUtils.Intern(item.Key);
-                    
+
                     // 1. Is it a standard item?
                     if (whitelist.Contains(item.Key)) continue;
 
-                    // 2. Is it a valid Plugin item? 
-                    // [Safety] 只要是 DASH. 开头，一律保留，防止误删用户自定义的简单插件
+                    // 2. Is it a valid Plugin item?
+
                     if (item.Key.StartsWith("DASH.", StringComparison.OrdinalIgnoreCase))
                     {
-                        continue; // 保留所有 DASH.*
+                        continue;
                     }
                     keysToRemove.Add(item);
                 }
-                
+
                 foreach (var orphan in keysToRemove)
                 {
                     settings.MonitorItems.Remove(orphan);
@@ -279,26 +279,26 @@ namespace LiteMonitor
             settings.PreferredNetwork = UIUtils.Intern(settings.PreferredNetwork);
             settings.LastAutoNetwork = UIUtils.Intern(settings.LastAutoNetwork);
             settings.PreferredGpu = UIUtils.Intern(settings.PreferredGpu);
-            
+
             settings.PreferredCpuFan = UIUtils.Intern(settings.PreferredCpuFan);
             settings.PreferredCpuPump = UIUtils.Intern(settings.PreferredCpuPump);
             settings.PreferredCaseFan = UIUtils.Intern(settings.PreferredCaseFan);
             settings.PreferredMoboTemp = UIUtils.Intern(settings.PreferredMoboTemp);
-            
+
             settings.TaskbarFontFamily = UIUtils.Intern(settings.TaskbarFontFamily);
         }
 
         public static void RebuildAndMigrateSettings(this Settings settings)
         {
-            // 1. 获取最新版本的标准清单 (确保包含新版本增加的监控项)
+
             var temp = new Settings();
             temp.InitDefaultItems();
             var migratedList = temp.MonitorItems;
 
-            // 2. 遍历新标准清单，回填用户的个性化设置
-            // 同时构建标准键集合，用于后续过滤
+
+
             var standardKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            
+
             foreach (var newItem in migratedList)
             {
                 standardKeys.Add(newItem.Key);
@@ -313,17 +313,17 @@ namespace LiteMonitor
                     newItem.UnitPanel = oldItem.UnitPanel;
                     newItem.UnitTaskbar = oldItem.UnitTaskbar;
                 }
-                // 数据修复：老版本没有 TaskbarSortIndex，默认初始化
+
                 if (newItem.TaskbarSortIndex == 0) newItem.TaskbarSortIndex = newItem.SortIndex;
             }
 
-            // 3. [Fix] 找回插件项：追加 DASH 开头且不在标准列表中的配置
-            // 必须过滤掉 DASH.HOST/DASH.Time 等标准项，否则会重复！
+
+
             migratedList.AddRange(settings.MonitorItems
                 .Where(x => x.Key.StartsWith("DASH.", StringComparison.OrdinalIgnoreCase) && !standardKeys.Contains(x.Key))
-                .Select(x => { 
-                    if (x.TaskbarSortIndex == 0) x.TaskbarSortIndex = x.SortIndex; 
-                    return x; 
+                .Select(x => {
+                    if (x.TaskbarSortIndex == 0) x.TaskbarSortIndex = x.SortIndex;
+                    return x;
                 }));
 
             settings.MonitorItems = migratedList;
@@ -334,8 +334,8 @@ namespace LiteMonitor
             var temp = new Settings();
             temp.InitDefaultItems();
             var defaultList = temp.MonitorItems;
-            
-            // 找出缺失项 (保持 DefaultList 的相对顺序)
+
+
             var newItems = defaultList
                 .Where(std => !settings.MonitorItems.Any(usr => usr.Key.Equals(std.Key, StringComparison.OrdinalIgnoreCase)))
                 .ToList();
@@ -346,14 +346,14 @@ namespace LiteMonitor
 
             foreach (var newItem in newItems)
             {
-                // [智能锚点逻辑]
-                // 不使用硬编码的 SortIndex，而是寻找该项在 DefaultList 中的"前一个邻居" (Anchor)
-                // 如果用户把邻居移到了别处，新项会紧随其后。
-                
+
+
+
+
                 MonitorItemConfig? anchor = null;
                 int myDefIdx = defaultList.FindIndex(x => x.Key == newItem.Key);
-                
-                // 往前回溯寻找最近的有效锚点
+
+
                 for (int k = myDefIdx - 1; k >= 0; k--)
                 {
                     var prevKey = defaultList[k].Key;
@@ -373,15 +373,15 @@ namespace LiteMonitor
                 }
                 else
                 {
-                    // 没锚点 (说明是队首)，插在当前最小值前面
+
                     int min = settings.MonitorItems.Count > 0 ? settings.MonitorItems.Min(x => x.SortIndex) : 0;
                     targetIndex = min - 1;
                 }
 
-                // 挤开后续项
+
                 foreach (var item in settings.MonitorItems.Where(x => x.SortIndex >= targetIndex))
                     item.SortIndex++;
-                
+
                 newItem.SortIndex = targetIndex;
 
                 // === B. Taskbar SortIndex ===
@@ -392,25 +392,25 @@ namespace LiteMonitor
                 }
                 else
                 {
-                    // [Fix] 没锚点 (如 DASH 这种排在队首的) 或锚点未开启任务栏
-                    // 策略：看该项在 Default 中的原始意图。
-                    // 如果 Default 中 TaskbarSortIndex 很大 (>1000)，说明意图是放后面 -> 插在 Max + 1
-                    // 如果 Default 中 TaskbarSortIndex 很小 (<1000)，说明意图是放前面 -> 插在 Min - 1
-                    
+
+
+
+
+
                     var validItems = settings.MonitorItems.Where(x => x.TaskbarSortIndex != 0).ToList();
-                    
+
                     if (newItem.TaskbarSortIndex > 1000)
                     {
-                        // 意图：放后面
+
                         int max = validItems.Count > 0 ? validItems.Max(x => x.TaskbarSortIndex) : 0;
                         targetTbIndex = max + 1;
                     }
                     else
                     {
-                        // 意图：放前面
+
                         int min = validItems.Count > 0 ? validItems.Min(x => x.TaskbarSortIndex) : 1;
                         targetTbIndex = min - 1;
-                        if (targetTbIndex == 0) targetTbIndex = -1; // 避开 0
+                        if (targetTbIndex == 0) targetTbIndex = -1;
                     }
                 }
 
@@ -431,22 +431,22 @@ namespace LiteMonitor
 
         public static Settings.TBStyle GetStyle(this Settings settings)
         {
-            // 如果开启了自定义布局，完全使用自定义参数
+
             if (settings.TaskbarCustomLayout) return new Settings.TBStyle {
                 Font = settings.TaskbarFontFamily, Size = settings.TaskbarFontSize, Bold = settings.TaskbarFontBold,
                 Gap = settings.TaskbarItemSpacing, Inner = settings.TaskbarInnerSpacing, VOff = settings.TaskbarVerticalPadding
             };
 
-            // 如果未开启自定义布局，使用标准布局参数
+
             bool isSmall = settings.TaskbarPresetStyle == 0; // 0 = Regular/Small, 1 = Bold/Big
 
             return new Settings.TBStyle {
-                Font = Settings.DEFAULT_TB_FONT, 
+                Font = Settings.DEFAULT_TB_FONT,
                 Size = isSmall ? Settings.DEFAULT_TB_SIZE_REGULAR : Settings.DEFAULT_TB_SIZE_BOLD,
                 Bold = !isSmall,
-                Gap = Settings.DEFAULT_TB_GAP, 
-                Inner = isSmall ? Settings.DEFAULT_TB_INNER_REGULAR : Settings.DEFAULT_TB_INNER_BOLD, 
-                VOff = Settings.DEFAULT_TB_VOFF 
+                Gap = Settings.DEFAULT_TB_GAP,
+                Inner = isSmall ? Settings.DEFAULT_TB_INNER_REGULAR : Settings.DEFAULT_TB_INNER_BOLD,
+                VOff = Settings.DEFAULT_TB_VOFF
             };
         }
 
@@ -459,8 +459,8 @@ namespace LiteMonitor
         {
             bool changed = false;
             if (val <= 0 || float.IsNaN(val) || float.IsInfinity(val)) return;
-            
-            if (key.Contains("Clock") && val > 10000) return; 
+
+            if (key.Contains("Clock") && val > 10000) return;
             if (key.Contains("Power") && val > 1000) return;
             if ((key.Contains("Fan") || key.Contains("Pump")) && val > 10000) return;
 
@@ -468,12 +468,12 @@ namespace LiteMonitor
             else if (key == "CPU.Clock" && val > settings.RecordedMaxCpuClock) { settings.RecordedMaxCpuClock = val; changed = true; }
             else if (key == "GPU.Power" && val > settings.RecordedMaxGpuPower) { settings.RecordedMaxGpuPower = val; changed = true; }
             else if (key == "GPU.Clock" && val > settings.RecordedMaxGpuClock) { settings.RecordedMaxGpuClock = val; changed = true; }
-            
+
             else if (key == "CPU.Fan" && val > settings.RecordedMaxCpuFan) { settings.RecordedMaxCpuFan = val; changed = true; }
             else if (key == "CPU.Pump" && val > settings.RecordedMaxCpuPump) { settings.RecordedMaxCpuPump = val; changed = true; }
             else if (key == "GPU.Fan" && val > settings.RecordedMaxGpuFan) { settings.RecordedMaxGpuFan = val; changed = true; }
             else if (key == "CASE.Fan" && val > settings.RecordedMaxChassisFan) { settings.RecordedMaxChassisFan = val; changed = true; }
-            
+
             if (changed && (DateTime.Now - settings.LastAutoSaveTime).TotalSeconds > 30)
             {
                 settings.Save();

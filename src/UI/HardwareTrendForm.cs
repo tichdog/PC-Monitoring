@@ -43,7 +43,7 @@ namespace LiteMonitor
             get
             {
                 CreateParams cp = base.CreateParams;
-                cp.ExStyle |= 0x02000000; // WS_EX_COMPOSITED，减少复杂窗口首次绘制闪烁
+                cp.ExStyle |= 0x02000000;
                 return cp;
             }
         }
@@ -103,7 +103,7 @@ namespace LiteMonitor
                 Dock = DockStyle.Fill,
                 BackColor = C_GridBack,
                 Font = Font,
-                EmptyText = T("暂无历史数据", "No history")
+                EmptyText = "Нет данных"
             };
             Controls.Add(_chart);
             _chart.BringToFront();
@@ -125,7 +125,7 @@ namespace LiteMonitor
 
         private void CenterOnDesktop()
         {
-            // 使用桌面工作区居中，避开任务栏，同时避免默认 CenterScreen 在部分 DPI/多屏场景下偏移。
+
             Rectangle workingArea = Screen.PrimaryScreen?.WorkingArea ?? SystemInformation.WorkingArea;
             int x = workingArea.Left + (workingArea.Width - Width) / 2;
             int y = workingArea.Top + (workingArea.Height - Height) / 2;
@@ -144,21 +144,21 @@ namespace LiteMonitor
                 WrapContents = false
             };
 
-            AddLabel(toolbar, T("分类", "Group"));
-            AddCategoryButton(toolbar, TrendCategory.Temperature, T("温度", "Temp"));
-            AddCategoryButton(toolbar, TrendCategory.Load, T("负载", "Load"));
-            AddCategoryButton(toolbar, TrendCategory.Power, T("功耗", "Power"));
-            AddCategoryButton(toolbar, TrendCategory.Frequency, T("频率", "Clock"));
+            AddLabel(toolbar, "Категория");
+            AddCategoryButton(toolbar, TrendCategory.Temperature, "Темп.");
+            AddCategoryButton(toolbar, TrendCategory.Load, "Нагрузка");
+            AddCategoryButton(toolbar, TrendCategory.Power, "Питание");
+            AddCategoryButton(toolbar, TrendCategory.Frequency, "Частота");
             AddCategoryButton(toolbar, TrendCategory.Fps, "FPS");
 
             AddSpacer(toolbar, S(18));
-            AddLabel(toolbar, T("范围", "Range"));
-            AddRangeButton(toolbar, TrendRange.Hour1, T("1小时", "1h"));
-            AddRangeButton(toolbar, TrendRange.Day1, T("24小时", "24h"));
-            AddRangeButton(toolbar, TrendRange.Day7, T("7天", "7d"));
+            AddLabel(toolbar, "Период");
+            AddRangeButton(toolbar, TrendRange.Hour1, "1 ч");
+            AddRangeButton(toolbar, TrendRange.Day1, "24 ч");
+            AddRangeButton(toolbar, TrendRange.Day7, "7 дн.");
 
             AddSpacer(toolbar, S(18));
-            string exportText = T("导出 CSV", "Export CSV");
+            string exportText = "Экспорт CSV";
             var export = CreateButton(exportText, GetTextButtonWidth(exportText, 96));
             export.Click += (_, __) => ExportCsv();
             toolbar.Controls.Add(export);
@@ -201,12 +201,12 @@ namespace LiteMonitor
             grid.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
             grid.RowTemplate.Height = S(32);
 
-            AddTextColumn(grid, "Name", T("指标", "Metric"), 140, DataGridViewContentAlignment.MiddleLeft);
-            AddTextColumn(grid, "Current", T("最新", "Latest"), 85);
-            AddTextColumn(grid, "Avg", T("平均", "Average"), 85);
-            AddTextColumn(grid, "Max", T("最高", "Max"), 85);
-            AddTextColumn(grid, "Min", T("最低", "Min"), 85);
-            AddTextColumn(grid, "Count", T("样本", "Samples"), 70);
+            AddTextColumn(grid, "Name", "Показатель", 140, DataGridViewContentAlignment.MiddleLeft);
+            AddTextColumn(grid, "Current", "Текущее", 85);
+            AddTextColumn(grid, "Avg", "Среднее", 85);
+            AddTextColumn(grid, "Max", "Макс.", 85);
+            AddTextColumn(grid, "Min", "Мин.", 85);
+            AddTextColumn(grid, "Count", "Замеров", 70);
 
             return grid;
         }
@@ -228,8 +228,8 @@ namespace LiteMonitor
             _chart.Title = GetCategoryTitle();
             _chart.Threshold = _category == TrendCategory.Temperature ? _cfg.AlertTempThreshold : null;
             _chart.EmptyText = HasEnabledMetricInCurrentCategory()
-                ? T("暂无历史数据", "No history")
-                : T("当前分类没有开启的监控项", "No enabled metrics in this group");
+                ? "Нет данных"
+                : "В этой категории нет включённых показателей";
             _chart.SetSeries(_currentSeries);
 
             FillSummary();
@@ -366,7 +366,7 @@ namespace LiteMonitor
 
             using var dialog = new SaveFileDialog
             {
-                Title = T("导出硬件趋势", "Export Hardware Trends"),
+                Title = "Экспорт истории оборудования",
                 Filter = "CSV (*.csv)|*.csv",
                 FileName = $"HardwareTrend_{DateTime.Now:yyyyMMdd_HHmm}.csv"
             };
@@ -374,7 +374,7 @@ namespace LiteMonitor
             if (dialog.ShowDialog(this) != DialogResult.OK) return;
 
             var sb = new StringBuilder();
-            sb.AppendLine("Time,Key,Name,Average,Max,Min,Unit,Samples");
+            sb.AppendLine("Время,Ключ,Имя,Среднее,Макс,Мин,Ед.,Замеров");
             foreach (var s in _currentSeries)
             {
                 foreach (var p in s.Points)
@@ -419,12 +419,12 @@ namespace LiteMonitor
         {
             return _category switch
             {
-                TrendCategory.Temperature => T("温度趋势", "Temperature Trend"),
-                TrendCategory.Load => T("负载趋势", "Load Trend"),
-                TrendCategory.Power => T("功耗趋势", "Power Trend"),
-                TrendCategory.Frequency => T("频率趋势", "Clock Trend"),
-                TrendCategory.Fps => T("帧率趋势", "FPS Trend"),
-                _ => T("硬件趋势", "Hardware Trend")
+                TrendCategory.Temperature => "Температура",
+                TrendCategory.Load => "Нагрузка",
+                TrendCategory.Power => "Питание",
+                TrendCategory.Frequency => "Частота",
+                TrendCategory.Fps => "FPS",
+                _ => "История оборудования"
             };
         }
 
@@ -649,12 +649,6 @@ namespace LiteMonitor
             };
             return colors[index % colors.Length];
         }
-
-        private string T(string zh, string en)
-        {
-            return (_cfg.Language ?? "").StartsWith("zh", StringComparison.OrdinalIgnoreCase) ? zh : en;
-        }
-
         private int S(int pixel) => (int)(pixel * _scale);
 
         protected override void OnFormClosed(FormClosedEventArgs e)

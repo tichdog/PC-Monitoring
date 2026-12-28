@@ -45,10 +45,10 @@ namespace LiteMonitor.src.UI.SettingsPage
             var group = new LiteSettingsGroup(LanguageManager.T("Menu.MainFormSettings"));
 
             // 1. Hide Main Form (with logic)
-            var chkHide = group.AddToggle(this, "Menu.HideMainForm", 
-                () => Config.HideMainForm, 
+            var chkHide = group.AddToggle(this, "Menu.HideMainForm",
+                () => Config.HideMainForm,
                 v => Config.HideMainForm = v);
-            
+
             chkHide.CheckedChanged += (s, e) => EnsureSafeVisibility(chkHide, null, null);
 
             // 2. Toggles
@@ -58,7 +58,7 @@ namespace LiteMonitor.src.UI.SettingsPage
             group.AddToggle(this, "Menu.ClickThrough", () => Config.ClickThrough, v => Config.ClickThrough = v);
 
             // 3. Double Click Action
-            string[] actions = { 
+            string[] actions = {
                 LanguageManager.T("Menu.ActionSwitchLayout"),
                 LanguageManager.T("Menu.ActionTaskMgr"),
                 LanguageManager.T("Menu.ActionSettings"),
@@ -79,20 +79,20 @@ namespace LiteMonitor.src.UI.SettingsPage
             var group = new LiteSettingsGroup(LanguageManager.T("Menu.Appearance"));
 
             // 1. Theme
-            group.AddCombo(this, "Menu.Theme", ThemeManager.GetAvailableThemes(), 
-                () => Config.Skin, 
+            group.AddCombo(this, "Menu.Theme", ThemeManager.GetAvailableThemes(),
+                () => Config.Skin,
                 v => Config.Skin = v);
 
             // 2. Orientation
-            group.AddComboIndex(this, "Menu.DisplayMode", 
+            group.AddComboIndex(this, "Menu.DisplayMode",
                 new[] { LanguageManager.T("Menu.Vertical"), LanguageManager.T("Menu.Horizontal") },
-                () => Config.HorizontalMode ? 1 : 0, 
+                () => Config.HorizontalMode ? 1 : 0,
                 idx => Config.HorizontalMode = (idx == 1));
 
             // 3. Width
             int[] widths = { 180, 200, 220, 240, 260, 280, 300, 360, 420, 480, 540, 600, 660, 720, 780, 840, 900, 960, 1020, 1080, 1140, 1200 };
-            group.AddCombo(this, "Menu.Width", 
-                widths.Select(w => w + " px"), 
+            group.AddCombo(this, "Menu.Width",
+                widths.Select(w => w + " px"),
                 () => Config.PanelWidth + " px",
                 s => Config.PanelWidth = MetricUtils.ParseInt(s));
 
@@ -119,13 +119,13 @@ namespace LiteMonitor.src.UI.SettingsPage
             // --- Group: Horizontal Mode ---
             var groupHorz = new LiteSettingsGroup(LanguageManager.T("Menu.Horizontal"));
 
-          
+
 
             // 1. Follow Taskbar
-            groupHorz.AddToggle(this, "Menu.HorizontalFollowsTaskbar", 
-                () => Config.HorizontalFollowsTaskbar, 
+            groupHorz.AddToggle(this, "Menu.HorizontalFollowsTaskbar",
+                () => Config.HorizontalFollowsTaskbar,
                 v => Config.HorizontalFollowsTaskbar = v);
-                
+
             // 2. Single Line
             groupHorz.AddToggle(this, "Menu.TaskbarSingleLine",
                 () => Config.HorizontalSingleLine,
@@ -139,33 +139,33 @@ namespace LiteMonitor.src.UI.SettingsPage
             groupHorz.AddInt(this, "Menu.TaskbarInnerSpacing", "px",
                 () => Config.HorizontalInnerSpacing,
                 v => Config.HorizontalInnerSpacing = v);
-            
+
             AddGroupToPage(groupHorz);
         }
 
         private void CreateWebCard()
         {
-            var group = new LiteSettingsGroup(LanguageManager.T("Menu.WebServer")); 
+            var group = new LiteSettingsGroup(LanguageManager.T("Menu.WebServer"));
 
             // A. Header with Action Button
-            group.AddButton(LanguageManager.T("Menu.WebServerTip"), LanguageManager.T("Menu.OpenWeb"), () => 
+            group.AddButton(LanguageManager.T("Menu.WebServerTip"), LanguageManager.T("Menu.OpenWeb"), () =>
             {
                 Core.Actions.WebActions.OpenWebMonitor(Config);
             });
 
             // B. Settings
-            group.AddToggle(this, "Menu.WebServer", 
-                () => Config.WebServerEnabled, 
+            group.AddToggle(this, "Menu.WebServer",
+                () => Config.WebServerEnabled,
                 v => Config.WebServerEnabled = v
             );
 
-            group.AddInt(this, "Menu.WebServerPort", "", 
-                () => Config.WebServerPort, 
+            group.AddInt(this, "Menu.WebServerPort", "",
+                () => Config.WebServerPort,
                 v => Config.WebServerPort = v,
                 60
             );
 
-            
+
 
             // Password
             group.AddInput(this, "Menu.WebServerPassword",
@@ -175,54 +175,32 @@ namespace LiteMonitor.src.UI.SettingsPage
                 100, HorizontalAlignment.Center);
 
             // C. API Link
-            bool isChinese = !string.IsNullOrEmpty(Config.Language) && 
-                                     Config.Language.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
-            
-            group.AddLink("API (JSON): http://<IP>:<Port>/api/snapshot?pwd=123456 ", 
-                isChinese ? "内网无法连接？" : "Connection Issue?", 
-                () => ShowFirewallHelp(isChinese));
+            group.AddLink("API (JSON): http://<IP>:<Port>/api/snapshot?pwd=123456 ",
+                "Не подключается по локальной сети?",
+                () => ShowFirewallHelp());
 
             AddGroupToPage(group);
         }
 
-        private void ShowFirewallHelp(bool isChinese)
+        private void ShowFirewallHelp()
         {
             try
             {
                 Process.Start(new ProcessStartInfo("firewall.cpl") { UseShellExecute = true });
 
-                string msg;
-                if (isChinese)
-                {
-                    msg = "如果您在首次启动时的【Windows 防火墙授权弹窗】中点击了“取消”，\n" +
-                          "或者是直接关闭了弹窗，会导致手机无法内网访问网页。\n\n" +
-                          "已为你打开防火墙设置，请按以下步骤手动“解封”：\n" +
+                string msg = "Если при первом запуске вы нажали «Отмена» в окне запроса доступа Windows Firewall\n" +
+                          "или просто закрыли его, мобильное устройство не сможет открыть веб-страницу.\n\n" +
+                          "Мы открыли настройки брандмауэра. Выполните шаги вручную:\n" +
                           "------------------------------\n" +
-                          "1. 【关键】请点击新窗口左上侧的【允许应用或功能通过 Windows Defender 防火墙】。\n" +
-                          "2. 点击右上角的【更改设置】按钮（如果是灰色的）。\n" +
-                          "3. 在列表中找到【LiteMonitor】。\n" +
-                          "4. ★ 必须打三个勾（缺一不可）：\n" +
-                          "   ✅ 左侧名字【LiteMonitor】\n" +
-                          "   ✅ 右侧【专用】\n" +
-                          "   ✅ 右侧【公用】\n" +
-                          "5. 点击底部的【确定】保存。";
-                }
-                else
-                {
-                    msg = "If you clicked 'Cancel' or closed the firewall permission dialog on the first launch,\n" +
-                          "your mobile device will not be able to connect to the web page.\n\n" +
-                          "The firewall settings have been opened for you. Please follow these steps:\n" +
-                          "------------------------------\n" +
-                          "1. [Critical] Click 'Allow an app or feature through Windows Defender Firewall' on the top-left.\n" +
-                          "2. Click the 'Change settings' button (if greyed out).\n" +
-                          "3. Find 'LiteMonitor' in the list.\n" +
-                          "4. ★ You MUST check all three boxes:\n" +
-                          "   ✅ Left Name [LiteMonitor]\n" +
-                          "   ✅ Right [Private]\n" +
-                          "   ✅ Right [Public]\n" +
-                          "5. Click [OK] at the bottom to save.";
-                }
-                MessageBox.Show(msg, isChinese ? "内网连接修复指引" : "Connection Fix Guide", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                          "1. [Важно] Нажмите «Разрешить работу приложения или компонента через брандмауэр Windows Defender» слева вверху.\n" +
+                          "2. Нажмите «Изменить параметры» справа вверху (если кнопка неактивна).\n" +
+                          "3. Найдите в списке «LiteMonitor».\n" +
+                          "4. ★ Обязательно отметьте все три пункта:\n" +
+                          "   ✅ Слева имя [LiteMonitor]\n" +
+                          "   ✅ Справа [Частная сеть]\n" +
+                          "   ✅ Справа [Общедоступная сеть]\n" +
+                          "5. Нажмите «ОК» внизу для сохранения.";
+                MessageBox.Show(msg, "Как исправить подключение по локальной сети", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (Exception ex) { MessageBox.Show(ex.Message); }
         }

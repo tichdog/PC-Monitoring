@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace LiteMonitor.src.Plugins.Native
 {
     /// <summary>
-    /// 在节假日接口不可用时，按本机日期计算元旦倒计时，不推测调休安排。
+
     /// </summary>
     public static class NewYearNative
     {
@@ -17,7 +17,7 @@ namespace LiteMonitor.src.Plugins.Native
 
             return JsonSerializer.Serialize(new
             {
-                name = "元旦",
+                name = "Новый год",
                 date = newYear.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                 rest = (newYear - today).Days
             });

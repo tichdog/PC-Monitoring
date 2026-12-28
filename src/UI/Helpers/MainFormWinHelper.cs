@@ -9,8 +9,8 @@ using LiteMonitor.src.Core;
 namespace LiteMonitor.src.UI.Helpers
 {
     /// <summary>
-    /// 主窗口底层助手 (Windows Helper)
-    /// 职责：封装 Win32 API、窗口样式、圆角、穿透、透明度等底层操作
+
+
     /// </summary>
     public class MainFormWinHelper
     {
@@ -28,25 +28,25 @@ namespace LiteMonitor.src.UI.Helpers
             _form.TopMost = topMost;
 
 
-            
-            // 解决 DoubleBuffered 访问权限问题
+
+
             typeof(Control).GetProperty("DoubleBuffered", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
                 ?.SetValue(_form, true, null);
 
-            // 原始逻辑还原：
-            // 在原始代码中，Opacity 是在构造函数末尾启动异步任务来渐变的
-            // 而不是在 InitializeStyle 这种早期阶段直接设为 0
-            // 这里的 Opacity = 0 会导致窗体在 OnShown 之前就是透明的，
-            // 但如果 SetStyle(ControlStyles.SupportsTransparentBackColor, true) 还没生效或冲突
-            // 可能会导致这一瞬间的绘制异常（如黑色闪烁）
-            // 
-            // 修正：删除这里的 _form.Opacity = 0; 
-            // 改回完全依赖 StartFadeIn 方法来控制，并且那个方法是在 OnShown 之后调用的
-            
+
+
+
+
+
+
+            //
+
+
+
             ApplyRoundedCorners();
             if (clickThrough) SetClickThrough(true);
 
-            // 绑定 Resize 事件以自动重绘圆角
+
             _form.Resize += (_, __) => ApplyRoundedCorners();
         }
 
@@ -76,7 +76,7 @@ namespace LiteMonitor.src.UI.Helpers
 
                 if (enabled)
                 {
-                    // 仅在明确恢复/用户操作时重插 Z 序，避免定时器频繁抢其它置顶窗口。
+
                     if (forceReinsert)
                     {
                         SetWindowPos(_form.Handle, HWND_NOTOPMOST, 0, 0, 0, 0, flags);
@@ -92,7 +92,7 @@ namespace LiteMonitor.src.UI.Helpers
         }
 
         // =================================================================
-        // 透明度渐变
+
         // =================================================================
         public void StartFadeIn(double targetOpacity)
         {
@@ -105,7 +105,7 @@ namespace LiteMonitor.src.UI.Helpers
                     while (current < targetOpacity)
                     {
                         await Task.Delay(16).ConfigureAwait(false);
-                        _form.BeginInvoke(new Action(() => 
+                        _form.BeginInvoke(new Action(() =>
                         {
                             current += 0.05;
                             if (current > targetOpacity) current = targetOpacity;
@@ -119,7 +119,7 @@ namespace LiteMonitor.src.UI.Helpers
         }
 
         // =================================================================
-        // 鼠标穿透
+
         // =================================================================
         public void SetClickThrough(bool enable)
         {
@@ -135,7 +135,7 @@ namespace LiteMonitor.src.UI.Helpers
         }
 
         // =================================================================
-        // 圆角处理 (Hybrid: Win11 DWM / Win10 Region)
+
         // =================================================================
         public void ApplyRoundedCorners()
         {

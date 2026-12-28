@@ -7,7 +7,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="核验程序.cs.txt" />
-    <Compile Include="../../src/System/WebServer/WebSessionManager.cs" Link="实际服务端.cs" />
+    <Compile Include="CheckProgram.cs.txt" />
+    <Compile Include="../../src/System/WebServer/WebSessionManager.cs" Link="ActualServer.cs" />
   </ItemGroup>
 </Project>

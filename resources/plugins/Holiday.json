@@ -1,32 +1,19 @@
 {
   "id": "Holiday",
   "meta": {
-    "name": "放假倒计时",
-    "version": "1.1",
-    "author": "LiteMonitor",
-    "description": "显示距离下一个法定节假日还有多少天（含调休计算）；接口无数据或不可用时显示元旦倒计时"
+    "name": "Обратный отсчёт до Нового года",
+    "version": "1.2",
+    "author": "LiteMonitorRu",
+    "description": "Показывает, сколько дней осталось до Нового года (1 января). Работает локально, без сетевых запросов"
   },
   "inputs": [],
   "execution": {
     "type": "chain",
-    "interval": 14400,
+    "interval": 3600,
     "steps": [
       {
-        "id": "fetch_holiday",
-        "url": "https://timor.tech/api/holiday/next",
-        "method": "GET",
-        "response_format": "json",
-        "continue_on_error": true,
-        "extract": {
-          "name": "holiday.name",
-          "date": "holiday.date",
-          "rest": "holiday.rest"
-        }
-      },
-      {
-        "id": "fallback_newyear",
+        "id": "newyear",
         "url": "native://newyear",
-        "skip_if_set": "rest",
         "extract": {
           "name": "name",
           "date": "date",
@@ -38,10 +25,10 @@
   "outputs": [
     {
       "key": "next",
-      "label": "距离{{name}}",
-      "short_label": "🏖️",
+      "label": "До праздника «{{name}}»",
+      "short_label": "🎄",
       "format_val": "{{rest}}",
-      "unit": " 天"
+      "unit": " дн."
     }
   ]
 }

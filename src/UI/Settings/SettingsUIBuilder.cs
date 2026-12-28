@@ -24,11 +24,11 @@ namespace LiteMonitor.src.UI.SettingsPage
         public static LiteCheck AddToggle(this LiteSettingsGroup group, SettingsPageBase page, string titleKey, Func<bool> get, Action<bool> set)
         {
             var chk = new LiteCheck(get(), LanguageManager.T("Menu.Enable"));
-            
+
             // Immediate binding: Update Draft on Change
             chk.CheckedChanged += (s, e) => set(chk.Checked);
             page.RegisterRefresh(() => chk.Checked = get());
-            
+
             group.AddItem(new LiteSettingsItem(LanguageManager.T(titleKey), chk));
             return chk;
         }
@@ -44,7 +44,7 @@ namespace LiteMonitor.src.UI.SettingsPage
             // Immediate binding
             input.Inner.TextChanged += (s, e) => set(input.Inner.Text);
             page.RegisterRefresh(() => input.Inner.Text = get());
-            
+
             group.AddItem(new LiteSettingsItem(LanguageManager.T(titleKey), input));
             return input;
         }
@@ -64,7 +64,7 @@ namespace LiteMonitor.src.UI.SettingsPage
             };
 
             page.RegisterRefresh(() => input.Inner.Text = get().ToString());
-            
+
             group.AddItem(new LiteSettingsItem(LanguageManager.T(titleKey), input));
             return input;
         }
@@ -83,7 +83,7 @@ namespace LiteMonitor.src.UI.SettingsPage
                     set(val);
             };
             page.RegisterRefresh(() => input.Inner.Text = get().ToString());
-            
+
             group.AddItem(new LiteSettingsItem(LanguageManager.T(titleKey), input));
             return input;
         }
@@ -99,7 +99,7 @@ namespace LiteMonitor.src.UI.SettingsPage
             // Immediate binding
             input.Input.Inner.TextChanged += (s, e) => set(input.HexValue);
             page.RegisterRefresh(() => input.HexValue = get());
-            
+
             group.AddItem(new LiteSettingsItem(LanguageManager.T(titleKey), input));
             return input;
         }
@@ -115,7 +115,7 @@ namespace LiteMonitor.src.UI.SettingsPage
         {
             var cmb = new LiteComboBox();
             foreach (var i in items) cmb.Items.Add(i);
-            
+
             // Initial selection
             string current = get();
             if (cmb.Items.Contains(current)) cmb.SelectedItem = current;
@@ -123,13 +123,13 @@ namespace LiteMonitor.src.UI.SettingsPage
 
             // Immediate binding
             cmb.Inner.SelectedIndexChanged += (s, e) => set(cmb.Text);
-            page.RegisterRefresh(() => 
+            page.RegisterRefresh(() =>
             {
                 string current = get();
                 if (cmb.Items.Contains(current)) cmb.SelectedItem = current;
                 else if (cmb.Items.Count > 0) cmb.SelectedIndex = 0;
             });
-            
+
             // Auto-width logic
             AttachAutoWidth(cmb);
 
@@ -148,14 +148,14 @@ namespace LiteMonitor.src.UI.SettingsPage
             int idx = get();
             if (idx >= 0 && idx < cmb.Items.Count) cmb.SelectedIndex = idx;
 
-            // 只保存有效选项，避免 ComboBox 初始化/刷新时的 -1 临时状态写坏配置
-            cmb.Inner.SelectedIndexChanged += (s, e) => 
+
+            cmb.Inner.SelectedIndexChanged += (s, e) =>
             {
                 int selectedIndex = cmb.SelectedIndex;
                 if (selectedIndex >= 0 && selectedIndex < cmb.Items.Count)
                     set(selectedIndex);
             };
-            page.RegisterRefresh(() => 
+            page.RegisterRefresh(() =>
             {
                 int idx = get();
                 if (idx >= 0 && idx < cmb.Items.Count) cmb.SelectedIndex = idx;
@@ -176,15 +176,15 @@ namespace LiteMonitor.src.UI.SettingsPage
             {
                 string label = "";
                 string val = "";
-                
+
                 // Reflection to get Label/Value
                 Type t = opt.GetType();
                 var pLabel = t.GetProperty("Label");
                 var pValue = t.GetProperty("Value");
-                
+
                 if (pLabel != null) label = pLabel.GetValue(opt)?.ToString();
                 if (pValue != null) val = pValue.GetValue(opt)?.ToString();
-                
+
                 cmb.AddItem(label, val);
             }
 

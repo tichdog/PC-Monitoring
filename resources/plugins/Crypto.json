@@ -1,15 +1,15 @@
 {
   "id": "Crypto",
   "meta": {
-    "name": "加密货币行情监控",
+    "name": "Курс криптовалют",
     "version": "1.0",
-    "author": "LiteMonitor",
-    "description": "获取实时加密货币价格，支持所有币种，支持输入币种代码“BTC”或交易对“BTCUSDT”"
+    "author": "LiteMonitorRu",
+    "description": "Курсы криптовалют в реальном времени, поддерживаются все монеты; можно вводить тикер «BTC» или торговую пару «BTCUSDT»"
   },
   "inputs": [
     {
       "key": "symbol",
-      "label": "币种代码",
+      "label": "Тикер монеты",
       "type": "text",
       "default": "BTC",
       "placeholder": "ETH, SOL, DOGE",
@@ -17,16 +17,16 @@
     },
     {
       "key": "display_mode",
-      "label": "显示内容",
+      "label": "Отображаемое содержимое",
       "type": "select",
       "default": "percent_price",
       "scope": "target",
       "options": [
-        { "label": "涨幅 + 价格 (2.5% 95000)", "value": "percent_price" },
-        { "label": "价格 + 涨幅 (95000 2.5%)", "value": "price_percent" },
-        { "label": "仅价格 (95000)", "value": "price" },
-        { "label": "仅涨幅 (2.5%)", "value": "percent" },
-        { "label": "详细 (H:96000 L:94000)", "value": "detail" }
+        { "label": "Изменение + цена (2.5% 95000)", "value": "percent_price" },
+        { "label": "Цена + изменение (95000 2.5%)", "value": "price_percent" },
+        { "label": "Только цена (95000)", "value": "price" },
+        { "label": "Только изменение (2.5%)", "value": "percent" },
+        { "label": "Подробно (H:96000 L:94000)", "value": "detail" }
       ]
     }
   ],
@@ -37,7 +37,7 @@
     "steps": [
       {
         "id": "fetch_data",
-        "url": "native://crypto?symbol={{symbol}}&fallback=https://crypto.litemonitor.cn/?symbol={{symbol}}",
+        "url": "native://crypto?symbol={{symbol}}",
         "method": "GET",
         "response_format": "json",
         "extract": {

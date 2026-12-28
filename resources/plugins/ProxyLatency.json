@@ -1,26 +1,26 @@
 {
   "id": "ProxyLatency",
   "meta": {
-    "name": "科学节点延迟监控",
+    "name": "Задержка прокси-узла",
     "version": "1.0",
-    "author": "LiteMonitor",
-    "description": "一般Clash代理地址为：127.0.0.1:7890 (默认端口，一般无需修改)，如测试本地延迟则全部留空"
+    "author": "LiteMonitorRu",
+    "description": "Локальный HTTP-прокси (например, 127.0.0.1:7890 — порт по умолчанию, обычно менять не нужно). Для проверки локальной задержки оставьте поля пустыми"
   },
   "inputs": [
     {
       "key": "proxy_server",
-      "label": "本地代理地址",
+      "label": "Локальный адрес прокси",
       "default": "127.0.0.1:7890",
       "type": "text",
-      "placeholder": "留空则本地直连",
+      "placeholder": "Пусто — прямое подключение",
       "scope": "target"
     },
     {
       "key": "target_url",
-      "label": "测试服务器",
-      "default": "http://www.gstatic.com/generate_204",
+      "label": "Тестовый сервер",
+      "default": "https://www.gstatic.com/generate_204",
       "type": "text",
-      "placeholder": "留空则国内服务器",
+      "placeholder": "Пусто — сервер по умолчанию",
       "scope": "target"
     }
   ],
@@ -30,7 +30,7 @@
     "steps": [
       {
         "id": "ping",
-        "url": "{{target_url ?? 'http://wifi.vivo.com.cn/generate_204'}}",
+        "url": "{{target_url ?? 'https://www.gstatic.com/generate_204'}}",
         "proxy": "{{proxy_server}}",
         "cache_minutes": 0,
         "process": [
@@ -51,10 +51,10 @@
   "outputs": [
     {
       "key": "ms",
-      "label": "{{proxy_server ? '代理延迟' : '本地延迟'}}",
+      "label": "{{proxy_server ? 'Задержка прокси' : 'Локальная задержка'}}",
       "short_label": "🌐",
       "format_val": "{{__latency__}}",
-      "unit": " MS",
+      "unit": " мс",
       "color": "{{latency_color}}"
     }
   ]

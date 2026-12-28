@@ -106,9 +106,7 @@
     "CancelShutdown": "Abbruch Aus",
     "MinutesLater": "Min. später",
     "HoursLater": "Std. später",
-    "CheckUpdate": "Update prüfen",
     "Feedback": "Feedback",
-    "Changelog": "Änderungen",
     "RestartApp": "Neustart",
 
     "__Comment_Page1__": "--- 1. Panel ---",
@@ -208,11 +206,10 @@
 
     "__Comment_Page5__": "--- 5. System ---",
     "SystemHardwar": "System",
-    
+
     "SystemSettings": "Allgemein",
     "Language": "Sprache",
     "AutoStart": "Autostart",
-    "AutoCheckUpdate": "Auto-Check",
     "HideTrayIcon": "Tray aus",
 
     "Calibration": "Kalibrier.",

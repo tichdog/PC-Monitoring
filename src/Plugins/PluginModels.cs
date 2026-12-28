@@ -5,12 +5,12 @@ using System.Text.Json.Serialization;
 namespace LiteMonitor.src.Plugins
 {
     // ==========================================
-    // 1. 模版定义 (对应 JSON 文件)
+
     // ==========================================
     public class PluginTemplate
     {
         [JsonPropertyName("id")]
-        public string Id { get; set; } = ""; // 模版唯一ID (如 "com.weather")
+        public string Id { get; set; } = "";
 
         [JsonPropertyName("meta")]
         public PluginMeta Meta { get; set; } = new();
@@ -30,11 +30,11 @@ namespace LiteMonitor.src.Plugins
 
     public class PluginDisplay
     {
-        // 监控项显示名称 (支持 {{key}} 替换)
-        [JsonPropertyName("label")]
-        public string Label { get; set; } = ""; 
 
-        // 任务栏简写 (支持 {{key}} 替换)
+        [JsonPropertyName("label")]
+        public string Label { get; set; } = "";
+
+
         [JsonPropertyName("short_label")]
         public string ShortLabel { get; set; } = "";
     }
@@ -52,7 +52,7 @@ namespace LiteMonitor.src.Plugins
 
         [JsonPropertyName("description")]
         public string Description { get; set; } = "";
-        
+
         [JsonPropertyName("url")]
         public string Url { get; set; } = "";
     }
@@ -60,17 +60,17 @@ namespace LiteMonitor.src.Plugins
     public class PluginInput
     {
         [JsonPropertyName("key")]
-        public string Key { get; set; } = ""; // 参数名 (如 "city_code")
+        public string Key { get; set; } = "";
 
         [JsonPropertyName("label")]
-        public string Label { get; set; } = ""; // 显示给用户的名称
+        public string Label { get; set; } = "";
 
         [JsonPropertyName("type")]
         public string Type { get; set; } = "text"; // text, password, select...
 
         [JsonPropertyName("default")]
         public string DefaultValue { get; set; } = "";
-        
+
         [JsonPropertyName("placeholder")]
         public string Placeholder { get; set; } = "";
 
@@ -78,10 +78,10 @@ namespace LiteMonitor.src.Plugins
         public List<PluginInputOption>? Options { get; set; }
 
         // Scope: "global" (default) or "target"
-        // global: 整个插件实例共享 (如 API Key)
-        // target: 每个目标单独配置 (如 股票代码)
+
+
         [JsonPropertyName("scope")]
-        public string Scope { get; set; } = "global"; 
+        public string Scope { get; set; } = "global";
     }
 
     public class PluginExecution
@@ -96,13 +96,13 @@ namespace LiteMonitor.src.Plugins
         public int Interval { get; set; } = 60;
 
         [JsonPropertyName("min_interval")]
-        public int MinInterval { get; set; } = 0; // 可选：限制用户自定义刷新频率的最小值，0 表示不额外限制
+        public int MinInterval { get; set; } = 0;
 
         [JsonPropertyName("url")]
-        public string Url { get; set; } = ""; // 支持 {{key}} 替换
+        public string Url { get; set; } = "";
 
         [JsonPropertyName("body")]
-        public string Body { get; set; } = ""; // POST body, 支持 {{key}} 替换
+        public string Body { get; set; } = "";
 
         [JsonPropertyName("headers")]
         public Dictionary<string, string>? Headers { get; set; }
@@ -152,7 +152,7 @@ namespace LiteMonitor.src.Plugins
         [JsonPropertyName("skip_if_set")]
         public string SkipIfSet { get; set; } = ""; // If context[SkipIfSet] is present & not empty, skip this step
 
-        // 允许主源失败后执行备用步骤，默认仍中断执行链。
+
         [JsonPropertyName("continue_on_error")]
         public bool ContinueOnError { get; set; } = false;
 
@@ -163,19 +163,19 @@ namespace LiteMonitor.src.Plugins
     public class PluginTransform
     {
         [JsonPropertyName("var")]
-        public string TargetVar { get; set; } = ""; // 目标变量名 (如 "temp")
+        public string TargetVar { get; set; } = "";
 
         [JsonPropertyName("source")]
-        public string SourceVar { get; set; } = ""; // 源变量名 (如 "temp")
+        public string SourceVar { get; set; } = "";
 
         [JsonPropertyName("function")]
-        public string Function { get; set; } = "regex_replace"; // 转换函数 (regex_replace, map)
+        public string Function { get; set; } = "regex_replace";
 
         // For regex_replace
         [JsonPropertyName("pattern")]
-        public string Pattern { get; set; } = ""; // 正则表达式模式
+        public string Pattern { get; set; } = "";
         [JsonPropertyName("to")]
-        public string To { get; set; } = "";// 替换字符串
+        public string To { get; set; } = "";
 
         // For map
         [JsonPropertyName("map")]
@@ -189,22 +189,22 @@ namespace LiteMonitor.src.Plugins
     public class PluginOutput
     {
         [JsonPropertyName("key")]
-        public string Key { get; set; } = ""; // 唯一标识后缀，如 "temp"
+        public string Key { get; set; } = "";
 
         [JsonPropertyName("label")]
-        public string Label { get; set; } = ""; // 完整显示名称模式，如 "{{city}} 温度"
+        public string Label { get; set; } = "";
 
         [JsonPropertyName("short_label")]
-        public string ShortLabel { get; set; } = ""; // 任务栏名称模式
+        public string ShortLabel { get; set; } = "";
 
         [JsonPropertyName("format_val")]
-        public string Format { get; set; } = ""; // 数据格式，如 "{{val}}"
+        public string Format { get; set; } = "";
 
         [JsonPropertyName("color")]
-        public string Color { get; set; } = ""; // 颜色状态 (0=Safe, 1=Warn, 2=Crit)
+        public string Color { get; set; } = "";
 
         [JsonPropertyName("unit")]
-        public string Unit { get; set; } = ""; // 单位
+        public string Unit { get; set; } = "";
     }
 
     public class PluginInputOption

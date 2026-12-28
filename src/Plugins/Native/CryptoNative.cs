@@ -97,7 +97,7 @@ namespace LiteMonitor.src.Plugins.Native
             }
             finally
             {
-                // 只移除当前 Lazy，避免误删同 key 下刚创建的新请求。
+
                 _inflightRequests.TryRemove(
                     new KeyValuePair<string, Lazy<Task<string>>>(cacheKey, lazyTask));
             }
@@ -116,7 +116,7 @@ namespace LiteMonitor.src.Plugins.Native
                 }
                 catch (Exception ex)
                 {
-                    System.Diagnostics.Debug.WriteLine($"[CryptoNative] 官方源 {source.name} 失败: {ex.Message}");
+                    System.Diagnostics.Debug.WriteLine($"[CryptoNative] Официальный источник {source.name} недоступен: {ex.Message}");
                 }
             }
 
@@ -183,7 +183,7 @@ namespace LiteMonitor.src.Plugins.Native
 
         private static IEnumerable<(string name, string url, Func<string, SymbolInfo, string> parser)> GetOfficialSources(SymbolInfo info)
         {
-            // 优先保持原有 Bybit 数据源；GateIO 作为国内直连兜底，减少中转消耗。
+
             yield return ("Bybit", $"https://api.bybit.com/v5/market/tickers?category=spot&symbol={info.ApiSymbol}", ParseBybitResponse);
             yield return ("GateIO", $"https://api.gateio.ws/api/v4/spot/tickers?currency_pair={info.GateSymbol}", ParseGateResponse);
             yield return ("Binance", $"https://api.binance.com/api/v3/ticker/24hr?symbol={info.ApiSymbol}", ParseBinanceResponse);
@@ -243,7 +243,7 @@ namespace LiteMonitor.src.Plugins.Native
         {
             TimeSpan cooldown = IsQuotaError(ex) ? TimeSpan.FromMinutes(10) : TimeSpan.FromMinutes(2);
             _fallbackBlockedUntil = DateTime.Now.Add(cooldown);
-            System.Diagnostics.Debug.WriteLine($"[CryptoNative] 中转源冷却 {cooldown.TotalMinutes:0} 分钟: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"[CryptoNative] Резервный источник на паузе {cooldown.TotalMinutes:0} мин.: {ex.Message}");
         }
 
         private static bool IsQuotaError(Exception ex)
@@ -261,7 +261,7 @@ namespace LiteMonitor.src.Plugins.Native
         {
             using var doc = JsonDocument.Parse(jsonStr);
             var root = doc.RootElement;
-            
+
             if (root.GetProperty("retCode").GetInt32() != 0)
             {
                 throw new Exception($"Bybit Error: {root.GetProperty("retMsg").GetString()}");

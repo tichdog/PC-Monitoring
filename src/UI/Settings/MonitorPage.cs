@@ -15,21 +15,21 @@ namespace LiteMonitor.src.UI.SettingsPage
         private Panel _container;
         private bool _isLoaded = false;
         private bool _isTaskbarTab = false;
-        private string _lastDataSignature = ""; // ★★★ 性能优化：数据指纹
+        private string _lastDataSignature = "";
 
-        private Panel _tabPanel;    
-        private Panel _headerPanel; 
+        private Panel _tabPanel;
+        private Panel _headerPanel;
 
         private Button _btnTabMain;
         private Button _btnTabBar;
         private LiteCheck _chkLinkHorizontal;
         private LiteCheck _chkOnlyVisible;
-        
-        private Label _lblCol1; 
-        private Label _lblCol2; 
+
+        private Label _lblCol1;
+        private Label _lblCol2;
         private Label _lblColUnit;
-        private Label _lblCol3; 
-        private Label _lblCol4; 
+        private Label _lblCol3;
+        private Label _lblCol4;
 
         private List<MonitorItemConfig> _workingList;
 
@@ -48,13 +48,13 @@ namespace LiteMonitor.src.UI.SettingsPage
             this.Controls.Add(_container);
 
             InitHeader();
-            this.Controls.SetChildIndex(_container, 0); 
+            this.Controls.SetChildIndex(_container, 0);
         }
 
         private void InitHeader()
         {
-            _tabPanel = new Panel 
-            { 
+            _tabPanel = new Panel
+            {
                 Dock = DockStyle.Top, Height = UIUtils.S(42), BackColor = UIColors.MainBg,
                 Padding = UIUtils.S(new Padding(20, 0, 20, 0))
             };
@@ -70,34 +70,34 @@ namespace LiteMonitor.src.UI.SettingsPage
             _btnTabBar.Click += (s, e) => SwitchTab(true);
 
             _btnTabMain.Location = new Point(UIUtils.S(20), UIUtils.S(8));
-            // [Fix] 动态跟随：防止 HighDPI 下 AutoSize 尚未计算完成导致重叠
+
             _btnTabMain.SizeChanged += (s, e) => {
                  _btnTabBar.Location = new Point(_btnTabMain.Right + UIUtils.S(10), UIUtils.S(8));
             };
-            // 初始也设置一次 (虽然此时 Width 可能不准，但有了 SizeChanged 兜底)
+
             _btnTabBar.Location = new Point(_btnTabMain.Right + UIUtils.S(10), UIUtils.S(8));
 
-            _chkLinkHorizontal = new LiteCheck(false, LanguageManager.T("Menu.HorizontalFollowsTaskbar")) 
+            _chkLinkHorizontal = new LiteCheck(false, LanguageManager.T("Menu.HorizontalFollowsTaskbar"))
             {
                 AutoSize = true, Visible = false, ForeColor = UIColors.TextSub, Font = UIFonts.Bold(9F)
             };
-            
+
             // Immediate binding to avoid conflict with MainPanelPage
             _chkLinkHorizontal.CheckedChanged += (s, e) => {
                 if (Config != null) Config.HorizontalFollowsTaskbar = _chkLinkHorizontal.Checked;
             };
-            
-            _chkOnlyVisible = new LiteCheck(false, LanguageManager.T("Menu.OnlyShowEnabled")) 
+
+            _chkOnlyVisible = new LiteCheck(false, LanguageManager.T("Menu.OnlyShowEnabled"))
             {
                 AutoSize = true, Visible = false, ForeColor = UIColors.TextSub, Font = UIFonts.Bold(9F)
             };
-            
-            _chkOnlyVisible.CheckedChanged += (s, e) => 
+
+            _chkOnlyVisible.CheckedChanged += (s, e) =>
             {
                 SaveToWorkingList(isFilteredOverride: !_chkOnlyVisible.Checked);
                 ReloadList();
             };
-            
+
             _tabPanel.Resize += (s, e) => {
                 _chkLinkHorizontal.Location = new Point(_tabPanel.Width - _chkLinkHorizontal.Width - UIUtils.S(20), UIUtils.S(10));
                 _chkOnlyVisible.Location = new Point(_chkLinkHorizontal.Left - _chkOnlyVisible.Width - UIUtils.S(20), UIUtils.S(10));
@@ -107,12 +107,12 @@ namespace LiteMonitor.src.UI.SettingsPage
 
             _headerPanel = new Panel
             {
-                Dock = DockStyle.Top, Height = UIUtils.S(34), BackColor = UIColors.MainBg, 
+                Dock = DockStyle.Top, Height = UIUtils.S(34), BackColor = UIColors.MainBg,
                 Padding = UIUtils.S(new Padding(20, 0, 20, 0))
             };
 
             _lblCol1 = CreateHeaderLabel(); _lblCol2 = CreateHeaderLabel();
-            _lblColUnit = CreateHeaderLabel(); 
+            _lblColUnit = CreateHeaderLabel();
             _lblCol3 = CreateHeaderLabel(); _lblCol4 = CreateHeaderLabel();
             _headerPanel.Controls.AddRange(new Control[] { _lblCol1, _lblCol2, _lblColUnit, _lblCol3, _lblCol4 });
 
@@ -121,7 +121,7 @@ namespace LiteMonitor.src.UI.SettingsPage
         }
 
         private Label CreateHeaderLabel() => new Label { AutoSize = true, ForeColor = UIColors.TextSub, Font = UIFonts.Bold(8F), Visible = true };
-        
+
         private Button CreateTabButton(string text, bool active)
         {
             // [Fix] Scale Padding for High DPI
@@ -140,27 +140,27 @@ namespace LiteMonitor.src.UI.SettingsPage
         private void SwitchTab(bool toTaskbarMode)
         {
             if (_isTaskbarTab == toTaskbarMode && _isLoaded) return;
-            
-            if (_isLoaded) SaveToWorkingList(); 
+
+            if (_isLoaded) SaveToWorkingList();
 
             _isTaskbarTab = toTaskbarMode;
 
             UpdateBtnStyle(_btnTabMain, !_isTaskbarTab);
             UpdateBtnStyle(_btnTabBar, _isTaskbarTab);
-            
+
             _chkLinkHorizontal.Visible = _isTaskbarTab;
             _chkOnlyVisible.Visible = _isTaskbarTab;
-            
+
             if (_isTaskbarTab && Config != null)
                 _chkLinkHorizontal.Checked = Config.HorizontalFollowsTaskbar;
 
-            _tabPanel.Width++; _tabPanel.Width--; 
-            
-            // 切换 Tab 时必须刷新，因为显示模式变了
+            _tabPanel.Width++; _tabPanel.Width--;
+
+
             ReloadList();
         }
 
-        // ★★★ 性能优化核心：按需加载 ★★★
+
         public override void OnShow()
         {
             base.OnShow();
@@ -170,17 +170,17 @@ namespace LiteMonitor.src.UI.SettingsPage
             if (_isTaskbarTab)
                 _chkLinkHorizontal.Checked = Config.HorizontalFollowsTaskbar;
 
-            // 1. 计算数据指纹 (Data Signature)
-            // 只要 Config.MonitorItems 的内容（Keys的组合）没变，我们就不需要重新加载
+
+
             string currentSig = GenerateSignature();
 
-            // 2. 脏检查：如果已加载且指纹未变，直接返回！(0ms 耗时)
-            if (_isLoaded && currentSig == _lastDataSignature) 
+
+            if (_isLoaded && currentSig == _lastDataSignature)
             {
-                return; 
+                return;
             }
 
-            // 3. 数据变了（例如在插件页添加了新项），执行全量加载
+
             try
             {
                 var json = JsonSerializer.Serialize(Config.MonitorItems);
@@ -203,39 +203,39 @@ namespace LiteMonitor.src.UI.SettingsPage
 
             _lastDataSignature = currentSig;
             ReloadList();
-            
+
             _isLoaded = true;
         }
 
         private string GenerateSignature()
         {
             if (Config?.MonitorItems == null) return "null";
-            
+
             // [Fix] Include DynamicLabel in signature to detect label updates (Plugin Sync)
             var sb = new System.Text.StringBuilder();
             sb.Append(Config.MonitorItems.Count);
-            
+
             foreach (var item in Config.MonitorItems)
             {
                 sb.Append('|');
                 sb.Append(item.Key);
-                // 动态属性
+
                 sb.Append(':');
-                sb.Append(item.DynamicLabel ?? ""); 
+                sb.Append(item.DynamicLabel ?? "");
                 sb.Append(':');
                 sb.Append(item.DynamicTaskbarLabel ?? "");
-                
-                // ★★★ 新增：必须包含用户可编辑的属性，否则修改后切回 Tab 不会刷新 ★★★
+
+
                 sb.Append(':');
-                sb.Append(item.UserLabel ?? "");      // 名称
+                sb.Append(item.UserLabel ?? "");
                 sb.Append(':');
-                sb.Append(item.TaskbarLabel ?? "");   // 简称
+                sb.Append(item.TaskbarLabel ?? "");
                 sb.Append(':');
-                sb.Append(item.UnitPanel ?? "null");  // 主面板单位 (null表示默认)
+                sb.Append(item.UnitPanel ?? "null");
                 sb.Append(':');
-                sb.Append(item.UnitTaskbar ?? "null");// 任务栏单位
+                sb.Append(item.UnitTaskbar ?? "null");
                 sb.Append(':');
-                sb.Append(item.VisibleInPanel ? "1" : "0"); // 可见性也建议加上
+                sb.Append(item.VisibleInPanel ? "1" : "0");
                 sb.Append(':');
                 sb.Append(item.VisibleInTaskbar ? "1" : "0");
 
@@ -246,14 +246,14 @@ namespace LiteMonitor.src.UI.SettingsPage
         private void ReloadList()
         {
             if (_container == null || _container.IsDisposed) return;
-            
+
             _container.SuspendLayout();
-            
-            try 
+
+            try
             {
                 UpdateLanguageCacheFromWorkingList();
 
-                // 清理旧控件
+
                 for (int i = _container.Controls.Count - 1; i >= 0; i--)
                 {
                     var control = _container.Controls[i];
@@ -298,22 +298,22 @@ namespace LiteMonitor.src.UI.SettingsPage
                 {
                     var items = _workingList.OrderBy(x => x.SortIndex).ToList();
                     var groups = items.GroupBy(x => x.UIGroup);
-                    
+
                     foreach (var g in groups.Reverse())
                     {
                         var block = CreateGroupBlock(g.Key, g.ToList());
                         controlsToAdd.Add(block);
                     }
                 }
-                
+
                 _container.Controls.AddRange(controlsToAdd.ToArray());
 
-            // 底部提示文案
-            var bottomLabel = new Label 
-            { 
-                Text = LanguageManager.T("Menu.MonitorItemTip"), 
-                AutoSize = true, 
-                ForeColor = UIColors.TextSub, 
+
+            var bottomLabel = new Label
+            {
+                Text = LanguageManager.T("Menu.MonitorItemTip"),
+                AutoSize = true,
+                ForeColor = UIColors.TextSub,
                 Font = new Font("Microsoft YaHei UI", 8.5F),
                 Dock = DockStyle.Bottom,
                 Padding = new Padding(0, 25, 20, 10)
@@ -331,14 +331,14 @@ namespace LiteMonitor.src.UI.SettingsPage
         private void UpdateLanguageCacheFromWorkingList()
         {
             if (_workingList == null) return;
-            
+
             LanguageManager.ClearOverrides();
             if (Config.GroupAliases != null)
             {
                 foreach (var kv in Config.GroupAliases)
                     LanguageManager.SetOverride(UIUtils.Intern("Groups." + kv.Key), kv.Value);
             }
-            
+
             foreach (var item in _workingList)
             {
                 // [Fix] Use MetricLabelResolver to get the best available label (User > InfoService > Dynamic)
@@ -368,20 +368,20 @@ namespace LiteMonitor.src.UI.SettingsPage
 
         private void UpdateHeaderLayout()
         {
-            int y = UIUtils.S(10); 
-            int offset = UIUtils.S(20); 
+            int y = UIUtils.S(10);
+            int offset = UIUtils.S(20);
 
             _lblCol1.Text = LanguageManager.T("Menu.MonitorItem");
             _lblCol1.Location = new Point(MonitorLayout.X_COL1 + offset, y);
 
-            if (_isTaskbarTab) _lblCol2.Text = LanguageManager.T("Menu.short"); 
-            else _lblCol2.Text = LanguageManager.T("Menu.name");  
+            if (_isTaskbarTab) _lblCol2.Text = LanguageManager.T("Menu.short");
+            else _lblCol2.Text = LanguageManager.T("Menu.name");
             _lblCol2.Location = new Point(MonitorLayout.X_COL2 + offset, y);
 
             _lblColUnit.Text = LanguageManager.T("Menu.Unit");
             _lblColUnit.Location = new Point(MonitorLayout.X_COL_UNIT + offset, y);
 
-            _lblCol3.Text = LanguageManager.T("Menu.showHide"); 
+            _lblCol3.Text = LanguageManager.T("Menu.showHide");
             _lblCol3.Location = new Point(MonitorLayout.X_COL3 + offset, y);
 
             _lblCol4.Text = LanguageManager.T("Menu.sort");
@@ -397,7 +397,7 @@ namespace LiteMonitor.src.UI.SettingsPage
 
             header.MoveUp += GroupHeader_MoveUp;
             header.MoveDown += GroupHeader_MoveDown;
-            header.ToggleGroup += (s, checkState) => 
+            header.ToggleGroup += (s, checkState) =>
             {
                 foreach(MonitorItemRow row in rowsPanel.Controls) row.SetPanelChecked(checkState);
             };
@@ -411,7 +411,7 @@ namespace LiteMonitor.src.UI.SettingsPage
                 rows.Add(row);
             }
             rowsPanel.Controls.AddRange(rows.ToArray());
-            
+
             return block;
         }
 
@@ -419,17 +419,17 @@ namespace LiteMonitor.src.UI.SettingsPage
         private void GroupHeader_MoveDown(object sender, EventArgs e) { if (sender is MonitorGroupHeader h && h.Tag is GroupBlock b) MoveControl(b, 1); }
         private void Row_MoveUp(object sender, EventArgs e) { if (sender is Control r) MoveControl(r, -1); }
         private void Row_MoveDown(object sender, EventArgs e) { if (sender is Control r) MoveControl(r, 1); }
-        
+
         private void MoveControl(Control c, int dir)
         {
             var p = c.Parent as ScrollableControl; if (p == null) return;
-            
-            // [Fix] 防止 WinForms 自动滚动跳动
+
+
             p.SuspendLayout();
             var scroll = p.AutoScrollPosition;
-            
-            int idx = p.Controls.GetChildIndex(c); 
-            int newIdx = idx - dir; 
+
+            int idx = p.Controls.GetChildIndex(c);
+            int newIdx = idx - dir;
             if (newIdx >= 0 && newIdx < p.Controls.Count) p.Controls.SetChildIndex(c, newIdx);
 
             p.AutoScrollPosition = new Point(Math.Abs(scroll.X), Math.Abs(scroll.Y));
@@ -451,7 +451,7 @@ namespace LiteMonitor.src.UI.SettingsPage
                 {
                     var uiRows = _container.Controls.Cast<Control>().Reverse().OfType<MonitorItemRow>().ToList();
                     var newVisibleList = uiRows.Select(r => r.Config).ToList();
-                    
+
                     var fullList = _workingList.OrderBy(x => x.TaskbarSortIndex).ToList();
                     var oldVisibleList = fullList.Where(x => newVisibleList.Contains(x)).ToList();
 
@@ -499,9 +499,9 @@ namespace LiteMonitor.src.UI.SettingsPage
                 {
                     string alias = block.Header.InputAlias.Inner.Text.Trim();
                     string defName = LanguageManager.GetOriginal("Groups." + block.Header.GroupKey);
-                    if (!string.IsNullOrEmpty(alias) && alias != defName) 
+                    if (!string.IsNullOrEmpty(alias) && alias != defName)
                         Config.GroupAliases[block.Header.GroupKey] = alias;
-                    else 
+                    else
                         Config.GroupAliases.Remove(block.Header.GroupKey);
 
                     foreach (MonitorItemRow row in block.RowsPanel.Controls.Cast<Control>().Reverse())
@@ -513,9 +513,9 @@ namespace LiteMonitor.src.UI.SettingsPage
         public override void Save()
         {
             if (!_isLoaded || Config == null || _workingList == null) return;
-            
+
             SaveToWorkingList();
-            
+
             // Delegate logic to SettingsOperations
             SettingsChanger.UpdateMonitorList(Config, _workingList, _chkLinkHorizontal.Checked);
         }

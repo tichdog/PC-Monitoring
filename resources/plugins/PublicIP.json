@@ -1,10 +1,10 @@
 {
   "id": "PublicIP",
   "meta": {
-    "name": "公网IP显示",
+    "name": "Публичный IP",
     "version": "1.0",
-    "author": "LiteMonitor",
-    "description": "公网IP插件，获取当前网络的公网IPv4地址"
+    "author": "LiteMonitorRu",
+    "description": "Плагин публичного IP: получает внешний IPv4-адрес текущей сети через api.ipify.org"
   },
   "inputs": [],
   "execution": {
@@ -13,8 +13,8 @@
     "steps": [
       {
         "id": "get_ip",
-        "url": "https://whois.pconline.com.cn/ipJson.jsp?json=true",
-        "response_encoding": "gbk",
+        "url": "https://api.ipify.org?format=json",
+        "response_format": "json",
         "extract": {
           "ip": "ip"
         }
@@ -24,7 +24,7 @@
   "outputs": [
     {
       "key": "addr",
-      "label": "公网IP",
+      "label": "Публичный IP",
       "short_label": " ",
       "format_val": "{{ip}}",
       "unit": ""

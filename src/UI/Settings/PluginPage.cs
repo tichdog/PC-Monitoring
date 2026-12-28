@@ -46,11 +46,11 @@ namespace LiteMonitor.src.UI.SettingsPage
             this.Dock = DockStyle.Fill;
             this.Padding = new Padding(0);
 
-            _container = new SafeBufferedPanel 
-            { 
-                Dock = DockStyle.Fill, 
-                AutoScroll = true, 
-                Padding = new Padding(20, 5, 20, 20) // 减少顶部内间距
+            _container = new SafeBufferedPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoScroll = true,
+                Padding = new Padding(20, 5, 20, 20)
             };
             this.Controls.Add(_container);
         }
@@ -58,7 +58,7 @@ namespace LiteMonitor.src.UI.SettingsPage
         public override void Save()
         {
             base.Save();
-            
+
             // Restart only modified plugins
             if (_modifiedInstanceIds.Count > 0)
             {
@@ -111,7 +111,7 @@ namespace LiteMonitor.src.UI.SettingsPage
 
             // 2. Suspend Layout & Clear Controls (Reuse container)
             _container.SuspendLayout();
-            
+
             // Clear pending actions
             _refreshActions.Clear();
 
@@ -122,36 +122,36 @@ namespace LiteMonitor.src.UI.SettingsPage
                 _container.Controls.RemoveAt(0);
                 ctrl.Dispose();
             }
-            
+
             // Fix: Reset AutoScrollMinSize to prevent ghost whitespace at bottom
             _container.AutoScrollMinSize = new Size(0, 0);
-            
+
             var templates = PluginManager.Instance.GetAllTemplates();
             // Use Config instead of Settings.Load() to ensure consistency with SettingsForm context
             // [Fix] Prevent singleton pollution by avoiding Settings.Load() fallback
             var instances = Config?.PluginInstances;
-            
+
             // 1. Hint Note with Link
             var linkDoc = new LiteLink(LanguageManager.T("Menu.PluginDevGuide"), () => {
-                try { 
-                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/Diorser/LiteMonitor/blob/master/resources/plugins/PLUGIN_DEV_GUIDE.md") { UseShellExecute = true }); 
+                try {
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/tichdog/LiteMonitorRu/blob/master/resources/plugins/PLUGIN_DEV_GUIDE.md") { UseShellExecute = true });
                 } catch { }
             });
             var hintRow = new LiteActionRow(LanguageManager.T("Menu.PluginHint"), linkDoc);
 
             hintRow.Dock = DockStyle.Top;
             _container.Controls.Add(hintRow);
-            
+
             var hintSpacer = new Panel { Dock = DockStyle.Top, Height = 5, BackColor = Color.Transparent };
             _container.Controls.Add(hintSpacer);
-            
+
             if (instances == null || instances.Count == 0)
             {
-                var lbl = new Label { 
-                    Text = LanguageManager.T("Menu.PluginNoInstances"), 
-                    AutoSize = true, 
-                    ForeColor = UIColors.TextSub, 
-                    Location = new Point(UIUtils.S(20), UIUtils.S(60)) 
+                var lbl = new Label {
+                    Text = LanguageManager.T("Menu.PluginNoInstances"),
+                    AutoSize = true,
+                    ForeColor = UIColors.TextSub,
+                    Location = new Point(UIUtils.S(20), UIUtils.S(60))
                 };
                 _container.Controls.Add(lbl);
             }
@@ -168,19 +168,19 @@ namespace LiteMonitor.src.UI.SettingsPage
                     for (int i = 0; i < list.Count; i++)
                     {
                         var inst = list[i];
-                        bool isDefault = (i == 0); 
+                        bool isDefault = (i == 0);
                         bool? savedState = savedStates.ContainsKey(inst.Id) ? savedStates[inst.Id] : (bool?)null;
                         CreatePluginGroup(inst, tmpl, isDefault, savedState);
                     }
                 }
             }
-            
+
             // Fix: Add a transparent spacer to force bottom padding in AutoScroll
-            var spacer = new Panel 
-            { 
-                Dock = DockStyle.Top, 
-                Height = 40, 
-                BackColor = Color.Transparent 
+            var spacer = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 40,
+                BackColor = Color.Transparent
             };
             _container.Controls.Add(spacer);
             _container.Controls.SetChildIndex(spacer, 0); // Force to be the last docked item (Bottom)
@@ -231,9 +231,9 @@ namespace LiteMonitor.src.UI.SettingsPage
 
             // Handle state memory: Use savedState for first render, but inst.Enabled for subsequent refreshes
             bool usedCache = false;
-            Func<bool> getVal = () => 
+            Func<bool> getVal = () =>
             {
-                if (!usedCache && savedState.HasValue) 
+                if (!usedCache && savedState.HasValue)
                 {
                     usedCache = true;
                     return savedState.Value;
@@ -241,8 +241,8 @@ namespace LiteMonitor.src.UI.SettingsPage
                 return inst.Enabled;
             };
 
-            var chk = group.AddToggle(this, tmpl.Meta.Name, 
-                getVal, 
+            var chk = group.AddToggle(this, tmpl.Meta.Name,
+                getVal,
                 v => {
                     if (inst.Enabled != v) {
                         inst.Enabled = v;
@@ -255,7 +255,7 @@ namespace LiteMonitor.src.UI.SettingsPage
             // Real-time visibility toggle
             chk.CheckedChanged += (s, e) => {
                 if (group.IsDisposed) return;
-                foreach (var c in targetVisibles) 
+                foreach (var c in targetVisibles)
                 {
                     if (c != null && !c.IsDisposed)
                         c.Visible = chk.Checked;
@@ -264,7 +264,7 @@ namespace LiteMonitor.src.UI.SettingsPage
 
             // 3. Refresh Rate
             int minInterval = PluginManager.GetMinimumInterval(tmpl);
-            group.AddInt(this, "Menu.Refresh", "s", 
+            group.AddInt(this, "Menu.Refresh", "s",
                 () => PluginManager.GetEffectiveInterval(inst, tmpl),
                 v => {
                     int safeValue = Math.Max(v, minInterval);
@@ -284,7 +284,7 @@ namespace LiteMonitor.src.UI.SettingsPage
             foreach (var input in globalInputs)
             {
                 var inputCtrl = new LiteUnderlineInput(
-                    inst.InputValues.ContainsKey(input.Key) ? inst.InputValues[input.Key] : input.DefaultValue, 
+                    inst.InputValues.ContainsKey(input.Key) ? inst.InputValues[input.Key] : input.DefaultValue,
                     "", "", 100, null, HorizontalAlignment.Left
                 );
                 if (!string.IsNullOrEmpty(input.Placeholder)) inputCtrl.Placeholder = input.Placeholder;
@@ -306,7 +306,7 @@ namespace LiteMonitor.src.UI.SettingsPage
             if (targetInputs.Count > 0)
             {
                 if (inst.Targets == null) inst.Targets = new List<Dictionary<string, string>>();
-                
+
                 // Ensure at least one target exists for UI display
                 if (inst.Targets.Count == 0)
                 {
@@ -317,12 +317,12 @@ namespace LiteMonitor.src.UI.SettingsPage
                     }
                     inst.Targets.Add(defaultTarget);
                 }
-                
+
                 for (int i = 0; i < inst.Targets.Count; i++)
                 {
-                    int index = i; 
+                    int index = i;
                     var targetVals = inst.Targets[i];
-                    
+
                     // Remove Action
                     var linkRem = new LiteLink(LanguageManager.T("Menu.PluginRemoveTarget"), () => {
                         inst.Targets.RemoveAt(index);
@@ -340,14 +340,14 @@ namespace LiteMonitor.src.UI.SettingsPage
                     var headerItem = new LiteSettingsItem(LanguageManager.T("Menu.PluginTargetTitle") + " " + (index + 1), linkRem);
                     headerItem.Label.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold);
                     headerItem.Label.ForeColor = UIColors.Primary;
-                    
+
                     group.AddFullItem(headerItem);
                     targetVisibles.Add(headerItem);
 
                     foreach (var input in targetInputs)
                     {
                         var val = targetVals.ContainsKey(input.Key) ? targetVals[input.Key] : input.DefaultValue;
-                        
+
                         if (input.Type == "select" && input.Options != null)
                         {
                             // Manual AddComboPair to capture item
@@ -356,26 +356,26 @@ namespace LiteMonitor.src.UI.SettingsPage
                             {
                                 string label = "";
                                 string vOpt = "";
-                                
+
                                 // Reflection to get Label/Value (assuming dynamic/object)
                                 Type t = opt.GetType();
                                 var pLabel = t.GetProperty("Label");
                                 var pValue = t.GetProperty("Value");
-                                
+
                                 if (pLabel != null) label = pLabel.GetValue(opt)?.ToString();
                                 if (pValue != null) vOpt = pValue.GetValue(opt)?.ToString();
-                                
+
                                 cmb.AddItem(label, vOpt);
                             }
 
                             cmb.SelectValue(targetVals.ContainsKey(input.Key) ? targetVals[input.Key] : input.DefaultValue);
-                            
+
                             // Direct Binding: Update Model Immediately on Change (Memory Only)
                             cmb.Inner.SelectedIndexChanged += (s, e) => {
                                 targetVals[input.Key] = cmb.SelectedValue;
                                 _modifiedInstanceIds.Add(inst.Id);
                             };
-                            
+
                             // AttachAutoWidth logic inline
                             cmb.Inner.DropDown += (s, e) => {
                                 var box = (ComboBox)s;
@@ -396,7 +396,7 @@ namespace LiteMonitor.src.UI.SettingsPage
                         {
                             // Manual AddInput to capture item
                             var inputCtrl = new LiteUnderlineInput(
-                                targetVals.ContainsKey(input.Key) ? targetVals[input.Key] : input.DefaultValue, 
+                                targetVals.ContainsKey(input.Key) ? targetVals[input.Key] : input.DefaultValue,
                                 "", "", 120, null, HorizontalAlignment.Center
                             );
                             if (!string.IsNullOrEmpty(input.Placeholder)) inputCtrl.Placeholder = input.Placeholder;
@@ -415,7 +415,7 @@ namespace LiteMonitor.src.UI.SettingsPage
                 }
 
                 // Add Target Button
-                var btnAdd = new LiteButton(LanguageManager.T("Menu.PluginAddTarget"), false, true); 
+                var btnAdd = new LiteButton(LanguageManager.T("Menu.PluginAddTarget"), false, true);
                 btnAdd.Click += (s, e) => {
                     var newTarget = new Dictionary<string, string>();
                     // [New Feature] Populate default values from template definition
@@ -427,16 +427,16 @@ namespace LiteMonitor.src.UI.SettingsPage
                     _modifiedInstanceIds.Add(inst.Id);
                     RebuildUI();
                 };
-                
+
                 group.AddFullItem(btnAdd);
                 btnAdd.Margin = UIUtils.S(new Padding(0, 15, 0, 0));
                 targetVisibles.Add(btnAdd);
             }
 
-            // [Fix] 先将组添加到页面，确保其父窗口链完整，防止 "未能设置控件的 Win32 父窗口" 崩溃
+
             AddGroupToPage(group);
-            
-            // [Fix] 强制创建句柄，确保子控件在设置可见性时能找到有效的父句柄
+
+
             if (!group.IsHandleCreated) { var _ = group.Handle; }
 
             // Initial visibility state
@@ -448,7 +448,7 @@ namespace LiteMonitor.src.UI.SettingsPage
             // Use a transparent spacer instead of wrapper to reduce nesting depth
             // This helps prevent "Unable to set Win32 parent" errors caused by deep nesting
             var spacer = new Panel { Dock = DockStyle.Top, Height = 10, BackColor = Color.Transparent };
-            
+
             _container.Controls.Add(spacer);
             _container.Controls.SetChildIndex(spacer, 0);
 
@@ -466,7 +466,7 @@ namespace LiteMonitor.src.UI.SettingsPage
                 InputValues = new Dictionary<string, string>(source.InputValues),
                 CustomInterval = source.CustomInterval
             };
-            
+
             if (source.Targets != null)
             {
                  foreach(var t in source.Targets)
@@ -477,11 +477,11 @@ namespace LiteMonitor.src.UI.SettingsPage
 
             if (Config == null) return;
             SettingsChanger.AddPlugin(Config, newInst);
-            
+
             // Do NOT start instance immediately for Draft config.
             // It will be started when user clicks "Apply/Save" via _modifiedInstanceIds logic.
             _modifiedInstanceIds.Add(newInst.Id);
-            
+
             RebuildUI();
         }
 
@@ -491,11 +491,11 @@ namespace LiteMonitor.src.UI.SettingsPage
             {
                 if (Config == null) return;
                 SettingsChanger.RemovePlugin(Config, inst);
-                
+
                 // Do NOT call PluginManager.RemoveInstance directly for Draft.
                 // Just mark it as modified so Save() can handle cleanup (RestartInstance -> null/disabled logic).
-                _modifiedInstanceIds.Add(inst.Id); 
-                
+                _modifiedInstanceIds.Add(inst.Id);
+
                 RebuildUI();
             }
         }

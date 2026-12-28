@@ -38,7 +38,7 @@ namespace LiteMonitor.src.WebServer
         }
 
         /// <summary>
-        /// 统一处理客户端连接（自动识别 WebSocket 或 HTTP）
+
         /// </summary>
         public async Task HandleClientAsync(TcpClient client)
         {
@@ -48,27 +48,27 @@ namespace LiteMonitor.src.WebServer
                 var stream = client.GetStream();
                 stream.WriteTimeout = 5000;
 
-                // 1. 读取请求头 (最多 8KB)
+
                 buffer = ArrayPool<byte>.Shared.Rent(8192);
                 int bytesRead = await ReadHeaderAsync(stream, buffer);
-                
+
                 if (bytesRead == 0) { client.Close(); return; }
 
                 string requestStr = Encoding.UTF8.GetString(buffer, 0, bytesRead);
 
-                // 2. 协议分流
+
                 if (IsWebSocketUpgrade(requestStr))
                 {
                     if (Handshake(stream, requestStr))
                     {
                         _wsClients.TryAdd(client, true);
-                        await ReceiveLoop(client); // 进入 WS 循环
+                        await ReceiveLoop(client);
                     }
                 }
                 else
                 {
                     HandleHttpRequest(stream, requestStr);
-                    client.Close(); // HTTP 是短连接
+                    client.Close();
                 }
             }
             catch (Exception ex)
@@ -79,16 +79,16 @@ namespace LiteMonitor.src.WebServer
             finally
             {
                 if (buffer != null) ArrayPool<byte>.Shared.Return(buffer);
-                // 接收循环结束或握手失败时，都释放此连接。
+
                 try { client.Close(); } catch { }
             }
         }
 
-        // --- 内部网络辅助方法 ---
+
 
         private async Task<int> ReadHeaderAsync(NetworkStream stream, byte[] buffer)
         {
-            // ReadTimeout 对异步读取无效，必须为整段请求头设置取消截止时间。
+
             using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
             int maxHeaderBytes = Math.Min(8192, buffer.Length);
             int totalBytes = 0;
@@ -96,11 +96,11 @@ namespace LiteMonitor.src.WebServer
             {
                 int read = await stream.ReadAsync(buffer.AsMemory(totalBytes, maxHeaderBytes - totalBytes), deadline.Token);
                 if (read == 0) return 0;
-                
+
                 totalBytes += read;
                 if (FindHeaderEnd(buffer, totalBytes) >= 0) return totalBytes;
             }
-            // 超出上限或未收到完整结束符时，不处理任何 HTTP 或 WebSocket 请求。
+
             return 0;
         }
 
@@ -109,7 +109,7 @@ namespace LiteMonitor.src.WebServer
             for (int i = 0; i < length - 3; i++)
             {
                 if (buffer[i] == 13 && buffer[i+1] == 10 && buffer[i+2] == 13 && buffer[i+3] == 10)
-                    return i + 4; // 返回包含结束符的长度
+                    return i + 4;
             }
             return -1;
         }
@@ -121,7 +121,7 @@ namespace LiteMonitor.src.WebServer
                    upgrade.Equals("websocket", StringComparison.OrdinalIgnoreCase);
         }
 
-        // 只读取完整请求头中的独立字段，忽略头名大小写及值两侧的空格、制表符。
+
         private static bool TryGetHeaderValue(string request, string name, out string value)
         {
             value = "";
@@ -138,7 +138,7 @@ namespace LiteMonitor.src.WebServer
                 int colon = line.IndexOf(':');
                 if (colon > 0 && line.Substring(0, colon).Equals(name, StringComparison.OrdinalIgnoreCase))
                 {
-                    // 拒绝重复字段，避免握手时产生歧义。
+
                     if (found) return false;
                     value = line.Substring(colon + 1).Trim(' ', '\t');
                     found = true;
@@ -152,9 +152,9 @@ namespace LiteMonitor.src.WebServer
         {
             string[] lines = request.Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries);
             if (lines.Length == 0) return;
-            
+
             string path = lines[0].Split(' ').Length > 1 ? lines[0].Split(' ')[1] : "/";
-            
+
             if (path.StartsWith("/api/snapshot"))
             {
                 if (!CheckAuth(request))
@@ -175,14 +175,14 @@ namespace LiteMonitor.src.WebServer
             }
             else
             {
-                // 默认返回首页
+
                 string iconBase64 = WebPageContent.GetAppIconBase64();
                 bool authRequired = !string.IsNullOrEmpty(Settings.Load().WebServerPassword);
-                
+
                 string html = WebPageContent.IndexHtml
                     .Replace("{{FAVICON}}", !string.IsNullOrEmpty(iconBase64) ? $"<link rel='icon' type='image/png' href='data:image/png;base64,{iconBase64}'>" : "")
                     .Replace("{{AUTH_REQUIRED}}", authRequired.ToString().ToLower());
-                
+
                 byte[] data = Encoding.UTF8.GetBytes(html);
                 SendHttpResponse(stream, 200, "text/html; charset=utf-8", data, data.Length);
             }
@@ -204,7 +204,7 @@ namespace LiteMonitor.src.WebServer
             {
                 int equals = parameter.IndexOf('=');
                 if (equals < 0 || parameter.Substring(0, equals) != "pwd") continue;
-                // 浏览器使用 encodeURIComponent 编码密码；拒绝重复参数，避免认证歧义。
+
                 if (suppliedPassword != null) return false;
                 suppliedPassword = System.Net.WebUtility.UrlDecode(parameter.Substring(equals + 1));
             }
@@ -219,13 +219,13 @@ namespace LiteMonitor.src.WebServer
             if (len > 0) stream.Write(body, 0, len);
         }
 
-        // --- WebSocket 核心逻辑 ---
+
 
         private async Task BroadcastLoop()
         {
             while (_isRunning)
             {
-                // [Optimization] 如果没有任何客户端连接，降低循环频率以节省资源
+
                 if (_wsClients.IsEmpty)
                 {
                     await Task.Delay(2000);
@@ -236,8 +236,8 @@ namespace LiteMonitor.src.WebServer
                 try
                 {
 
-                    buffer = ArrayPool<byte>.Shared.Rent(32 * 1024); 
-                    
+                    buffer = ArrayPool<byte>.Shared.Rent(32 * 1024);
+
                     int payloadLen;
                     using (var ms = new System.IO.MemoryStream(buffer))
                     using (var writer = new Utf8JsonWriter(ms))
@@ -266,7 +266,7 @@ namespace LiteMonitor.src.WebServer
                         // Broadcast using frameBuffer
                         var tasks = new List<Task>();
                         // Capture the buffer and length for the closure
-                        var bufToSend = frameBuffer; 
+                        var bufToSend = frameBuffer;
                         var lenToSend = totalLen;
 
                         foreach (var client in _wsClients.Keys)
@@ -300,7 +300,7 @@ namespace LiteMonitor.src.WebServer
                     if (buffer != null) ArrayPool<byte>.Shared.Return(buffer);
                 }
 
-                // 正常广播频率：每秒一次
+
                 await Task.Delay(1000);
             }
         }
@@ -365,15 +365,15 @@ namespace LiteMonitor.src.WebServer
 
                 while (client.Connected && _wsClients.ContainsKey(client))
                 {
-                    // 阻塞读取，如果断开会抛出异常或返回0
-                    int bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length);
-                    if (bytesRead == 0) break; // 客户端关闭连接
 
-                    // 解析帧头判断是否为 Close 帧 (OpCode = 8)
+                    int bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length);
+                    if (bytesRead == 0) break;
+
+
                     // 0x88 = 1000 1000 = FIN + Close
                     if ((buffer[0] & 0x0F) == 0x08)
                     {
-                        break; // 收到关闭帧
+                        break;
                     }
                 }
             }
@@ -396,16 +396,16 @@ namespace LiteMonitor.src.WebServer
                     return false;
                 }
 
-                // 1. 提取并校验握手键，标准要求其为 16 字节随机值的 Base64 编码。
+
                 if (!TryGetHeaderValue(request, "Sec-WebSocket-Key", out var key)) return false;
                 if (Convert.FromBase64String(key).Length != 16) return false;
 
-                // 2. 生成 Accept Key (Magic String: 258EAFA5-E914-47DA-95CA-C5AB0DC85B11)
+
                 string magic = key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
                 byte[] hash = SHA1.HashData(Encoding.UTF8.GetBytes(magic));
                 string acceptKey = Convert.ToBase64String(hash);
 
-                // 3. 发送握手响应
+
                 var response = new StringBuilder();
                 response.Append("HTTP/1.1 101 Switching Protocols\r\n");
                 response.Append("Connection: Upgrade\r\n");

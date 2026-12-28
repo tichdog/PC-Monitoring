@@ -106,7 +106,7 @@ namespace LiteMonitor.src.Core
                     try { value = readValue(key); }
                     catch (Exception ex)
                     {
-                        Debug.WriteLine($"[HardwareHistoryLogger] 读取硬件趋势采样失败: {key}, {ex.Message}");
+                        Debug.WriteLine($"[HardwareHistoryLogger] Ошибка чтения замера истории оборудования: {key}, {ex.Message}");
                         continue;
                     }
 
@@ -180,7 +180,7 @@ namespace LiteMonitor.src.Core
                 }
                 catch (Exception ex)
                 {
-                    Debug.WriteLine($"[HardwareHistoryLogger] 保存硬件趋势失败: {ex.Message}");
+                    Debug.WriteLine($"[HardwareHistoryLogger] Ошибка сохранения истории оборудования: {ex.Message}");
                     CleanupTempFile();
                 }
             }
@@ -225,7 +225,7 @@ namespace LiteMonitor.src.Core
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"[HardwareHistoryLogger] 读取硬件趋势失败: {path}, {ex.Message}");
+                Debug.WriteLine($"[HardwareHistoryLogger] Ошибка чтения истории оборудования: {path}, {ex.Message}");
                 return null;
             }
         }
@@ -315,7 +315,7 @@ namespace LiteMonitor.src.Core
             if (File.Exists(_filePath))
             {
                 try { File.Copy(_filePath, _backupPath, true); }
-                catch (Exception ex) { Debug.WriteLine($"[HardwareHistoryLogger] 写入备份失败: {ex.Message}"); }
+                catch (Exception ex) { Debug.WriteLine($"[HardwareHistoryLogger] Ошибка записи резервной копии: {ex.Message}"); }
             }
 
             File.Move(_tempPath, _filePath, true);
@@ -329,7 +329,7 @@ namespace LiteMonitor.src.Core
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"[HardwareHistoryLogger] 清理临时文件失败: {ex.Message}");
+                Debug.WriteLine($"[HardwareHistoryLogger] Ошибка очистки временного файла: {ex.Message}");
             }
         }
 

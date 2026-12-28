@@ -1,26 +1,14 @@
-[中文文档](./README.md)
+[Русский](./README.md)
 
 # <img src="./resources/screenshots/logo.png"  width="28" style="vertical-align: middle; margin-top: -4px;" /> LiteMonitor
 
 A lightweight and fully customizable **Windows hardware monitor** — track CPU, GPU, memory, disk, and network statistics in real time.
 
-> 🟢 **Download latest version:**  
-> [📦 GitHub Releases → LiteMonitor Latest](https://github.com/Diorser/LiteMonitor/releases/latest)  
-> [⏬ Download Website](https://litemonitor.cn/)
+> 🟢 **Download latest version:**
+> [📦 GitHub Releases → LiteMonitorRu](https://github.com/tichdog/LiteMonitorRu/releases/latest)
 
-LiteMonitor is a modern **Windows desktop system monitoring tool**.  
+LiteMonitor is a modern **Windows desktop system monitoring tool**.
 It supports horizontal/vertical display, multiple languages, theme switching, transparency, adaptive DPI scaling, and three-level color alerts — in a clean and highly configurable interface.
-
-
-![LiteMonitor Main UI](./resources/screenshots/overview.png)
-###  🟢 **Horizontal Mode / Taskbar Display**
-![LiteMonitor Horizontal](./resources/screenshots/overview3.png)
-
-###  🟢 **New Network Speed Test Feature**
-![LiteMonitor Network Speed Test](./resources/screenshots/overview4.png)  👉 ![LiteMonitor 菜单](./resources/screenshots/overview6.png) ![LiteMonitor 菜单](./resources/screenshots/overview5.png)
-
-###  🟢 **New Theme Editor**
-![LiteMonitor Theme Editor](./resources/screenshots/overview2.jpg)
 
 ---
 
@@ -42,7 +30,7 @@ It supports horizontal/vertical display, multiple languages, theme switching, tr
 |--------|-------------|
 | 🎨 **Theme Customization** | JSON-defined colors, fonts, spacing, corner radius. New Theme System v2 with cleaner structure & scaling logic. |
 | 🟥🟨🟩 **Three-Level Color Alerts** | Bars and values change colors based on thresholds; network/disk have independent logic. |
-| 🌍 **Multilingual UI** | Supports 8 languages (ZH/EN/JA/KO/FR/DE/ES/RU). Switching languages updates UI instantly. |
+| 🌍 **Multilingual UI** | Supports 7 languages (EN/JA/KO/FR/DE/ES/RU). Switching languages updates UI instantly. |
 | 📊 **Show/Hide Metrics** | Toggle CPU/GPU/VRAM/MEM/NET/DISK modules individually. |
 | 🧮 **Horizontal Mode** | Brand-new two-row layout with per-column dynamic width, smart unit formatting, and automatic panel width calculation. |
 | 📏 **Adjustable Panel Width** | Change width from menu; layout refreshes instantly. |
@@ -54,7 +42,6 @@ It supports horizontal/vertical display, multiple languages, theme switching, tr
 | 👆 **Click-Through Mode** | Allows mouse interactions to pass through the window. |
 | 🎨 **Instant Theme/Language Switching** | No restart required; UI updates immediately. |
 | 🔍 **Smart Value Formatting** | Automatic unit conversion, adaptive decimals; horizontal mode removes `/s`, trims decimals for large values. |
-| 🔄 **Auto Update Check** | Silent background check on startup; popup only when triggered manually. |
 | 🚀 **Auto Startup** | Uses Windows Task Scheduler (supports elevated run). |
 | 📂 **Persistent Settings** | All preferences saved to `settings.json` in real time. |
 
@@ -62,7 +49,7 @@ It supports horizontal/vertical display, multiple languages, theme switching, tr
 
 ## 📦 Installation
 
-1. Download from [GitHub Releases](https://github.com/Diorser/LiteMonitor/releases)
+1. Download from [GitHub Releases](https://github.com/tichdog/LiteMonitorRu/releases)
 2. Extract and run `LiteMonitor.exe`
 3. The app automatically loads the correct theme & language
 
@@ -74,7 +61,6 @@ Language files are stored in `/resources/lang/`:
 
 | Language | File |
 |-----------|------|
-| Chinese (Simplified) | `zh.json` |
 | English | `en.json` |
 | Japanese | `ja.json` |
 | Korean | `ko.json` |
@@ -103,9 +89,9 @@ Example:
 ```
 
 **Theme System v2 Improvements:**
-- Unified layout fields  
-- Separate scaling for layout (DPI×UIScale) and fonts (UIScale only)  
-- Cleaner JSON structure, easier for custom themes  
+- Unified layout fields
+- Separate scaling for layout (DPI×UIScale) and fonts (UIScale only)
+- Cleaner JSON structure, easier for custom themes
 
 ---
 
@@ -146,7 +132,6 @@ Example:
 | `LanguageManager.cs` | Localization loader with flattened key access |
 | `HardwareMonitor.cs` | Collects CPU/GPU/MEM/NET/DISK data; smart device auto-selection |
 | `AutoStart.cs` | Manages Windows Task Scheduler startup task |
-| `UpdateChecker.cs` | GitHub + China mirror version checking |
 | `AboutForm.cs` | About dialog |
 
 ---
@@ -154,13 +139,13 @@ Example:
 ## 🛠️ Build Instructions
 
 ### Requirements
-- Windows 10 / 11  
-- .NET 8 SDK  
+- Windows 10 / 11
+- .NET 8 SDK
 - Visual Studio 2022 / JetBrains Rider
 
 ### Build
 ```bash
-git clone https://github.com/Diorser/LiteMonitor.git
+git clone https://github.com/tichdog/LiteMonitorRu.git
 cd LiteMonitor
 dotnet build -c Release
 ```
@@ -178,8 +163,8 @@ Released under the **MIT License** (free for personal & commercial use).
 ---
 
 ## 💬 Contact
-**Author:** Diorser  
-**GitHub:** https://github.com/Diorser/LiteMonitor
+**Fork author:** tichdog
+**GitHub:** https://github.com/tichdog/LiteMonitorRu
 
 ---
 
