@@ -226,6 +226,8 @@
     "Refresh": "Rate",
     "IgnoreSMBTraffic": "Ignore SMB Traffic",
     "MemoryDisplayMode": "RAM Display",
+    "UsedOfMax": "Used / Max",
+    "MaxSize": "Max",
 
     "__Comment_Page6__": "--- 6. Plugins (PluginPage) ---",
     "Plugins": "Plugins",

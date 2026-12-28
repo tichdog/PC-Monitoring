@@ -226,6 +226,8 @@
     "Refresh": "갱신 주기",
     "IgnoreSMBTraffic": "SMB 트래픽 무시",
     "MemoryDisplayMode": "메모리 표시",
+    "UsedOfMax": "?? / ??",
+    "MaxSize": "??",
 
     "__Comment_Page6__": "--- 6. 플러그인 (PluginPage) ---",
     "Plugins": "플러그인 관리",

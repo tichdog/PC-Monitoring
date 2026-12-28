@@ -106,6 +106,15 @@ namespace LiteMonitor
         public int TaskbarDoubleClickAction { get; set; } = 0;
 
 
+        public const int MemoryModePercent = 0;
+        public const int MemoryModeUsed = 1;
+        public const int MemoryModeUsedOfMax = 2;
+        public const int MemoryModeMax = 3;
+
+        // Resolved while metrics are built; keeps VRAM total per generated GPU item key.
+        public static readonly ConcurrentDictionary<string, float> DetectedGpuVramTotalsByKey =
+            new ConcurrentDictionary<string, float>(StringComparer.OrdinalIgnoreCase);
+
         public int MemoryDisplayMode { get; set; } = 1;
 
 

@@ -99,6 +99,32 @@ namespace LiteMonitor.src.Core
 
         // =========================================================
 
+        private static double GetMemoryTotalGB(string key)
+        {
+            if (key.IndexOf("MEM", StringComparison.OrdinalIgnoreCase) >= 0)
+                return Settings.DetectedRamTotalGB;
+            if (Settings.DetectedGpuVramTotalsByKey.TryGetValue(key, out float keyTotal) && keyTotal > 0)
+                return keyTotal;
+            return Settings.DetectedGpuVramTotalGB;
+        }
+
+        private static (string val, string unit) FormatMemoryRatio(double usedBytes, double totalBytes)
+        {
+            var totalParts = FormatDataSizeParts(totalBytes, -1);
+            int order = Array.IndexOf(_dataSizes, totalParts.unit);
+            if (order < 0) order = 0;
+            double divisor = Math.Pow(1024.0, order + 1);
+            double usedInUnit = usedBytes / divisor;
+            string usedStr = usedBytes <= 0 ? "0" : FormatValueAdaptive(usedInUnit, -1);
+            return ($"{usedStr} / {totalParts.val}", totalParts.unit);
+        }
+
+        private static double GetMemoryTotalBytes(string key)
+        {
+            double totalGB = GetMemoryTotalGB(key);
+            return totalGB > 0 ? totalGB * 1073741824.0 : 0;
+        }
+
         /// <summary>
 
         /// </summary>
@@ -111,17 +137,19 @@ namespace LiteMonitor.src.Core
             if (type == MetricType.Memory)
             {
                  var cfg = Settings.Load();
-                 if (cfg.MemoryDisplayMode == 1 && !IsPercentUnitOverride(userFormat))
+                 int memMode = cfg.MemoryDisplayMode;
+                 if (memMode != Settings.MemoryModePercent && !IsPercentUnitOverride(userFormat))
                  {
-                     double totalGB = (key.IndexOf("MEM", StringComparison.OrdinalIgnoreCase) >= 0)
-                        ? Settings.DetectedRamTotalGB
-                        : Settings.DetectedGpuVramTotalGB;
-
-                     if (totalGB > 0)
+                     double totalBytes = GetMemoryTotalBytes(key);
+                     if (totalBytes > 0)
                      {
-
-
-                         return FormatDataSizeParts((v / 100.0) * totalGB * 1073741824.0, -1).val;
+                         double usedBytes = (v / 100.0) * totalBytes;
+                         if (memMode == Settings.MemoryModeUsed)
+                             return FormatDataSizeParts(usedBytes, -1).val;
+                         if (memMode == Settings.MemoryModeUsedOfMax)
+                             return FormatMemoryRatio(usedBytes, totalBytes).val;
+                         if (memMode == Settings.MemoryModeMax)
+                             return FormatDataSizeParts(totalBytes, -1).val;
                      }
                  }
             }
@@ -191,14 +219,23 @@ namespace LiteMonitor.src.Core
 
             if (type == MetricType.Memory)
             {
-                if (Settings.Load().MemoryDisplayMode != 1) return "%";
+                var cfg = Settings.Load();
+                int memMode = cfg.MemoryDisplayMode;
+                if (memMode == Settings.MemoryModePercent) return "%";
                 if (context == UnitContext.SettingsPanel || context == UnitContext.SettingsTaskbar) return "{u}";
 
-                double totalGB = (key.IndexOf("MEM", StringComparison.OrdinalIgnoreCase) >= 0) ? Settings.DetectedRamTotalGB : Settings.DetectedGpuVramTotalGB;
+                double totalGB = GetMemoryTotalGB(key);
+                if (totalGB <= 0) return "GB";
 
-                return (totalGB > 0 && value.HasValue)
-                    ? FormatDataSizeParts((value.Value / 100.0) * totalGB * 1073741824.0, -1).unit
-                    : "GB";
+                if (memMode == Settings.MemoryModeUsed)
+                {
+                    return value.HasValue
+                        ? FormatDataSizeParts((value.Value / 100.0) * totalGB * 1073741824.0, -1).unit
+                        : "GB";
+                }
+
+                double totalBytes = totalGB * 1073741824.0;
+                return FormatDataSizeParts(totalBytes, -1).unit;
             }
 
 
@@ -263,7 +300,8 @@ namespace LiteMonitor.src.Core
         public static string GetSampleValueStr(string key)
         {
             var type = GetType(key);
-            //if (type == MetricType.Memory && Settings.Load().MemoryDisplayMode == 1) return "99.9";
+            if (type == MetricType.Memory && Settings.Load().MemoryDisplayMode == Settings.MemoryModeUsedOfMax)
+                return "99.9 / 99.9";
 
             return type switch
             {

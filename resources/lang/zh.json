@@ -229,6 +229,8 @@
     "Refresh": "刷新频率",
     "IgnoreSMBTraffic": "不统计局域网SMB流量",
     "MemoryDisplayMode": "内存/显存显示",
+    "UsedOfMax": "?? / ??",
+    "MaxSize": "???",
     
     "__Comment_Page6__": "--- 6. 插件管理 (PluginPage) ---",
     "Plugins": "插件管理",

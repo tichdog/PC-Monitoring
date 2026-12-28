@@ -227,6 +227,8 @@
     "Refresh": "Taux",
     "IgnoreSMBTraffic": "Ignorer SMB",
     "MemoryDisplayMode": "Aff. RAM",
+    "UsedOfMax": "Utilis? / Max",
+    "MaxSize": "Maximum",
 
     "__Comment_Page6__": "--- 6. Plugins (PluginPage) ---",
     "Plugins": "Plugins",

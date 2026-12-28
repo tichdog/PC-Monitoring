@@ -226,6 +226,8 @@
     "Refresh": "Интервал обновления",
     "IgnoreSMBTraffic": "Игнорировать SMB-трафик",
     "MemoryDisplayMode": "Вид памяти",
+    "UsedOfMax": "?????? / ????????",
+    "MaxSize": "????????",
 
     "__Comment_Page6__": "--- 6. Плагины (PluginPage) ---",
     "Plugins": "Плагины",

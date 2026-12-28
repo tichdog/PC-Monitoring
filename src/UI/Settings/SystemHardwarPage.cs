@@ -149,7 +149,12 @@ namespace LiteMonitor.src.UI.SettingsPage
             );
 
 
-            string[] memOptions = { LanguageManager.T("Menu.Percent"), LanguageManager.T("Menu.UsedSize") };
+            string[] memOptions = {
+                LanguageManager.T("Menu.Percent"),
+                LanguageManager.T("Menu.UsedSize"),
+                LanguageManager.T("Menu.UsedOfMax"),
+                LanguageManager.T("Menu.MaxSize")
+            };
             group.AddComboIndex(this, "Menu.MemoryDisplayMode", memOptions,
                 () => Config?.MemoryDisplayMode ?? 0,
                 idx => { if (Config != null) Config.MemoryDisplayMode = idx; }

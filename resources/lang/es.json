@@ -226,6 +226,8 @@
     "Refresh": "Tasa",
     "IgnoreSMBTraffic": "Ignorar SMB",
     "MemoryDisplayMode": "Vis. RAM",
+    "UsedOfMax": "Usado / M?x",
+    "MaxSize": "M?ximo",
 
     "__Comment_Page6__": "--- 6. Plugins (PluginPage) ---",
     "Plugins": "Plugins",
