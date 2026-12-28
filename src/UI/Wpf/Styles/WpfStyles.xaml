@@ -53,6 +53,13 @@
     <SolidColorBrush x:Key="ButtonBorderHoverBrush" Color="#3A4B63" />
     <SolidColorBrush x:Key="ScrollThumbBrush" Color="#33445A" />
     <SolidColorBrush x:Key="PrimaryForegroundBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="PrimaryButtonBrush" Color="#4C8DFF" />
+    <SolidColorBrush x:Key="PrimaryButtonHoverBrush" Color="#6CA4FF" />
+    <SolidColorBrush x:Key="PrimaryButtonPressedBrush" Color="#3A76DE" />
+    <SolidColorBrush x:Key="PrimaryButtonBorderBrush" Color="#4C8DFF" />
+    <SolidColorBrush x:Key="CardHeaderBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="CardHeaderTextBrush" Color="#E6EDF7" />
+    <SolidColorBrush x:Key="ProgressTrackBrush" Color="#0D131B" />
     <SolidColorBrush x:Key="SkinBevelLightBrush" Color="#6EFFFFFF" />
     <SolidColorBrush x:Key="SkinBevelDarkBrush" Color="#73000000" />
 
@@ -109,10 +116,11 @@
     </Style>
 
     <Style TargetType="Border" x:Key="CardHeaderBorder">
-        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Background" Value="{DynamicResource CardHeaderBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource SkinCardTopCornerRadius}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="18,16,18,4" />
-        <Setter Property="TextElement.Foreground" Value="{DynamicResource TextMainBrush}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource CardHeaderTextBrush}" />
         <Setter Property="TextElement.FontSize" Value="14" />
         <Setter Property="TextElement.FontWeight" Value="SemiBold" />
     </Style>
@@ -129,7 +137,11 @@
                     Padding="{TemplateBinding Padding}"
                     SnapsToDevicePixels="True">
                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
-                                  RecognizesAccessKey="True" />
+                                  RecognizesAccessKey="True">
+                    <ContentPresenter.Effect>
+                        <DropShadowEffect Color="Black" Direction="315" ShadowDepth="1.5" BlurRadius="0" Opacity="0.8" />
+                    </ContentPresenter.Effect>
+                </ContentPresenter>
             </Border>
             <Border x:Name="BevelLight" Background="Transparent"
                     BorderBrush="{DynamicResource SkinBevelLightBrush}"
@@ -171,7 +183,11 @@
                     Padding="{TemplateBinding Padding}"
                     SnapsToDevicePixels="True">
                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
-                                  RecognizesAccessKey="True" />
+                                  RecognizesAccessKey="True">
+                    <ContentPresenter.Effect>
+                        <DropShadowEffect Color="Black" Direction="315" ShadowDepth="1.5" BlurRadius="0" Opacity="0.8" />
+                    </ContentPresenter.Effect>
+                </ContentPresenter>
             </Border>
             <Border x:Name="BevelLight" Background="Transparent"
                     BorderBrush="{DynamicResource SkinBevelLightBrush}"
@@ -190,10 +206,10 @@
         </Grid>
         <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PrimaryHoverBrush}" />
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PrimaryButtonHoverBrush}" />
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
-                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PrimaryPressedBrush}" />
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PrimaryButtonPressedBrush}" />
                 <Setter TargetName="BevelLight" Property="Visibility" Value="Collapsed" />
                 <Setter TargetName="BevelDark" Property="Visibility" Value="Collapsed" />
             </Trigger>
@@ -220,8 +236,8 @@
     </Style>
 
     <Style TargetType="Button" x:Key="PrimaryButton" BasedOn="{StaticResource ModernButton}">
-        <Setter Property="Background" Value="{DynamicResource PrimaryBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource PrimaryButtonBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryButtonBorderBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource PrimaryForegroundBrush}" />
         <Setter Property="Template" Value="{StaticResource PrimaryButtonTemplate}" />
     </Style>
@@ -868,7 +884,7 @@
          ============================================================ -->
     <Style TargetType="ProgressBar">
         <Setter Property="Height" Value="10" />
-        <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+        <Setter Property="Background" Value="{DynamicResource ProgressTrackBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Template">

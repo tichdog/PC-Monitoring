@@ -462,7 +462,15 @@
     "SkinChartDown": "График: загрузка / Chart down",
     "SkinChartGrid": "Сетка графика / Chart grid",
     "SkinChartAxis": "Оси графика / Chart axis",
-    "SkinScrollThumb": "Ползунок прокрутки / Scroll thumb"
+    "SkinScrollThumb": "Ползунок прокрутки / Scroll thumb",
+    "PatternGrass": "Трава / Grass",
+    "PatternSandstone": "Песчаник / Sandstone",
+    "PatternMagma": "Магма / Magma",
+    "PatternIronOre": "Железная руда / Iron ore",
+    "SkinPatternCardHeader": "Узор заголовков карточек / Card header pattern",
+    "SkinPatternElevated": "Узор всплывающих панелей / Elevated pattern",
+    "SkinCardHeaderBackground": "Фон заголовков карточек / Card header background",
+    "SkinCardHeaderText": "Текст заголовков карточек / Card header text"
   },
   "AutoStart": {
     "ErrorTitle": "Ошибка",

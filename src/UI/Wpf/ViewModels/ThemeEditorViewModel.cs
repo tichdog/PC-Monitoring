@@ -84,13 +84,17 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
         public ObservableCollection<ThemeColorField> SkinColorFields { get; } = new();
         public string[] FontFamilies => AllFonts.Value;
 
-        public static readonly string[] PatternValues = { "none", "dirt", "stone", "planks", "grid" };
+        public static readonly string[] PatternValues = { "none", "dirt", "stone", "planks", "grid", "grass", "sandstone", "magma", "iron_ore" };
         public string[] PatternOptions { get; } = {
             LanguageManager.T("ThemeEditor.PatternNone"),
             LanguageManager.T("ThemeEditor.PatternDirt"),
             LanguageManager.T("ThemeEditor.PatternStone"),
             LanguageManager.T("ThemeEditor.PatternPlanks"),
-            LanguageManager.T("ThemeEditor.PatternGrid")
+            LanguageManager.T("ThemeEditor.PatternGrid"),
+            LanguageManager.T("ThemeEditor.PatternGrass"),
+            LanguageManager.T("ThemeEditor.PatternSandstone"),
+            LanguageManager.T("ThemeEditor.PatternMagma"),
+            LanguageManager.T("ThemeEditor.PatternIronOre")
         };
         public string[] SkinStyleOptions { get; } = {
             LanguageManager.T("ThemeEditor.SkinStyleModern"),
@@ -133,6 +137,8 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
             SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinPanelBackground"), t => t.Skin.PanelBackground, (t, v) => t.Skin.PanelBackground = v, NotifyPreview));
             SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinElevatedBackground"), t => t.Skin.ElevatedBackground, (t, v) => t.Skin.ElevatedBackground = v, NotifyPreview));
             SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinGroupHeaderBackground"), t => t.Skin.GroupHeaderBackground, (t, v) => t.Skin.GroupHeaderBackground = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinCardHeaderBackground"), t => t.Skin.CardHeaderBackground, (t, v) => t.Skin.CardHeaderBackground = v, NotifyPreview));
+            SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinCardHeaderText"), t => t.Skin.CardHeaderText, (t, v) => t.Skin.CardHeaderText = v, NotifyPreview));
             SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinBorder"), t => t.Skin.Border, (t, v) => t.Skin.Border = v, NotifyPreview));
             SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinSubtleBorder"), t => t.Skin.SubtleBorder, (t, v) => t.Skin.SubtleBorder = v, NotifyPreview));
             SkinColorFields.Add(new ThemeColorField(LanguageManager.T("ThemeEditor.SkinButtonBackground"), t => t.Skin.ButtonBackground, (t, v) => t.Skin.ButtonBackground = v, NotifyPreview));
@@ -302,6 +308,9 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
                 sk.PatternOpacity = 0.8;
                 if (sk.WindowPattern == "none") sk.WindowPattern = "dirt";
                 if (sk.PanelPattern == "none") sk.PanelPattern = "stone";
+                if (sk.SidebarPattern == "none") sk.SidebarPattern = "planks";
+                if (sk.ElevatedPattern == "none") sk.ElevatedPattern = "iron_ore";
+                if (sk.CardHeaderPattern == "none") sk.CardHeaderPattern = "sandstone";
             }
             else
             {
@@ -315,6 +324,8 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
                 sk.WindowPattern = "none";
                 sk.PanelPattern = "none";
                 sk.SidebarPattern = "none";
+                sk.ElevatedPattern = "none";
+                sk.CardHeaderPattern = "none";
             }
         }
 
@@ -339,6 +350,16 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
         {
             get => PatternIndex(_current?.Skin?.SidebarPattern);
             set { if (_current != null && value >= 0 && value < PatternValues.Length) { _current.Skin.SidebarPattern = PatternValues[value]; OnPropertyChanged(); NotifyPreview(); } }
+        }
+        public int CardHeaderPatternIndex
+        {
+            get => PatternIndex(_current?.Skin?.CardHeaderPattern);
+            set { if (_current != null && value >= 0 && value < PatternValues.Length) { _current.Skin.CardHeaderPattern = PatternValues[value]; OnPropertyChanged(); NotifyPreview(); } }
+        }
+        public int ElevatedPatternIndex
+        {
+            get => PatternIndex(_current?.Skin?.ElevatedPattern);
+            set { if (_current != null && value >= 0 && value < PatternValues.Length) { _current.Skin.ElevatedPattern = PatternValues[value]; OnPropertyChanged(); NotifyPreview(); } }
         }
         public bool SkinBevel
         {

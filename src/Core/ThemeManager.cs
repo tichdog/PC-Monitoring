@@ -109,6 +109,8 @@ namespace LiteMonitor.src.Core
         public string PanelBackground { get; set; } = "#121922";
         public string ElevatedBackground { get; set; } = "#18212D";
         public string GroupHeaderBackground { get; set; } = "#151D27";
+        public string CardHeaderBackground { get; set; } = "#00000000";
+        public string CardHeaderText { get; set; } = "#E6EDF7";
         public string Border { get; set; } = "#253142";
         public string SubtleBorder { get; set; } = "#1A2330";
 
@@ -144,6 +146,8 @@ namespace LiteMonitor.src.Core
         public string WindowPattern { get; set; } = "none";
         public string PanelPattern { get; set; } = "none";
         public string SidebarPattern { get; set; } = "none";
+        public string CardHeaderPattern { get; set; } = "none";
+        public string ElevatedPattern { get; set; } = "none";
         public double PatternOpacity { get; set; } = 0.35;
         public int PatternPixelSize { get; set; } = 4;
 

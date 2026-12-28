@@ -53,6 +53,147 @@ namespace LiteMonitor.src.UI.Wpf.Services
 
         public static event Action? SkinChanged;
 
+        // 16x16 pixel-art block patterns inspired by classic voxel textures.
+        private static readonly string[] DirtMap =
+        {
+            "3443322214433322",
+            "4554433323444332",
+            "4554332223443321",
+            "34533211gg223321",
+            "2344321222233212",
+            "1234433gg2343221",
+            "1223443222343322",
+            "2112332123443223",
+            "2112223212334323",
+            "3212332122333224",
+            "4321123321223344",
+            "4432212332112234",
+            "4433222233211233",
+            "3432223233221233",
+            "2332212123322122",
+            "1222112233213221"
+        };
+
+        private static readonly string[] GrassMap =
+        {
+            "4454543445544434",
+            "3554434454443344",
+            "4544345543445443",
+            "5443454444554334",
+            "4345543344445444",
+            "4454434554344345",
+            "3444554345455444",
+            "4543344544344354",
+            "4344455443445443",
+            "5443444345544344",
+            "4455443444454453",
+            "3344545453344554",
+            "4544443345454434",
+            "4453345543445445",
+            "3444554434454344",
+            "5443444345445543"
+        };
+
+        private static readonly string[] StoneMap =
+        {
+            "3333444333332223",
+            "3334455433333222",
+            "3333455433333332",
+            "2233344433333443",
+            "2223333334444554",
+            "1222333334445553",
+            "2222344333445553",
+            "3333445443334443",
+            "3334555544333333",
+            "3334555444332222",
+            "2234444443322221",
+            "1223333333222221",
+            "1222333333333322",
+            "2223444333444433",
+            "2334554334555543",
+            "3334554334555543"
+        };
+
+        private static readonly string[] IronOreMap =
+        {
+            "3444333322444333",
+            "3454333abb244433",
+            "3443322abcb24443",
+            "2223322abb244322",
+            "3322333332222333",
+            "4432223333444332",
+            "4432234443445443",
+            "3322345543445543",
+            "2222345432233222",
+            "233322332abb2221",
+            "34443222abcb2222",
+            "45543222abb32223",
+            "4554333332222343",
+            "3444332233344443",
+            "2233322344433443",
+            "1222222333322332"
+        };
+
+        private static readonly string[] PlanksMap =
+        {
+            "5444554455445544",
+            "4554455444554454",
+            "3443344334433443",
+            "2222222222222222",
+            "4555445445554454",
+            "4555444455554454",
+            "3344333433443333",
+            "2222222222222222",
+            "5444554455445544",
+            "4554455444554454",
+            "3443344334433343",
+            "2222222222222222",
+            "4554455445554444",
+            "4555444455554445",
+            "3344334333444333",
+            "2222222222222222"
+        };
+
+        private static readonly string[] MagmaMap =
+        {
+            "0oo000pp00oo000p",
+            "0o1000ppo0o1000p",
+            "000011ooo000011o",
+            "pp00000mm000000p",
+            "pp11000mm11oo00p",
+            "0oo00pp0mm1oo00o",
+            "0o100pp00mm00000",
+            "0000pp000mm11000",
+            "00ppoo000000oo00",
+            "0ppoo100000o100m",
+            "0000001100pp00mm",
+            "pp000o100pp000oo",
+            "pp000o10000001pp",
+            "oo0000mm1100pppp",
+            "0o1100mmo100pp00",
+            "0oo000oo0000pp00"
+        };
+
+        private static readonly string[] SandstoneMap =
+        {
+            "4443455443445544",
+            "3444455443445543",
+            "3334444333444433",
+            "3333444333444333",
+            "4444554444455544",
+            "5554565455555554",
+            "3444554444444554",
+            "3344444333334443",
+            "3334454333344443",
+            "4444555444455554",
+            "5554565555555555",
+            "4444454444444444",
+            "3334444333344443",
+            "3334443333334443",
+            "4444554444455544",
+            "4444554444445544"
+        };
+
         public static void Normalize(SkinConfig? cfg)
         {
             if (cfg == null) return;
@@ -70,6 +211,8 @@ namespace LiteMonitor.src.UI.Wpf.Services
             cfg.WindowPattern = NormalizePattern(cfg.WindowPattern);
             cfg.PanelPattern = NormalizePattern(cfg.PanelPattern);
             cfg.SidebarPattern = NormalizePattern(cfg.SidebarPattern);
+            cfg.CardHeaderPattern = NormalizePattern(cfg.CardHeaderPattern);
+            cfg.ElevatedPattern = NormalizePattern(cfg.ElevatedPattern);
 
             cfg.PatternOpacity = Math.Clamp(cfg.PatternOpacity, 0.0, 1.5);
             cfg.PatternPixelSize = Math.Clamp(cfg.PatternPixelSize, 2, 16);
@@ -118,13 +261,17 @@ namespace LiteMonitor.src.UI.Wpf.Services
                 "stone" => "stone",
                 "planks" => "planks",
                 "grid" => "grid",
+                "grass" => "grass",
+                "sandstone" => "sandstone",
+                "magma" => "magma",
+                "iron_ore" => "iron_ore",
                 _ => "none"
             };
         }
 
         private static ResolvedSkin Build(SkinConfig cfg, out Dictionary<string, object> values)
         {
-            values = new Dictionary<string, object>(64);
+            values = new Dictionary<string, object>(80);
             var def = Defaults;
 
             var windowBg = ParseColor(cfg.WindowBackground, def.WindowBackground);
@@ -132,6 +279,7 @@ namespace LiteMonitor.src.UI.Wpf.Services
             var panelBg = ParseColor(cfg.PanelBackground, def.PanelBackground);
             var elevatedBg = ParseColor(cfg.ElevatedBackground, def.ElevatedBackground);
             var groupHeaderBg = ParseColor(cfg.GroupHeaderBackground, def.GroupHeaderBackground);
+            var cardHeaderBg = ParseColor(cfg.CardHeaderBackground, def.CardHeaderBackground);
             var border = ParseColor(cfg.Border, def.Border);
             var subtleBorder = ParseColor(cfg.SubtleBorder, def.SubtleBorder);
             var buttonBg = ParseColor(cfg.ButtonBackground, def.ButtonBackground);
@@ -158,6 +306,7 @@ namespace LiteMonitor.src.UI.Wpf.Services
             var chartGrid = ParseColor(cfg.ChartGrid, def.ChartGrid);
             var chartAxis = ParseColor(cfg.ChartAxis, def.ChartAxis);
             var scrollThumb = ParseColor(cfg.ScrollThumb, def.ScrollThumb);
+            var cardHeaderText = ParseColor(cfg.CardHeaderText, def.CardHeaderText);
 
             var uiFont = MakeFontFamily(cfg.FontFamily, "Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI");
             var monoFont = MakeFontFamily(cfg.MonoFontFamily, "Cascadia Mono, Consolas, Microsoft YaHei UI");
@@ -168,37 +317,68 @@ namespace LiteMonitor.src.UI.Wpf.Services
             var windowBrush = CreateSurfaceBrush(windowBg, cfg.WindowPattern, cfg.PatternOpacity, cfg.PatternPixelSize);
             var sidebarBrush = CreateSurfaceBrush(sidebarBg, cfg.SidebarPattern, cfg.PatternOpacity, cfg.PatternPixelSize);
             var panelBrush = CreateSurfaceBrush(panelBg, cfg.PanelPattern, cfg.PatternOpacity, cfg.PatternPixelSize);
+            var elevatedBrush = CreateSurfaceBrush(elevatedBg, cfg.ElevatedPattern, cfg.PatternOpacity, cfg.PatternPixelSize);
 
             values["AppBackgroundBrush"] = windowBrush;
             values["SidebarBrush"] = sidebarBrush;
             values["CardBrush"] = panelBrush;
-            values["CardElevatedBrush"] = Solid(elevatedBg);
-            values["GroupHeaderBrush"] = Solid(groupHeaderBg);
+            values["CardElevatedBrush"] = elevatedBrush;
+            values["GroupHeaderBrush"] = CreateSurfaceBrush(groupHeaderBg, cfg.PanelPattern, cfg.PatternOpacity, cfg.PatternPixelSize);
             values["BorderBrushLight"] = Solid(border);
             values["BorderSubtleBrush"] = Solid(subtleBorder);
+
+            if (cardHeaderBg.A == 0)
+                values["CardHeaderBrush"] = Solid(Colors.Transparent);
+            else
+                values["CardHeaderBrush"] = CreateSurfaceBrush(cardHeaderBg, cfg.CardHeaderPattern, cfg.PatternOpacity, cfg.PatternPixelSize);
+            values["CardHeaderTextBrush"] = Solid(cardHeaderText);
 
             values["PrimaryBrush"] = Solid(accent);
             values["PrimaryHoverBrush"] = Solid(accentHover);
             values["PrimaryPressedBrush"] = Solid(accentPressed);
-            values["AccentSoftBrush"] = Solid(accentSoft);
+            values["AccentSoftBrush"] = cfg.Bevel
+                ? CreateSurfaceBrush(accentSoft, "grass", Math.Min(cfg.PatternOpacity, 0.65), cfg.PatternPixelSize)
+                : Solid(accentSoft);
             values["PrimaryForegroundBrush"] = Solid(Colors.White);
+
+            values["PrimaryButtonBrush"] = cfg.Bevel
+                ? CreateSurfaceBrush(accent, "grass", cfg.PatternOpacity, cfg.PatternPixelSize)
+                : Solid(accent);
+            values["PrimaryButtonHoverBrush"] = cfg.Bevel
+                ? CreateSurfaceBrush(accentHover, "grass", cfg.PatternOpacity, cfg.PatternPixelSize)
+                : Solid(accentHover);
+            values["PrimaryButtonPressedBrush"] = cfg.Bevel
+                ? CreateSurfaceBrush(accentPressed, "grass", cfg.PatternOpacity, cfg.PatternPixelSize)
+                : Solid(accentPressed);
+            values["PrimaryButtonBorderBrush"] = Solid(cfg.Bevel ? buttonBorder : accent);
 
             values["TextMainBrush"] = Solid(textMain);
             values["TextSubBrush"] = Solid(textSub);
             values["TextMutedBrush"] = Solid(textMuted);
             values["TextWarnBrush"] = Solid(warning);
-            values["WarningSoftBrush"] = Solid(Blend(windowBg, warning, 0.16));
+            values["WarningSoftBrush"] = cfg.Bevel
+                ? CreateSurfaceBrush(Blend(windowBg, warning, 0.14), "magma", cfg.PatternOpacity, cfg.PatternPixelSize)
+                : Solid(Blend(windowBg, warning, 0.16));
             values["TextCritBrush"] = Solid(danger);
             values["TextSuccessBrush"] = Solid(success);
 
-            values["InputBackgroundBrush"] = Solid(inputBg);
+            values["InputBackgroundBrush"] = cfg.Bevel
+                ? CreateSurfaceBrush(inputBg, "stone", Math.Min(cfg.PatternOpacity, 0.5), cfg.PatternPixelSize)
+                : Solid(inputBg);
             values["InputBorderBrush"] = Solid(inputBorder);
+            values["ProgressTrackBrush"] = Solid(Blend(inputBg, textMuted, 0.25));
             values["HoverBrush"] = Solid(hover);
             values["SelectedBrush"] = Solid(selected);
 
-            values["ButtonBackgroundBrush"] = Solid(buttonBg);
-            values["ButtonHoverBrush"] = Solid(buttonHover);
-            values["ButtonPressedBrush"] = Solid(buttonPressed);
+            values["ButtonBackgroundBrush"] = cfg.Bevel
+                ? CreateSurfaceBrush(buttonBg, "stone", cfg.PatternOpacity, cfg.PatternPixelSize)
+                : Solid(buttonBg);
+            values["ButtonHoverBrush"] = cfg.Bevel
+                ? CreateSurfaceBrush(buttonHover, "stone", cfg.PatternOpacity, cfg.PatternPixelSize)
+                : Solid(buttonHover);
+            values["ButtonPressedBrush"] = cfg.Bevel
+                ? CreateSurfaceBrush(buttonPressed, "stone", cfg.PatternOpacity, cfg.PatternPixelSize)
+                : Solid(buttonPressed);
             values["ButtonBorderBrush"] = Solid(buttonBorder);
             values["ButtonBorderHoverBrush"] = Solid(buttonBorderHover);
             values["ScrollThumbBrush"] = Solid(scrollThumb);
@@ -244,8 +424,8 @@ namespace LiteMonitor.src.UI.Wpf.Services
             values["SkinBevelLightThickness"] = new Thickness(2, 2, 0, 0);
             values["SkinBevelDarkThickness"] = new Thickness(0, 0, 2, 2);
             values["SkinBevelInset"] = new Thickness(Math.Max(2, cfg.ButtonBorderThickness));
-            values["SkinBevelLightBrush"] = Solid(MediaColor.FromArgb(110, 255, 255, 255));
-            values["SkinBevelDarkBrush"] = Solid(MediaColor.FromArgb(115, 0, 0, 0));
+            values["SkinBevelLightBrush"] = Solid(MediaColor.FromArgb(118, 255, 255, 255));
+            values["SkinBevelDarkBrush"] = Solid(MediaColor.FromArgb(125, 0, 0, 0));
 
             double luminance = 0.2126 * windowBg.R / 255.0 + 0.7152 * windowBg.G / 255.0 + 0.0722 * windowBg.B / 255.0;
 
@@ -286,6 +466,8 @@ namespace LiteMonitor.src.UI.Wpf.Services
             {
                 var c = ThemeManager.ParseColor(hex.Trim());
                 if (c.A > 0) return c;
+                if (string.Equals(hex.Trim(), "transparent", StringComparison.OrdinalIgnoreCase) || hex.Trim() == "#00000000")
+                    return Colors.Transparent;
             }
             return ThemeManager.ParseColor(fallback);
         }
@@ -312,21 +494,20 @@ namespace LiteMonitor.src.UI.Wpf.Services
 
         private static MediaBrush CreateSurfaceBrush(MediaColor baseColor, string pattern, double opacity, int pixelSize)
         {
-            if (string.Equals(pattern, "none", StringComparison.OrdinalIgnoreCase) || opacity <= 0.001)
+            pattern = NormalizePattern(pattern);
+            if (pattern == "none" || opacity <= 0.001)
                 return Solid(baseColor);
 
             int px = Math.Clamp(pixelSize, 2, 16);
             const int cells = 16;
             int tile = cells * px;
-
             var group = new DrawingGroup();
             group.Children.Add(new GeometryDrawing(Solid(baseColor), null, new RectangleGeometry(new Rect(0, 0, tile, tile))));
 
             var buckets = new Dictionary<MediaColor, GeometryGroup>();
-            void AddPixel(int x, int y, double delta)
+            void AddPx(int x, int y, MediaColor color, byte alpha = 255)
             {
-                if (Math.Abs(delta) < 0.01) return;
-                var color = Shade(baseColor, delta * opacity);
+                color = MediaColor.FromArgb(alpha, color.R, color.G, color.B);
                 if (!buckets.TryGetValue(color, out var geo))
                 {
                     geo = new GeometryGroup();
@@ -335,74 +516,86 @@ namespace LiteMonitor.src.UI.Wpf.Services
                 geo.Children.Add(new RectangleGeometry(new Rect(x * px, y * px, px, px)));
             }
 
-            string pat = NormalizePattern(pattern);
             for (int y = 0; y < cells; y++)
             {
                 for (int x = 0; x < cells; x++)
                 {
-                    switch (pat)
+                    // Magma colors use their own hot palette.
+                    if (pattern == "magma")
                     {
-                        case "dirt":
+                        char mc = Cell(MagmaMap, x, y);
+                        switch (mc)
                         {
-                            int h = Math.Abs(Hash(x, y, 17)) & 7;
-                            double delta = h switch
-                            {
-                                0 => 0.18,
-                                1 => -0.16,
-                                2 => 0.10,
-                                3 => -0.22,
-                                4 => 0.06,
-                                5 => -0.09,
-                                6 => 0.22,
-                                _ => 0.0
-                            };
-                            AddPixel(x, y, delta);
-                            break;
+                            case '0': AddPx(x, y, Shade(baseColor, -0.35)); break;
+                            case '1': AddPx(x, y, Shade(baseColor, -0.15)); break;
+                            case '2': AddPx(x, y, Shade(baseColor, 0.08)); break;
+                            case 'm': AddPx(x, y, MediaColor.FromRgb(143, 58, 22)); break;
+                            case 'o': AddPx(x, y, MediaColor.FromRgb(216, 102, 30)); break;
+                            case 'p': AddPx(x, y, MediaColor.FromRgb(255, 158, 46)); break;
+                            default: AddPx(x, y, baseColor); break;
                         }
-                        case "stone":
+                        continue;
+                    }
+
+                    if (pattern == "grid")
+                    {
+                        double delta = 0;
+                        if (x == 0 || y == 0) delta = -0.22;
+                        else if (x == 8 || y == 8) delta = 0.10;
+                        if (Math.Abs(delta) > 0.001) AddPx(x, y, Shade(baseColor, delta * opacity));
+                        continue;
+                    }
+
+                    string[]? map = pattern switch
+                    {
+                        "dirt" => DirtMap,
+                        "stone" => StoneMap,
+                        "grass" => GrassMap,
+                        "sandstone" => SandstoneMap,
+                        "iron_ore" => IronOreMap,
+                        "planks" => PlanksMap,
+                        _ => null
+                    };
+                    if (map == null) continue;
+                    char ch = Cell(map, x, y);
+
+                    if (pattern == "planks")
+                    {
+                        int board = y / 4;
+                        int jointX = (board % 2 == 0) ? 5 : 11;
+                        if (x == jointX && y % 4 != 0) ch = '1';
+                    }
+
+                    if (pattern == "iron_ore")
+                    {
+                        switch (ch)
                         {
-                            int h = Math.Abs(Hash(x / 2, y / 2, 31)) & 7;
-                            double delta = h switch
-                            {
-                                0 => 0.11,
-                                1 => -0.10,
-                                2 => 0.06,
-                                3 => -0.14,
-                                4 => 0.04,
-                                5 => -0.06,
-                                6 => 0.08,
-                                _ => 0.0
-                            };
-                            if ((Math.Abs(Hash(x, y, 7)) % 29) == 0) delta -= 0.12;
-                            AddPixel(x, y, delta);
-                            break;
-                        }
-                        case "planks":
-                        {
-                            if (y % 4 == 0)
-                            {
-                                AddPixel(x, y, -0.34);
-                            }
-                            else if (x == (((y / 4) & 1) == 0 ? 0 : 8))
-                            {
-                                AddPixel(x, y, -0.28);
-                            }
-                            else
-                            {
-                                int h = Math.Abs(Hash(y / 4, 0, 53)) & 3;
-                                double delta = h == 0 ? 0.08 : h == 1 ? -0.06 : h == 2 ? 0.03 : -0.02;
-                                if ((Math.Abs(Hash(x, y, 97)) % 13) == 0) delta += 0.07;
-                                AddPixel(x, y, delta);
-                            }
-                            break;
-                        }
-                        case "grid":
-                        {
-                            if (x == 0 || y == 0) AddPixel(x, y, -0.24);
-                            else if (x == 8 || y == 8) AddPixel(x, y, 0.09);
-                            break;
+                            case 'a': AddPx(x, y, MediaColor.FromRgb(176, 137, 93)); continue;
+                            case 'b': AddPx(x, y, MediaColor.FromRgb(204, 167, 121)); continue;
+                            case 'c': AddPx(x, y, MediaColor.FromRgb(220, 188, 143)); continue;
                         }
                     }
+
+                    if (pattern == "dirt" && ch == 'g')
+                    {
+                        var speck = Blend(baseColor, MediaColor.FromRgb(123, 133, 136), 0.68);
+                        AddPx(x, y, speck, (byte)Math.Clamp(baseColor.A * opacity, 0, 255));
+                        continue;
+                    }
+
+                    double deltaValue = pattern switch
+                    {
+                        "dirt" => ch switch { '0' => -0.48, '1' => -0.32, '2' => -0.17, '3' => -0.02, '4' => 0.13, '5' => 0.27, '6' => 0.42, _ => 0 },
+                        "grass" => ch switch { '2' => -0.30, '3' => -0.17, '4' => -0.03, '5' => 0.13, '6' => 0.30, _ => 0 },
+                        "stone" => ch switch { '1' => -0.45, '2' => -0.28, '3' => -0.11, '4' => 0.04, '5' => 0.19, '6' => 0.36, _ => 0 },
+                        "iron_ore" => ch switch { '1' => -0.45, '2' => -0.28, '3' => -0.11, '4' => 0.04, '5' => 0.19, '6' => 0.36, _ => 0 },
+                        "planks" => ch switch { '1' => -0.48, '2' => -0.26, '3' => -0.09, '4' => 0.04, '5' => 0.15, '6' => 0.28, _ => 0 },
+                        "sandstone" => ch switch { '1' => -0.30, '2' => -0.18, '3' => -0.10, '4' => -0.02, '5' => 0.08, '6' => 0.20, _ => 0 },
+                        _ => 0
+                    };
+
+                    if (Math.Abs(deltaValue) > 0.005)
+                        AddPx(x, y, Shade(baseColor, deltaValue * opacity));
                 }
             }
 
@@ -423,6 +616,14 @@ namespace LiteMonitor.src.UI.Wpf.Services
             return drawingBrush;
         }
 
+        private static char Cell(string[] map, int x, int y)
+        {
+            if (y < 0 || y >= map.Length) return '3';
+            string row = map[y];
+            if (x < 0 || x >= row.Length) return '3';
+            return row[x];
+        }
+
         private static MediaColor Blend(MediaColor from, MediaColor to, double amount)
         {
             amount = Math.Clamp(amount, 0.0, 1.0);
@@ -432,24 +633,9 @@ namespace LiteMonitor.src.UI.Wpf.Services
 
         private static MediaColor Shade(MediaColor color, double delta)
         {
-            byte Channel(byte c)
-            {
-                if (delta >= 0)
-                    return (byte)Math.Clamp(c + (255 - c) * delta, 0, 255);
-                return (byte)Math.Clamp(c * (1.0 + delta), 0, 255);
-            }
-
+            double factor = Math.Max(0.05, 1.0 + delta);
+            byte Channel(byte c) => (byte)Math.Clamp(c * factor, 0, 255);
             return MediaColor.FromArgb(color.A, Channel(color.R), Channel(color.G), Channel(color.B));
-        }
-
-        private static int Hash(int x, int y, int seed)
-        {
-            unchecked
-            {
-                uint h = (uint)(x * 374761393 + y * 668265263 + seed * 1442695041);
-                h = (h ^ (h >> 13)) * 1274126177u;
-                return (int)(h ^ (h >> 16));
-            }
         }
     }
 }

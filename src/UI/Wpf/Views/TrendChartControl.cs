@@ -48,7 +48,7 @@ namespace LiteMonitor.src.UI.Wpf.Views
                 return MediaColor.FromArgb(245, c.R, c.G, c.B);
             }
         }
-        private static MediaColor BackColor => SkinManager.Current.PanelBackground;
+        private static MediaColor BackColor => SkinManager.Current.InputBackground;
         private static MediaColor ThresholdColor => SkinManager.Current.Danger;
 
         private List<TrendChartSeries> _series = new();
@@ -190,7 +190,7 @@ namespace LiteMonitor.src.UI.Wpf.Views
             _pixelsPerDip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
             if (_pixelsPerDip <= 0) _pixelsPerDip = 1;
 
-            double radius = 11;
+            double radius = Math.Min(11, Math.Max(0, SkinManager.Current.Config.CardCornerRadius - 1));
             dc.DrawRoundedRectangle(new SolidColorBrush(BackColor), null,
                 new Rect(0, 0, ActualWidth, ActualHeight), radius, radius);
 

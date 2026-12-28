@@ -134,7 +134,7 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="{DynamicResource CardElevatedBrush}"
+                        <Border Background="{DynamicResource CardBrush}"
                                 BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="{DynamicResource SkinBorderThickness}"
                                 CornerRadius="{DynamicResource SkinCardCornerRadius}" Height="46" Margin="0,0,10,0" Width="220">
                             <Grid>

@@ -462,7 +462,15 @@
     "SkinChartDown": "Chart down",
     "SkinChartGrid": "Chart grid",
     "SkinChartAxis": "Chart axis",
-    "SkinScrollThumb": "Scroll thumb"
+    "SkinScrollThumb": "Scroll thumb",
+    "PatternGrass": "Grass",
+    "PatternSandstone": "Sandstone",
+    "PatternMagma": "Magma",
+    "PatternIronOre": "Iron ore",
+    "SkinPatternCardHeader": "Card header pattern",
+    "SkinPatternElevated": "Elevated pattern",
+    "SkinCardHeaderBackground": "Card header background",
+    "SkinCardHeaderText": "Card header text"
   },
   "AutoStart": {
     "ErrorTitle": "Error",

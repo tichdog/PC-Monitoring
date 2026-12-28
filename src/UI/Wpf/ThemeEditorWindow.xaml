@@ -191,6 +191,18 @@
                                 <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="240" HorizontalAlignment="Left"
                                           ItemsSource="{Binding PatternOptions}" SelectedIndex="{Binding SidebarPatternIndex, Mode=TwoWay}" />
                             </Grid>
+                            <Grid Margin="0,6">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="330"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="{loc:Loc ThemeEditor.SkinPatternCardHeader}" Style="{StaticResource SettingLabel}" />
+                                <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="240" HorizontalAlignment="Left"
+                                          ItemsSource="{Binding PatternOptions}" SelectedIndex="{Binding CardHeaderPatternIndex, Mode=TwoWay}" />
+                            </Grid>
+                            <Grid Margin="0,6">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="330"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="{loc:Loc ThemeEditor.SkinPatternElevated}" Style="{StaticResource SettingLabel}" />
+                                <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="240" HorizontalAlignment="Left"
+                                          ItemsSource="{Binding PatternOptions}" SelectedIndex="{Binding ElevatedPatternIndex, Mode=TwoWay}" />
+                            </Grid>
                             <Grid Margin="0,8">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="330"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                 <CheckBox Content="{loc:Loc ThemeEditor.SkinBevel}" Style="{StaticResource SettingCheck}"

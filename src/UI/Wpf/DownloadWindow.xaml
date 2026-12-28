@@ -28,7 +28,7 @@
         <TextBlock x:Name="StatusLabel" Grid.Row="2" Margin="0,12,0,0" FontSize="12.5"
                    Foreground="{DynamicResource TextSubBrush}" TextWrapping="Wrap" />
 
-        <Border Grid.Row="3" Margin="0,12,0,10" Background="{DynamicResource CardBrush}"
+        <Border Grid.Row="3" Margin="0,12,0,10" Background="{DynamicResource InputBackgroundBrush}"
                 BorderBrush="{DynamicResource BorderBrushLight}" BorderThickness="{DynamicResource SkinCardBorderThickness}" CornerRadius="{DynamicResource SkinCardCornerRadius}">
             <RichTextBox x:Name="ChangelogBox" IsReadOnly="True"
                          BorderThickness="0" Background="Transparent"
@@ -40,7 +40,7 @@
         </Border>
 
         <ProgressBar x:Name="Progress" Grid.Row="4" Height="8" Minimum="0" Maximum="100" BorderThickness="0"
-                     Background="{DynamicResource CardElevatedBrush}" Foreground="{DynamicResource PrimaryBrush}" />
+                     Background="{DynamicResource ProgressTrackBrush}" Foreground="{DynamicResource PrimaryBrush}" />
         <TextBlock x:Name="SpeedLabel" Grid.Row="5" Margin="0,8,0,0" FontSize="12"
                    Foreground="{DynamicResource TextSubBrush}" />
 
