@@ -35,14 +35,14 @@
         "cache_minutes": 0,
         "process": [
           {
-             "var": "latency_color",
-             "source": "__latency__",
-             "function": "threshold_switch",
-             "value_map": {
-                 "0": "0",
-                 "200": "1",
-                 "500": "2"
-             }
+            "var": "latency_color",
+            "source": "__latency__",
+            "function": "threshold_switch",
+            "value_map": {
+              "0": "0",
+              "200": "1",
+              "500": "2"
+            }
           }
         ]
       }
@@ -52,7 +52,7 @@
     {
       "key": "ms",
       "label": "{{proxy_server ? 'Задержка прокси' : 'Локальная задержка'}}",
-      "short_label": "🌐",
+      "short_label": "MS",
       "format_val": "{{__latency__}}",
       "unit": " мс",
       "color": "{{latency_color}}"

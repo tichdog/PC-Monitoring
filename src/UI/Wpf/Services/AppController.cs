@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -466,7 +466,7 @@ namespace LiteMonitor.src.UI.Wpf.Services
                     if (!_overheatStartTimes.ContainsKey(key)) _overheatStartTimes[key] = DateTime.Now;
                     if ((DateTime.Now - _overheatStartTimes[key]).TotalSeconds >= 5)
                     {
-                        alertLines.Add($"{label} {alertTitle}: 🔥{val.Value:F0}°C{msgSuffix}");
+                        alertLines.Add($"{label} {alertTitle}: {val.Value:F0}°C{msgSuffix}");
                     }
                 }
                 else if (_overheatStartTimes.ContainsKey(key))

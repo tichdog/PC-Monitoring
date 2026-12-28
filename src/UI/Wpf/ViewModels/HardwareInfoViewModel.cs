@@ -247,33 +247,33 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
 
         private static string GetHardwareTypeString(HardwareType type) => type switch
         {
-            HardwareType.Cpu => "💻 " + LanguageManager.T("HardwareInfo.TypeCpu"),
-            HardwareType.GpuNvidia or HardwareType.GpuAmd or HardwareType.GpuIntel => "🎮 " + LanguageManager.T("HardwareInfo.TypeGpu"),
-            HardwareType.Memory => "💾 " + LanguageManager.T("HardwareInfo.TypeMemory"),
-            HardwareType.Motherboard => "⌨ " + LanguageManager.T("HardwareInfo.TypeMotherboard"),
-            HardwareType.Storage => "💽 " + LanguageManager.T("HardwareInfo.TypeStorage"),
-            HardwareType.Network => "🌐 " + LanguageManager.T("HardwareInfo.TypeNetwork"),
-            HardwareType.SuperIO => "📟 " + LanguageManager.T("HardwareInfo.TypeSuperIO"),
-            HardwareType.Cooler => "❄️ " + LanguageManager.T("HardwareInfo.TypeCooler"),
-            _ => $"🟢 [{type}]"
+            HardwareType.Cpu => LanguageManager.T("HardwareInfo.TypeCpu"),
+            HardwareType.GpuNvidia or HardwareType.GpuAmd or HardwareType.GpuIntel => LanguageManager.T("HardwareInfo.TypeGpu"),
+            HardwareType.Memory => LanguageManager.T("HardwareInfo.TypeMemory"),
+            HardwareType.Motherboard => LanguageManager.T("HardwareInfo.TypeMotherboard"),
+            HardwareType.Storage => LanguageManager.T("HardwareInfo.TypeStorage"),
+            HardwareType.Network => LanguageManager.T("HardwareInfo.TypeNetwork"),
+            HardwareType.SuperIO => LanguageManager.T("HardwareInfo.TypeSuperIO"),
+            HardwareType.Cooler => LanguageManager.T("HardwareInfo.TypeCooler"),
+            _ => $"[{type}]"
         };
 
         private static string GetSensorTypeString(SensorType type) => type switch
         {
-            SensorType.Temperature => "🌡️ " + LanguageManager.T("HardwareInfo.SensorTemperature"),
-            SensorType.Load => "⌛ " + LanguageManager.T("HardwareInfo.SensorLoad"),
-            SensorType.Fan => "🌀 " + LanguageManager.T("HardwareInfo.SensorFan"),
-            SensorType.Power => "⚡ " + LanguageManager.T("HardwareInfo.SensorPower"),
-            SensorType.Clock => "⏱️ " + LanguageManager.T("HardwareInfo.SensorClock"),
-            SensorType.Control => "🎛️ " + LanguageManager.T("HardwareInfo.SensorControl"),
-            SensorType.Voltage => "🔋 " + LanguageManager.T("HardwareInfo.SensorVoltage"),
-            SensorType.Data => "📈 " + LanguageManager.T("HardwareInfo.SensorData"),
-            SensorType.SmallData => "📶 " + LanguageManager.T("HardwareInfo.SensorSmallData"),
-            SensorType.Throughput => "🚀 " + LanguageManager.T("HardwareInfo.SensorThroughput"),
-            SensorType.Level => "📉 " + LanguageManager.T("HardwareInfo.SensorLevel"),
-            SensorType.Factor => "🔢 " + LanguageManager.T("HardwareInfo.SensorFactor"),
-            SensorType.Timing => "⏱️ " + LanguageManager.T("HardwareInfo.SensorTiming"),
-            _ => $"🟢 [{type}]"
+            SensorType.Temperature => LanguageManager.T("HardwareInfo.SensorTemperature"),
+            SensorType.Load => LanguageManager.T("HardwareInfo.SensorLoad"),
+            SensorType.Fan => LanguageManager.T("HardwareInfo.SensorFan"),
+            SensorType.Power => LanguageManager.T("HardwareInfo.SensorPower"),
+            SensorType.Clock => LanguageManager.T("HardwareInfo.SensorClock"),
+            SensorType.Control => LanguageManager.T("HardwareInfo.SensorControl"),
+            SensorType.Voltage => LanguageManager.T("HardwareInfo.SensorVoltage"),
+            SensorType.Data => LanguageManager.T("HardwareInfo.SensorData"),
+            SensorType.SmallData => LanguageManager.T("HardwareInfo.SensorSmallData"),
+            SensorType.Throughput => LanguageManager.T("HardwareInfo.SensorThroughput"),
+            SensorType.Level => LanguageManager.T("HardwareInfo.SensorLevel"),
+            SensorType.Factor => LanguageManager.T("HardwareInfo.SensorFactor"),
+            SensorType.Timing => LanguageManager.T("HardwareInfo.SensorTiming"),
+            _ => $"[{type}]"
         };
 
         public void Dispose()

@@ -291,12 +291,7 @@ namespace LiteMonitor.src.Core
 
 
             var pStatus = GetPowerStatus();
-            string suffix = (
-                key.StartsWith("BAT", StringComparison.OrdinalIgnoreCase)
-                && pStatus.AcOnline
-                && pStatus.IsCharging
-                && context != UnitContext.SettingsPanel
-                && context != UnitContext.SettingsTaskbar) ? "⚡" : "";
+            string suffix = "";
 
 
             return type switch

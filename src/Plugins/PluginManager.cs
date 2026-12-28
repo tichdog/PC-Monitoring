@@ -412,7 +412,7 @@ namespace LiteMonitor.src.Plugins
             newTimer.Start();
             _timers[inst.Id] = newTimer;
 
-            // ★★★ Inject Initial Loading State ★★★
+            //  Inject Initial Loading State 
             InitDefaultValues(inst, tmpl);
         }
 

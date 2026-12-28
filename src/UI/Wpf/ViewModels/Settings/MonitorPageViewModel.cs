@@ -186,7 +186,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
         public ObservableCollection<MonitorGroupViewModel> PanelGroups { get; } = new();
         public ObservableCollection<MonitorItemRowViewModel> TaskbarRows { get; } = new();
 
-        public override string Title => "📊 " + LanguageManager.T("Menu.MonitorItemDisplay");
+        public override string Title => LanguageManager.T("Menu.MonitorItemDisplay");
 
         public bool IsTaskbarTab
         {

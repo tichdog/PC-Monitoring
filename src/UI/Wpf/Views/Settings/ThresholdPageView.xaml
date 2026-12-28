@@ -15,7 +15,7 @@
                 <TextBlock Text="{Binding Title}" Style="{StaticResource SettingLabel}" />
                 <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Foreground="{StaticResource TextWarnBrush}"
                          Text="{Binding WarnText, UpdateSourceTrigger=PropertyChanged}" />
-                <TextBlock Grid.Column="2" Text="➜" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource TextSubBrush}"/>
+                <TextBlock Grid.Column="2" Text="→" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource TextSubBrush}"/>
                 <TextBox Grid.Column="3" Style="{StaticResource InputBox}" Foreground="{StaticResource TextCritBrush}"
                          Text="{Binding CritText, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBlock Grid.Column="4" Text="{Binding Unit}" Style="{StaticResource SettingLabel}" Foreground="{StaticResource TextSubBrush}" Margin="8,0,0,0"/>

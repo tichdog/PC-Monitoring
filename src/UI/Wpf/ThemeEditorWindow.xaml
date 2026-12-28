@@ -55,7 +55,7 @@
                                             <Border Width="26" Height="24" BorderBrush="#C8C8C8" BorderThickness="1"
                                                     Background="{Binding PreviewBrush}" Margin="0,0,6,0" />
                                             <TextBox Style="{StaticResource InputBox}" Width="110" Text="{Binding Hex, UpdateSourceTrigger=PropertyChanged}" />
-                                            <Button Content="🎨" Style="{StaticResource ModernButton}" MinWidth="34" Margin="6,0,0,0" Command="{Binding PickCommand}" />
+                                            <Button Content="..." Style="{StaticResource ModernButton}" MinWidth="34" Margin="6,0,0,0" Command="{Binding PickCommand}" />
                                         </StackPanel>
                                     </Grid>
                                 </DataTemplate>

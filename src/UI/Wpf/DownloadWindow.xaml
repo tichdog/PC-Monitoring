@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:LiteMonitor.src.UI.Wpf"
-        Title="⚡️LiteMonitor"
+        Title="LiteMonitor"
         Width="560" Height="430" MinWidth="500" MinHeight="380"
         WindowStartupLocation="CenterScreen"
         Topmost="True"

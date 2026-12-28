@@ -363,7 +363,7 @@ namespace LiteMonitor.src.UI.Wpf.Services
 
             monitorRoot.Items.Add(new MenuItem
             {
-                Header = "🧩 " + LanguageManager.T("Menu.Plugins"),
+                Header = LanguageManager.T("Menu.Plugins"),
                 Command = new RelayCommand(() => app.OpenSettings("Plugins"))
             });
             monitorRoot.Items.Add(new Separator());

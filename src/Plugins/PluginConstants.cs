@@ -18,7 +18,7 @@ namespace LiteMonitor.src.Plugins
         /// <summary>
 
         /// </summary>
-        public const string STATUS_ERROR = "❌";
+        public const string STATUS_ERROR = "ERR";
 
         /// <summary>
 
@@ -28,12 +28,12 @@ namespace LiteMonitor.src.Plugins
         /// <summary>
 
         /// </summary>
-        public const string STATUS_UNKNOWN = "❓";
+        public const string STATUS_UNKNOWN = "N/A";
 
         /// <summary>
 
         /// </summary>
-        public const string STATUS_EMPTY = "⛔";
+        public const string STATUS_EMPTY = "-";
 
         /// <summary>
 

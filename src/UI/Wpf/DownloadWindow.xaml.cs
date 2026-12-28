@@ -48,7 +48,7 @@ namespace LiteMonitor
             Progress.Foreground = ThemeWpf.GetBrush(ThemeManager.ParseColor(theme.Color.BarLow));
 
             VersionLabel.Text = _context.VersionLabel;
-            TitleLabel.Text = "⚡️LiteMonitor - " + _context.Title;
+            TitleLabel.Text = "LiteMonitor - " + _context.Title;
             StatusLabel.Text = LanguageManager.T("Download.Ready");
             ChangelogBox.Document = BuildDocument(_context.Description ?? "");
 

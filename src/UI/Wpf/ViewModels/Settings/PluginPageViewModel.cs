@@ -227,7 +227,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
         private readonly Settings _draft;
         public ObservableCollection<PluginGroupViewModel> Groups { get; } = new();
         public bool HasNoPlugins => Groups.Count == 0;
-        public override string Title => "🧩 " + LanguageManager.T("Menu.Plugins");
+        public override string Title => LanguageManager.T("Menu.Plugins");
         public string PluginGuideUrl => "https://github.com/tichdog/LiteMonitorRu/blob/master/resources/plugins/PLUGIN_DEV_GUIDE.md";
         public RelayCommand OpenGuideCommand => new(() =>
         {

@@ -27,7 +27,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
         public bool IsOutlier { get; init; }
         public string UpText => MetricUtils.FormatDataSize(Upload);
         public string DownText => MetricUtils.FormatDataSize(Download);
-        public string TotalText => (IsOutlier ? "🔥 " : "") + MetricUtils.FormatDataSize(Total);
+        public string TotalText => MetricUtils.FormatDataSize(Total);
     }
 
     public sealed class TrafficHistoryViewModel : ObservableObject, IDisposable
