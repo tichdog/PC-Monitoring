@@ -332,25 +332,32 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
             double targetWidthDip,
             double targetHeightDip = 0)
         {
+            const double MaxHeightScale = 2.4;
+            const double MaxFontScale = 1.35;
+
             double pad = style.Padding;
             double padV = pad / 2;
             int rows = singleLine ? 1 : 2;
             double baseRowH = Math.Max(measurer.LineHeight(style.ItemFont), measurer.LineHeight(style.ValueFont));
+            double naturalHeight = padV * 2 + rows * baseRowH;
             var effectiveStyle = style;
             double rowH = baseRowH;
 
             if (targetHeightDip > 0)
             {
-                double naturalHeight = padV * 2 + rows * baseRowH;
-                double usable = Math.Max(1, targetHeightDip - padV * 2);
+                // Horizontal mode has only 1-2 rows. Scaling fonts linearly with a tall
+                // window used to turn a handful of metrics into huge text and hide most
+                // columns. Keep the requested height within a sane range and only
+                // moderately scale text; rows themselves still fill the height.
+                double cappedHeight = Math.Min(targetHeightDip, naturalHeight * MaxHeightScale);
+                double usable = Math.Max(1, cappedHeight - padV * 2);
                 double factor = usable / (rows * baseRowH);
-                if (factor < 0.35) factor = 0.35;
-                if (factor > 6.0) factor = 6.0;
+                factor = Math.Clamp(factor, 0.35, MaxFontScale);
                 if (Math.Abs(factor - 1.0) > 0.02)
                 {
                     effectiveStyle = style.WithScaledFonts(factor);
-                    rowH = Math.Max(measurer.LineHeight(effectiveStyle.ItemFont), measurer.LineHeight(effectiveStyle.ValueFont));
                 }
+                rowH = usable / rows;
             }
 
             return BuildHorizontalCore(cols, effectiveStyle, measurer, singleLine, false, rowH, pad, padV, itemGap, innerSpacing, targetWidthDip, 0, 0, 0);

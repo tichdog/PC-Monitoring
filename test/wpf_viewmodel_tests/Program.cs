@@ -136,6 +136,9 @@ internal static class Program
         var small = PanelLayoutEngine.BuildMainHorizontal(cols, style, measurer, false, 12, 8, 0, auto.Height - 10);
         Check(small.Style.ItemFont.Size < auto.Style.ItemFont.Size, "При уменьшении высоты шрифты должны уменьшаться");
         Check(small.Height < auto.Height, "Горизонтальная панель должна уметь сжиматься по высоте");
+        var huge = PanelLayoutEngine.BuildMainHorizontal(cols, style, measurer, false, 12, 8, 0, 600);
+        Check(huge.Height <= auto.Height * 2.5, "Горизонтальная панель не должна растягиваться на пол-экрана");
+        Check(huge.Style.ItemFont.Size <= auto.Style.ItemFont.Size * 1.4, "Шрифты горизонтальной панели не должны раздуваться");
     }
 
     private static void MemoryModesTest()
