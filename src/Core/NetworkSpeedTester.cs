@@ -347,7 +347,7 @@ namespace PCMonitoring
                             double speedMbps = (now * 8.0 / 1_000_000) / Math.Max(sw.Elapsed.TotalSeconds, 0.1);
                             progress?.Invoke(speedMbps);
                         }
-                        catch (TaskCanceledException ex) when (uploadTimeoutCts.IsCancellationRequested)
+                        catch (TaskCanceledException) when (uploadTimeoutCts.IsCancellationRequested)
                         {
 
                             Log($"Upload request timed out for worker: {url}");

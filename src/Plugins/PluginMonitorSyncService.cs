@@ -13,7 +13,7 @@ namespace PCMonitoring.src.Plugins
     /// </summary>
     public class PluginMonitorSyncService
     {
-        private static PluginMonitorSyncService _instance;
+        private static PluginMonitorSyncService _instance = null!;
         public static PluginMonitorSyncService Instance => _instance ??= new PluginMonitorSyncService();
 
         private PluginMonitorSyncService() { }
@@ -255,7 +255,7 @@ namespace PCMonitoring.src.Plugins
                     foreach (var part in parts)
                     {
                         string key = part.Trim();
-                        if (inputs.TryGetValue(key, out string val) && !string.IsNullOrEmpty(val))
+                        if (inputs.TryGetValue(key, out string? val) && !string.IsNullOrEmpty(val))
                         {
                             resolved = true;
                             break;

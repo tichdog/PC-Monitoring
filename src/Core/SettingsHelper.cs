@@ -32,15 +32,15 @@ namespace PCMonitoring
 
             if (s.GroupAliases == null) s.GroupAliases = new Dictionary<string, string>();
             if (s.HiddenGroupTitles == null) s.HiddenGroupTitles = new List<string>();
-            if (s.CustomMonitor == null) s.CustomMonitor = new CustomMonitorSettings();
-            if (s.CustomMonitor.Layout != null) s.CustomMonitor.Layout = CustomMonitorLayoutStore.Normalize(s.CustomMonitor.Layout);
+            var customMonitor = s.CustomMonitor ??= new CustomMonitorSettings();
+            if (customMonitor.Layout != null) customMonitor.Layout = CustomMonitorLayoutStore.Normalize(customMonitor.Layout);
 
             // 1. Check if new install
             if (s.MonitorItems == null || s.MonitorItems.Count == 0)
             {
                 s.InitDefaultItems();
                 // Ensure TaskbarSortIndex has initial value
-                foreach (var item in s.MonitorItems)
+                foreach (var item in s.MonitorItems!)
                 {
                     if (item.TaskbarSortIndex == 0)
                         item.TaskbarSortIndex = item.SortIndex;

@@ -110,7 +110,7 @@ namespace PCMonitoring.src.SystemServices
                 string type = parts[2];        // "Used"
                 string root = driveLetter + ":\\";
 
-                DriveInfo di;
+                DriveInfo? di;
 
                 if (!_driveInfoCache.TryGetValue(root, out di))
                 {
@@ -121,6 +121,8 @@ namespace PCMonitoring.src.SystemServices
                     }
                     catch { return null; }
                 }
+
+                if (di == null) return null;
 
                 if (type == "Used")
                 {

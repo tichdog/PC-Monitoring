@@ -43,7 +43,7 @@ namespace PCMonitoring.src.WebServer
         /// </summary>
         public async Task HandleClientAsync(TcpClient client)
         {
-            byte[] buffer = null;
+            byte[]? buffer = null;
             try
             {
                 var stream = client.GetStream();
@@ -233,7 +233,7 @@ namespace PCMonitoring.src.WebServer
                     continue;
                 }
 
-                byte[] buffer = null;
+                byte[]? buffer = null;
                 try
                 {
 
@@ -357,7 +357,7 @@ namespace PCMonitoring.src.WebServer
 
         private async Task ReceiveLoop(TcpClient client)
         {
-            byte[] buffer = null;
+            byte[]? buffer = null;
             try
             {
                 var stream = client.GetStream();

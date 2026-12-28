@@ -18,7 +18,7 @@ namespace PCMonitoring.src.Plugins
     /// </summary>
     public class PluginManager
     {
-        private static PluginManager _instance;
+        private static PluginManager _instance = null!;
         public static PluginManager Instance => _instance ??= new PluginManager();
 
         private readonly List<PluginTemplate> _templates = new();
@@ -28,12 +28,9 @@ namespace PCMonitoring.src.Plugins
         private readonly Dictionary<string, string> _configSnapshots = new();
         private readonly PluginExecutor _executor;
 
-        public event Action OnPluginSchemaChanged;
-
         private PluginManager()
         {
             _executor = new PluginExecutor();
-            _executor.OnSchemaChanged += () => OnPluginSchemaChanged?.Invoke();
         }
 
         public void LoadPlugins(string directoryPath)
@@ -246,11 +243,11 @@ namespace PCMonitoring.src.Plugins
             if (anyChange) settings.Save();
         }
 
-        public void RestartInstance(string instanceId, PluginInstanceConfig configOverride = null)
+        public void RestartInstance(string instanceId, PluginInstanceConfig? configOverride = null)
         {
             StopInstance(instanceId);
 
-            PluginInstanceConfig inst;
+            PluginInstanceConfig? inst;
             if (configOverride != null)
             {
                 inst = configOverride;

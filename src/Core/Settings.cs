@@ -198,7 +198,7 @@ namespace PCMonitoring
         }
 
 
-        private static Settings _instance;
+        private static Settings _instance = null!;
 
 
         public static Settings Load(bool forceReload = false)
@@ -310,8 +310,8 @@ namespace PCMonitoring
 
 
 
-        public string UnitPanel { get; set; } = null;
-        public string UnitTaskbar { get; set; } = null;
+        public string? UnitPanel { get; set; } = null;
+        public string? UnitTaskbar { get; set; } = null;
         public bool VisibleInPanel { get; set; } = true;
         public bool VisibleInTaskbar { get; set; } = false;
 

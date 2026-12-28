@@ -500,15 +500,9 @@ namespace PCMonitoring.src.SystemServices
                     UIUtils.ClearStringPool();
 
 
-                    if (_computer != null)
-                    {
-                        _computer.Accept(new HardwareVisitor(h => { }));
-                        _computer.Close();
-
-
-                        _computer.Hardware.Clear();
-                    }
-
+                    _computer.Accept(new HardwareVisitor(h => { }));
+                    _computer.Close();
+                    _computer.Hardware.Clear();
                     _computer.Open();
                     WarmUpMotherboardSensors();
                     WarmUpBatterySensors();

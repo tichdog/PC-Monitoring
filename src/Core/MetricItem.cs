@@ -16,7 +16,7 @@ namespace PCMonitoring
     public class MetricItem
     {
 
-        public MonitorItemConfig BoundConfig { get; set; }
+        public MonitorItemConfig BoundConfig { get; set; } = null!;
 
         private string _key = "";
 
@@ -75,7 +75,7 @@ namespace PCMonitoring
 
         public float? Value { get; set; } = null;
         public float DisplayValue { get; set; } = 0f;
-        public string TextValue { get; set; } = null;
+        public string TextValue { get; set; } = null!;
 
         // =============================
 

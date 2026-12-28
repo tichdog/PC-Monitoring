@@ -39,7 +39,7 @@ namespace PCMonitoring.src.SystemServices
         private readonly object _lock = new object();
 
 
-        private Settings _cfg;
+        private Settings _cfg = null!;
 
 
 

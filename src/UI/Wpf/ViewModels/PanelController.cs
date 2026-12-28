@@ -29,7 +29,6 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
         private List<Column> _hxColsHorizontal = new();
         private List<Column> _hxColsTaskbar = new();
 
-        private bool _layoutDirty = true;
         private bool _dragging;
         private bool _busy;
         private long _lastDeviceSyncTick;
@@ -75,7 +74,6 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
             // Snapshot style uses raw layout values scaled only by user scale (WPF handles system DPI).
             Style = PanelStyle.FromTheme(rawTheme, _cfg.UIScale);
 
-            _layoutDirty = true;
             if (!retainData)
             {
                 BuildMetrics();
@@ -95,7 +93,6 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
         {
             BuildMetrics();
             BuildHorizontalColumns();
-            _layoutDirty = true;
             RebuildSnapshot();
         }
 
@@ -112,7 +109,6 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
             int logical = Math.Max(minLogical, (int)Math.Round(widthDip / scale));
             if (_cfg.HorizontalMode) _cfg.HorizontalWidth = logical;
             else _cfg.PanelWidth = logical;
-            _layoutDirty = true;
             RebuildSnapshot();
 
             if (!_cfg.HorizontalMode)
@@ -187,7 +183,6 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
                 };
             }
 
-            _layoutDirty = false;
             Updated?.Invoke();
         }
 
@@ -219,7 +214,6 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
                     {
                         BuildMetrics();
                         BuildHorizontalColumns();
-                        _layoutDirty = true;
                         DeviceItemsChanged?.Invoke();
                     }
                 }
@@ -237,7 +231,6 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
                     if (sig != _lastLayoutSignature)
                     {
                         _lastLayoutSignature = sig;
-                        _layoutDirty = true;
                     }
                 }
 
@@ -421,7 +414,7 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
                 string dashKey = cfg.Key.Substring(5);
                 if (dashKey == "IP")
                 {
-                    string cachedIP = HardwareMonitor.Instance?.GetNetworkIP();
+                    string? cachedIP = HardwareMonitor.Instance?.GetNetworkIP();
                     if (!string.IsNullOrEmpty(cachedIP) && cachedIP != "?")
                     {
                         InfoService.Instance.InjectIP(cachedIP);

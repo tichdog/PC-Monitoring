@@ -75,7 +75,6 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
             catch { return new[] { "Microsoft YaHei UI" }; }
         });
 
-        private readonly bool _loading;
         private Theme? _current;
         private string? _selectedTheme;
 

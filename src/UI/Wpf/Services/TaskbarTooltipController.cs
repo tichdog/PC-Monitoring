@@ -25,7 +25,6 @@ namespace PCMonitoring.src.UI.Wpf.Services
         private DispatcherTimer? _pollingTimer;
         private bool _isHovering;
         private bool _canShow;
-        private double _cachedTargetWidth;
 
         public TaskbarTooltipController(Settings cfg, PanelController panel, Func<NativeMethods.RECT> windowRectProvider, Func<double> dpiProvider, Func<bool> isMenuOpen)
         {
@@ -58,7 +57,6 @@ namespace PCMonitoring.src.UI.Wpf.Services
         {
             _isHovering = false;
             _canShow = false;
-            _cachedTargetWidth = 0;
             if (_hoverTimer != null)
             {
                 _hoverTimer.Stop();
@@ -91,7 +89,6 @@ namespace PCMonitoring.src.UI.Wpf.Services
             if (_cfg == null || !_cfg.TaskbarHoverShowAll) return;
             _isHovering = true;
             _canShow = false;
-            _cachedTargetWidth = 0;
             _hoverTimer?.Stop();
             _hoverTimer?.Start();
         }

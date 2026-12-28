@@ -37,7 +37,7 @@ namespace PCMonitoring.src.SystemServices
 
         private readonly PerformanceCounterManager _perfManager;
 
-        public NetworkManager(PerformanceCounterManager perfManager = null)
+        public NetworkManager(PerformanceCounterManager? perfManager = null)
         {
 
             _perfManager = perfManager ?? new PerformanceCounterManager();
@@ -45,7 +45,7 @@ namespace PCMonitoring.src.SystemServices
 
 
             NetworkChange.NetworkAddressChanged += (s, e) => {
-                _staticIPCache = null;
+                _staticIPCache = "";
                 _shouldResetAdapters = true;
             };
         }
@@ -111,7 +111,7 @@ namespace PCMonitoring.src.SystemServices
                 return _staticIPCache;
             }
 
-            string foundIP = null;
+            string? foundIP = null;
 
 
             try
@@ -179,7 +179,7 @@ namespace PCMonitoring.src.SystemServices
             try
             {
                 var props = nic.GetIPProperties();
-                string bestIP = null;
+                string? bestIP = null;
 
                 foreach (var ip in props.UnicastAddresses)
                 {
@@ -204,10 +204,10 @@ namespace PCMonitoring.src.SystemServices
                         }
                     }
                 }
-                return bestIP;
+                return bestIP ?? "";
             }
             catch { }
-            return null;
+            return "";
         }
 
         // ===========================================================

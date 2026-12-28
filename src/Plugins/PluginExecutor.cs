@@ -21,20 +21,18 @@ namespace PCMonitoring.src.Plugins
     /// </summary>
     public class PluginExecutor : IDisposable
     {
-        private HttpClient _http;
+        private HttpClient _http = null!;
         private readonly ConcurrentDictionary<string, Task<string>> _inflightRequests = new();
         private readonly object _httpLock = new object();
 
         // Key = InstanceID_StepID_ParamsHash
         private class CacheItem
         {
-            public string RawResponse { get; set; }
+            public string RawResponse { get; set; } = "";
             public DateTime Timestamp { get; set; }
         }
 
         private readonly ConcurrentDictionary<string, CacheItem> _stepCache = new();
-
-        public event Action OnSchemaChanged;
 
         public PluginExecutor()
         {
@@ -114,7 +112,7 @@ namespace PCMonitoring.src.Plugins
             _stepCache.Clear();
         }
 
-        public void ClearCache(string instanceId = null)
+        public void ClearCache(string? instanceId = null)
         {
             if (string.IsNullOrEmpty(instanceId))
             {
@@ -195,7 +193,7 @@ namespace PCMonitoring.src.Plugins
                         Body = body,
                         Method = tmpl.Execution.Method,
                         Headers = tmpl.Execution.Headers,
-                        ResponseEncoding = null
+                        ResponseEncoding = ""
                     };
 
                     // Direct fetch (no caching logic for legacy root level yet, or use step logic?)
@@ -387,7 +385,7 @@ namespace PCMonitoring.src.Plugins
                 {
                     foreach (var kv in step.Extract)
                     {
-                        if (context.TryGetValue(kv.Key, out string val))
+                        if (context.TryGetValue(kv.Key, out string? val))
                         {
                             if (val == PluginConstants.STATUS_UNKNOWN || val == PluginConstants.STATUS_ERROR)
                             {
@@ -403,7 +401,7 @@ namespace PCMonitoring.src.Plugins
                 if (!hit && step.CacheMinutes != 0)
                 {
                     // [Optimization] Prevent large blobs from polluting cache (limit 500KB)
-                    if (resultRaw != null && resultRaw.Length > 500 * 1024)
+                    if (resultRaw.Length > 500 * 1024)
                     {
                         System.Diagnostics.Debug.WriteLine($"Plugin response too large to cache ({resultRaw.Length} bytes). Key: {cacheKey}");
                     }
@@ -444,14 +442,14 @@ namespace PCMonitoring.src.Plugins
         // Proxy Client Cache: Key = "host:port" or "http://host:port"
         private readonly ConcurrentDictionary<string, HttpClient> _proxyClients = new();
 
-        private HttpClient GetClient(string proxy)
+        private HttpClient GetClient(string? proxy)
         {
             if (string.IsNullOrEmpty(proxy))
             {
                 lock (_httpLock) return _http;
             }
 
-            return _proxyClients.GetOrAdd(proxy.Trim(), p =>
+            return _proxyClients.GetOrAdd(proxy!.Trim(), p =>
             {
                 var handler = new SocketsHttpHandler();
                 handler.Proxy = new System.Net.WebProxy(p);
@@ -503,7 +501,7 @@ namespace PCMonitoring.src.Plugins
             throw new Exception($"Unknown native host: {uri.Host}");
         }
 
-        private async Task<string> FetchRawAsync(string methodStr, string url, string body, Dictionary<string, string> headers, string encoding, System.Threading.CancellationToken token, string proxy = null)
+        private async Task<string> FetchRawAsync(string methodStr, string url, string body, Dictionary<string, string>? headers, string? encoding, System.Threading.CancellationToken token, string? proxy = null)
         {
             HttpMethod method = HttpMethod.Get;
             if (methodStr?.ToUpper() == "POST") method = HttpMethod.Post;
@@ -754,7 +752,7 @@ namespace PCMonitoring.src.Plugins
             System.Diagnostics.Debug.WriteLine($"Plugin exec error ({inst.Id}): {ex.Message}");
         }
 
-        private Dictionary<string, string> ResolveHeaders(Dictionary<string, string> headers, Dictionary<string, string> context)
+        private Dictionary<string, string>? ResolveHeaders(Dictionary<string, string>? headers, Dictionary<string, string> context)
         {
             if (headers == null || headers.Count == 0) return null;
             var resolved = new Dictionary<string, string>();
