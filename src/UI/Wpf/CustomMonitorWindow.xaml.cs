@@ -506,6 +506,7 @@ namespace PCMonitoring
                 if (FindButtonBase(e.OriginalSource as DependencyObject) != null) return;
                 e.Handled = true;
                 try { DragMove(); } catch { }
+                EnsureOnScreen();
                 SaveWindowPosition();
                 return;
             }
@@ -812,6 +813,7 @@ namespace PCMonitoring
             if (e.ChangedButton != MouseButton.Left) return;
             if (FindButtonBase(e.OriginalSource as DependencyObject) != null) return;
             try { DragMove(); } catch { }
+            EnsureOnScreen();
             SaveWindowPosition();
         }
 
