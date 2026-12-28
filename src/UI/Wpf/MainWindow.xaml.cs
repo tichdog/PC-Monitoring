@@ -32,6 +32,7 @@ namespace PCMonitoring
         private readonly DispatcherTimer _autoHideTimer;
         private readonly DispatcherTimer _topMostTimer;
 
+        private bool _allowClose;
         private bool _mouseLeftDown;
         private bool _isResizing;
         private ResizeEdges _resizeEdges = ResizeEdges.None;
@@ -327,9 +328,29 @@ namespace PCMonitoring
             ApplyWindowState();
         }
 
+        public void AllowClose() => _allowClose = true;
+
+        private void CloseButton_Click(object sender, RoutedEventArgs e)
+        {
+            HideMainWindow();
+        }
+
+        protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+        {
+            // Closing the panel window (Alt+F4 / close button) only hides the panel;
+            // the app, tray icon and other monitor windows keep running.
+            if (!_allowClose && _cfg != null)
+            {
+                e.Cancel = true;
+                HideWindow(true);
+            }
+            base.OnClosing(e);
+        }
+
         public void HideWindow(bool saveConfig)
         {
             Hide();
+            CloseButton.Visibility = Visibility.Collapsed;
             if (saveConfig)
             {
                 _cfg.HideMainForm = true;
@@ -525,6 +546,8 @@ namespace PCMonitoring
         private void OnMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             if (_cfg == null) return;
+            // Let the overlay close button receive its click instead of starting drag/resize.
+            if (CloseButton.IsMouseOver) return;
             var pos = e.GetPosition(this);
             var edges = HitTestResizeEdges(pos);
 
@@ -564,6 +587,9 @@ namespace PCMonitoring
         {
             if (_cfg == null) return;
             var pos = e.GetPosition(this);
+            // Reveal the close button when the pointer is in the top-right corner.
+            bool nearCloseCorner = pos.X >= ActualWidth - 34 && pos.Y <= 30;
+            CloseButton.Visibility = nearCloseCorner ? Visibility.Visible : Visibility.Collapsed;
             if (!_mouseLeftDown)
             {
                 Cursor = CursorForEdges(HitTestResizeEdges(pos));
@@ -672,6 +698,7 @@ namespace PCMonitoring
         private void OnMouseLeave(object sender, MouseEventArgs e)
         {
             if (!_isDragging && !_isResizing) Cursor = Cursors.Arrow;
+            CloseButton.Visibility = Visibility.Collapsed;
         }
 
         protected override void OnClosed(EventArgs e)

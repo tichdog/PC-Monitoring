@@ -214,6 +214,14 @@ namespace PCMonitoring.src.UI.Wpf.Services
             }
         }
 
+        public bool IsMainPanelVisible => MainWin.IsVisible && !MainWin.IsAutoHidden;
+
+        public void ToggleMainPanel()
+        {
+            if (IsMainPanelVisible) MainWin.HideMainWindow();
+            else MainWin.ShowMainWindow();
+        }
+
         public void ApplyWindowAttributes()
         {
             MainWin.ApplyWindowState();
@@ -597,6 +605,7 @@ namespace PCMonitoring.src.UI.Wpf.Services
             }
             catch { }
             try { _tray.Dispose(); } catch { }
+            try { MainWin.AllowClose(); } catch { }
             try
             {
                 if (_taskbarWindow != null)

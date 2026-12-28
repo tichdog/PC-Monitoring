@@ -116,6 +116,7 @@
     "__Comment_Page1__": "--- 1. Main Panel ---",
     "MainFormSettings": "메인 패널",
     "HideMainForm": "패널 숨김",
+    "ShowMainForm": "패널 표시",
     "HideItem": "항목 숨기기",
     "HideGroupTitle": "그룹 제목 숨기기",
     "ShowGroupTitle": "그룹 제목 표시",

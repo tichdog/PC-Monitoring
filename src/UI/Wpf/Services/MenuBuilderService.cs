@@ -87,6 +87,14 @@ namespace PCMonitoring.src.UI.Wpf.Services
                 }
             }
 
+            // ----- Show/hide main panel (independent of other monitor windows) -----
+            if (!isTaskbarMode)
+            {
+                bool mainVisible = app.IsMainPanelVisible;
+                Add(Item(LanguageManager.T(mainVisible ? "Menu.HideMainForm" : "Menu.ShowMainForm"), _ => app.ToggleMainPanel()));
+                Sep();
+            }
+
             Add(Item(LanguageManager.T("Menu.CleanMemory"), _ => app.OpenCleanMemory()));
             Sep();
 

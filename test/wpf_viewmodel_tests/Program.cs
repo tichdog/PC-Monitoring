@@ -261,6 +261,8 @@ internal static class Program
             values[lang] = v;
             string allDevices = LanguageManager.T("Menu.ShowAllDevices");
             Check(!string.IsNullOrWhiteSpace(allDevices) && !allDevices.Contains("???"), "Повреждён перевод ShowAllDevices для " + lang);
+            string showPanel = LanguageManager.T("Menu.ShowMainForm");
+            Check(!string.IsNullOrWhiteSpace(showPanel) && !showPanel.StartsWith("Menu."), "Нет перевода Menu.ShowMainForm для " + lang);
             string frameTime = LanguageManager.T("Trend.FrameTime");
             Check(!string.IsNullOrWhiteSpace(frameTime) && !frameTime.StartsWith("Trend."), "Нет перевода Trend.FrameTime для " + lang);
         }

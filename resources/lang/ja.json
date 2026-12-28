@@ -116,6 +116,7 @@
     "__Comment_Page1__": "--- 1. メイン画面 ---",
     "MainFormSettings": "メイン画面",
     "HideMainForm": "画面を隠す",
+    "ShowMainForm": "パネルを表示",
     "HideItem": "項目を非表示",
     "HideGroupTitle": "グループタイトルを非表示",
     "ShowGroupTitle": "グループタイトルを表示",
