@@ -242,7 +242,7 @@
     "WebServerError": "웹 서버를 시작하지 못했습니다: {0}"
   },
   "About": {
-    "Description": "A lightweight desktop hardware monitoring application.\n© 2025 PC-Monitoring Project · Fork tichdog/LiteMonitorRu"
+    "Description": "A lightweight desktop hardware monitoring application.\n© 2025 PC-Monitoring Project · Fork tichdog/PC-Monitoring"
   },
   "Dialog": {
     "FirewallHelpLink": "Can't connect over LAN?",

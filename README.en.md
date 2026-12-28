@@ -5,7 +5,7 @@
 A lightweight and fully customizable **Windows hardware monitor** — track CPU, GPU, memory, disk, and network statistics in real time.
 
 > **Download latest version:**
-> [ GitHub Releases → PC-Monitoring](https://github.com/tichdog/LiteMonitorRu/releases/latest)
+> [ GitHub Releases → PC-Monitoring](https://github.com/tichdog/PC-Monitoring/releases/latest)
 
 PC-Monitoring is a modern **Windows desktop system monitoring tool**.
 It supports horizontal/vertical display, multiple languages, theme switching, transparency, adaptive DPI scaling, and three-level color alerts — in a clean and highly configurable interface.
@@ -49,7 +49,7 @@ It supports horizontal/vertical display, multiple languages, theme switching, tr
 
 ## Installation
 
-1. Download from [GitHub Releases](https://github.com/tichdog/LiteMonitorRu/releases)
+1. Download from [GitHub Releases](https://github.com/tichdog/PC-Monitoring/releases)
 2. Extract and run `PC-Monitoring.exe`
 3. The app automatically loads the correct theme & language
 
@@ -147,7 +147,7 @@ Example:
 
 ### Build
 ```bash
-git clone https://github.com/tichdog/LiteMonitorRu.git PC-Monitoring
+git clone https://github.com/tichdog/PC-Monitoring.git PC-Monitoring
 cd PC-Monitoring
 dotnet build -c Release
 ```
@@ -175,7 +175,7 @@ Released under the **MIT License** (free for personal & commercial use).
 
 ## Contact
 **Fork author:** tichdog
-**GitHub:** https://github.com/tichdog/LiteMonitorRu
+**GitHub:** https://github.com/tichdog/PC-Monitoring
 
 ---
 

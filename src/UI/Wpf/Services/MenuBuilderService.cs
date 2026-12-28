@@ -323,7 +323,7 @@ namespace LiteMonitor.src.UI.Wpf.Services
             shutdownRoot.Items.Add(Item(LanguageManager.T("Menu.CancelShutdown"), _ => SystemActions.ScheduleShutdown(0)));
             moreRoot.Items.Add(shutdownRoot);
             moreRoot.Items.Add(new Separator());
-            moreRoot.Items.Add(Item(LanguageManager.T("Menu.Feedback"), _ => SystemActions.OpenUrl("https://github.com/tichdog/LiteMonitorRu/issues")));
+            moreRoot.Items.Add(Item(LanguageManager.T("Menu.Feedback"), _ => SystemActions.OpenUrl("https://github.com/tichdog/PC-Monitoring/issues")));
             moreRoot.Items.Add(Item(LanguageManager.T("Menu.About"), _ => app.OpenAbout()));
             moreRoot.Items.Add(new Separator());
             moreRoot.Items.Add(Item(LanguageManager.T("Menu.RestartApp"), _ => SystemActions.RestartApplication()));

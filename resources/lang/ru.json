@@ -242,7 +242,7 @@
     "WebServerError": "Не удалось запустить веб-сервер: {0}"
   },
   "About": {
-    "Description": "Лёгкая программа для мониторинга оборудования на рабочем столе.\n© 2025 PC-Monitoring Project · Форк tichdog/LiteMonitorRu"
+    "Description": "Лёгкая программа для мониторинга оборудования на рабочем столе.\n© 2025 PC-Monitoring Project · Форк tichdog/PC-Monitoring"
   },
   "Dialog": {
     "FirewallHelpLink": "Не подключается по локальной сети?",

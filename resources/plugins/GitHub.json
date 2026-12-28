@@ -11,7 +11,7 @@
       "key": "repo_path",
       "label": "Путь к репозиторию",
       "type": "text",
-      "default": "tichdog/LiteMonitorRu",
+      "default": "tichdog/PC-Monitoring",
       "placeholder": "owner/repo",
       "scope": "target"
     },

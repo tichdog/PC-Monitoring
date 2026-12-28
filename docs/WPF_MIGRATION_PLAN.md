@@ -14,7 +14,7 @@
 | Трей/уведомления | `MainFormBizHelper` (`NotifyIcon`) | меню трея, balloon, двойной клик |
 | Язык/темы | `LanguageManager`, `ThemeManager`, `ThemeFileService`, `SettingsHelper` | JSON-темы v3, 9 языков, горячее переключение |
 | Веб | `src/System/WebServer/*` | `/api/snapshot`, WebSocket, встраивание иконки через `System.Drawing` |
-| Драйверы | `src/System/HardwareServices/DriverInstaller.cs` | ссылки только на `tichdog/LiteMonitorRu`, WinForms MessageBox/DownloadDialog |
+| Драйверы | `src/System/HardwareServices/DriverInstaller.cs` | ссылки только на `tichdog/PC-Monitoring`, WinForms MessageBox/DownloadDialog |
 
 ## 2. Риски
 

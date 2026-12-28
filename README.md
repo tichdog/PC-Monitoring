@@ -6,7 +6,7 @@
 
 Поддерживает горизонтальный/вертикальный режим, отображение на панели задач и в веб-интерфейсе, смену тем, несколько языков, настройку прозрачности, трёхуровневые цветовые оповещения и многое другое. Интерфейс лаконичный и при этом легко настраивается.
 
-> **Скачать последнюю версию:** [ GitHub Releases → PC-Monitoring](https://github.com/tichdog/LiteMonitorRu/releases/latest)
+> **Скачать последнюю версию:** [ GitHub Releases → PC-Monitoring](https://github.com/tichdog/PC-Monitoring/releases/latest)
 
 > Уже поддерживаются функции [очистки памяти] и [пользовательских плагинов]. Подробности: [Руководство по разработке плагинов (без программирования)](./resources/plugins/PLUGIN_DEV_GUIDE.md)
 
@@ -26,7 +26,7 @@
 | **Система плагинов (Plugin)** | Погода, акции, криптовалюты, задержка прокси, курсы валют и другое; поддерживаются пользовательские плагины для расширения возможностей мониторинга. |
 | **Аппаратные датчики (Sensors)** | В панели сведений о железе доступны для просмотра и мониторинга все датчики оборудования системы. |
 
-> PC-Monitoring постоянно развивается. Если вам не хватает показателя или функции — оставьте предложение в [GitHub Issues](https://github.com/tichdog/LiteMonitorRu/issues)!
+> PC-Monitoring постоянно развивается. Если вам не хватает показателя или функции — оставьте предложение в [GitHub Issues](https://github.com/tichdog/PC-Monitoring/issues)!
 
 ---
 
@@ -55,7 +55,7 @@
 
 ## Установка и использование
 
-1. Перейдите на [страницу Releases](https://github.com/tichdog/LiteMonitorRu/releases) и скачайте архив последней версии.
+1. Перейдите на [страницу Releases](https://github.com/tichdog/PC-Monitoring/releases) и скачайте архив последней версии.
 2. Распакуйте архив и запустите `PC-Monitoring.exe`.
 3. Программа автоматически загрузит файл языка, соответствующий языку системы.
 
@@ -138,7 +138,7 @@
 
 ### Команды сборки
 ```bash
-git clone https://github.com/tichdog/LiteMonitorRu.git PC-Monitoring
+git clone https://github.com/tichdog/PC-Monitoring.git PC-Monitoring
 cd PC-Monitoring
 dotnet build -c Release
 ```
@@ -166,4 +166,4 @@ dotnet run --project test/wpf_viewmodel_tests/WpfViewModelTests.csproj -c Releas
 
 ## Контакты
 **Автор форка:** tichdog
-**Репозиторий:** [https://github.com/tichdog/LiteMonitorRu](https://github.com/tichdog/LiteMonitorRu)
+**Репозиторий:** [https://github.com/tichdog/PC-Monitoring](https://github.com/tichdog/PC-Monitoring)

@@ -245,7 +245,7 @@
     "WebServerError": "无法启动 Web 服务器：{0}"
   },
   "About": {
-    "Description": "A lightweight desktop hardware monitoring application.\n© 2025 PC-Monitoring Project · Fork tichdog/LiteMonitorRu"
+    "Description": "A lightweight desktop hardware monitoring application.\n© 2025 PC-Monitoring Project · Fork tichdog/PC-Monitoring"
   },
   "Dialog": {
     "FirewallHelpLink": "Can't connect over LAN?",

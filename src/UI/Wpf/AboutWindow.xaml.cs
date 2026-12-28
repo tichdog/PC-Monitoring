@@ -30,8 +30,8 @@ namespace LiteMonitor
             try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { }
         }
 
-        private void Website_Click(object sender, RoutedEventArgs e) => OpenUrl("https://github.com/tichdog/LiteMonitorRu");
-        private void Issues_Click(object sender, RoutedEventArgs e) => OpenUrl("https://github.com/tichdog/LiteMonitorRu/issues");
+        private void Website_Click(object sender, RoutedEventArgs e) => OpenUrl("https://github.com/tichdog/PC-Monitoring");
+        private void Issues_Click(object sender, RoutedEventArgs e) => OpenUrl("https://github.com/tichdog/PC-Monitoring/issues");
         private void Ok_Click(object sender, RoutedEventArgs e) { DialogResult = true; Close(); }
     }
 }

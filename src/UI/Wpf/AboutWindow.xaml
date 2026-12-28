@@ -45,9 +45,9 @@
                             CornerRadius="{DynamicResource SkinInputCornerRadius}"
                             Padding="12,10" Margin="0,14,0,0">
                         <StackPanel>
-                            <Button Content="GitHub: github.com/tichdog/LiteMonitorRu" Style="{StaticResource LinkButton}"
+                            <Button Content="GitHub: github.com/tichdog/PC-Monitoring" Style="{StaticResource LinkButton}"
                                     HorizontalAlignment="Left" Click="Website_Click" />
-                            <Button Content="Issues: github.com/tichdog/LiteMonitorRu/issues" Style="{StaticResource LinkButton}"
+                            <Button Content="Issues: github.com/tichdog/PC-Monitoring/issues" Style="{StaticResource LinkButton}"
                                     HorizontalAlignment="Left" Margin="0,8,0,0" Click="Issues_Click" />
                         </StackPanel>
                     </Border>

@@ -314,7 +314,7 @@ internal static class Program
         _ = new TrafficHistoryWindow(cfg);
         _ = new HardwareTrendWindow(cfg);
         _ = new SpeedTestWindow();
-        var ctx = new DownloadContext { Title = "Test", Description = "https://github.com/tichdog/LiteMonitorRu", Urls = new[] { "https://example.invalid/file" }, SavePath = Path.Combine(Path.GetTempPath(), "lm_test.bin"), VersionLabel = "v1" };
+        var ctx = new DownloadContext { Title = "Test", Description = "https://github.com/tichdog/PC-Monitoring", Urls = new[] { "https://example.invalid/file" }, SavePath = Path.Combine(Path.GetTempPath(), "lm_test.bin"), VersionLabel = "v1" };
         _ = new DownloadWindow(ctx, cfg);
         _ = new MainWindow();
         _ = new TooltipWindow();

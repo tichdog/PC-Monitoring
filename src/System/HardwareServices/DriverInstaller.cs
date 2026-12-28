@@ -28,13 +28,13 @@ namespace LiteMonitor.src.SystemServices
         // Загрузка компонента с репозитория форка
         private readonly string[] _driverPackageUrls = new[]
         {
-            "https://raw.githubusercontent.com/tichdog/LiteMonitorRu/master/resources/assets/driver.zip"
+            "https://raw.githubusercontent.com/tichdog/PC-Monitoring/master/resources/assets/driver.zip"
         };
 
         // Загрузка компонента PresentMon (FPS) с репозитория форка
         private readonly string[] _presentMonUrls = new[]
         {
-            "https://raw.githubusercontent.com/tichdog/LiteMonitorRu/master/resources/assets/PC-MonitoringFPS.exe"
+            "https://raw.githubusercontent.com/tichdog/PC-Monitoring/master/resources/assets/PC-MonitoringFPS.exe"
         };
 
 
