@@ -236,7 +236,9 @@ namespace PCMonitoring.src.SystemServices
 
             if (_calculatedProcessFps.TryGetValue(_currentFocusPid, out float val))
             {
-                return (float)Math.Round(val);
+                // Keep fractional FPS in history so the frame-time graph (1000 / FPS)
+                // is accurate; UI formatting still rounds FPS to whole numbers.
+                return val;
             }
 
             return 0f;

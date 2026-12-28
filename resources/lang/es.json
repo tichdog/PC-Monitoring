@@ -365,7 +365,9 @@
     "Samples": "Samples",
     "NoData": "No data",
     "NoEnabled": "No enabled metrics in this category",
-    "CsvHeader": "Time,Key,Name,Average,Max,Min,Unit,Samples"
+    "CsvHeader": "Time,Key,Name,Average,Max,Min,Unit,Samples",
+    "FrameTime": "Tiempo de fotograma",
+    "FrameTimeNoEnabled": "Activa FPS en los ajustes de indicadores para registrar el tiempo de fotograma"
   },
   "ThemeEditor": {
     "Title": "PC-Monitoring Theme Editor",

@@ -34,6 +34,8 @@ namespace PCMonitoring.src.Core
         public static readonly string[] FrequencyKeys = { "CPU.Clock", "GPU.Clock" };
         public static readonly string[] PowerKeys = { "CPU.Power", "GPU.Power", "BAT.Power" };
         public static readonly string[] FpsKeys = { "FPS" };
+        public const string FrameTimeKey = "FRAMETIME";
+        public static readonly string[] FrameTimeKeys = { FrameTimeKey };
 
         private static readonly string _filePath = Path.Combine(AppContext.BaseDirectory, "HardwareHistory.json");
         private static readonly string _backupPath = Path.Combine(AppContext.BaseDirectory, "HardwareHistory.json.bak");

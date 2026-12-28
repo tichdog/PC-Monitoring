@@ -10,7 +10,7 @@ using MediaColor = System.Windows.Media.Color;
 
 namespace PCMonitoring.src.UI.Wpf.ViewModels
 {
-    public enum TrendCategory { Temperature, Load, Power, Frequency, Fps }
+    public enum TrendCategory { Temperature, Load, Power, Frequency, Fps, FrameTime }
     public enum TrendRange { Hour1, Day1, Day7 }
 
     public sealed class TrendChoice
@@ -105,7 +105,8 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
                 new TrendChoice { Category = TrendCategory.Load, Label = LanguageManager.T("Trend.Load") },
                 new TrendChoice { Category = TrendCategory.Power, Label = LanguageManager.T("Trend.Power") },
                 new TrendChoice { Category = TrendCategory.Frequency, Label = LanguageManager.T("Trend.Frequency") },
-                new TrendChoice { Category = TrendCategory.Fps, Label = "FPS" }
+                new TrendChoice { Category = TrendCategory.Fps, Label = "FPS" },
+                new TrendChoice { Category = TrendCategory.FrameTime, Label = LanguageManager.T("Trend.FrameTime") }
             };
             Ranges = new[]
             {
@@ -140,7 +141,9 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
             Threshold = _selectedCategory.Category == TrendCategory.Temperature ? _cfg.AlertTempThreshold : null;
             EmptyText = HasEnabledMetricInCurrentCategory()
                 ? LanguageManager.T("Trend.NoData")
-                : LanguageManager.T("Trend.NoEnabled");
+                : _selectedCategory.Category == TrendCategory.FrameTime
+                    ? LanguageManager.T("Trend.FrameTimeNoEnabled")
+                    : LanguageManager.T("Trend.NoEnabled");
 
             Summary.Clear();
             if (series.Count == 0)
@@ -193,6 +196,9 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
 
         private TrendChartSeries BuildSeries(List<HardwareHistoryPoint> raw, string key, int bucketMinutes, int index)
         {
+            if (key.Equals(HardwareHistoryLogger.FrameTimeKey, StringComparison.OrdinalIgnoreCase))
+                return BuildFrameTimeSeries(raw, bucketMinutes, index);
+
             var points = raw
                 .Where(p => p.Values.ContainsKey(key))
                 .Select(p => new { p.Time, Value = p.Values[key] })
@@ -230,13 +236,66 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
             TrendCategory.Power => HardwareHistoryLogger.PowerKeys,
             TrendCategory.Frequency => HardwareHistoryLogger.FrequencyKeys,
             TrendCategory.Fps => HardwareHistoryLogger.FpsKeys,
+            TrendCategory.FrameTime => HardwareHistoryLogger.FrameTimeKeys,
             _ => HardwareHistoryLogger.TemperatureKeys
         };
 
         private bool HasEnabledMetricInCurrentCategory()
         {
-            var keys = new HashSet<string>(GetCurrentKeys(), StringComparer.OrdinalIgnoreCase);
-            return _cfg.MonitorItems.Any(item => keys.Contains(item.Key) && (item.VisibleInPanel || item.VisibleInTaskbar));
+            // Frame time is derived from the FPS history, so it needs the FPS metric enabled.
+            var keys = _selectedCategory.Category == TrendCategory.FrameTime
+                ? HardwareHistoryLogger.FpsKeys
+                : GetCurrentKeys();
+            var set = new HashSet<string>(keys, StringComparer.OrdinalIgnoreCase);
+            return _cfg.MonitorItems.Any(item => set.Contains(item.Key) && (item.VisibleInPanel || item.VisibleInTaskbar));
+        }
+
+        private TrendChartSeries BuildFrameTimeSeries(List<HardwareHistoryPoint> raw, int bucketMinutes, int index)
+        {
+            var points = raw
+                .Where(p => p.Values.TryGetValue("FPS", out var v) && v.Avg > 0.01f)
+                .GroupBy(p => FloorBucket(p.Time, bucketMinutes))
+                .Select(g =>
+                {
+                    double sum = 0;
+                    int count = 0;
+                    float maxFrame = 0f;
+                    float minFrame = float.MaxValue;
+                    foreach (var p in g)
+                    {
+                        if (!p.Values.TryGetValue("FPS", out var fps) || fps.Avg <= 0.01f) continue;
+                        int samples = Math.Max(1, fps.Count);
+                        float avgFrame = 1000f / fps.Avg;
+                        float slowestFrame = fps.Min > 0.01f ? 1000f / fps.Min : avgFrame;
+                        float fastestFrame = fps.Max > 0.01f ? 1000f / fps.Max : avgFrame;
+                        sum += avgFrame * samples;
+                        count += samples;
+                        if (slowestFrame > maxFrame) maxFrame = slowestFrame;
+                        if (fastestFrame < minFrame) minFrame = fastestFrame;
+                    }
+                    if (count == 0) return null;
+                    return new TrendChartPoint
+                    {
+                        Time = g.Key,
+                        Avg = (float)(sum / count),
+                        Max = maxFrame,
+                        Min = minFrame,
+                        Count = count
+                    };
+                })
+                .Where(p => p != null)
+                .Select(p => p!)
+                .OrderBy(p => p.Time)
+                .ToList();
+
+            return new TrendChartSeries
+            {
+                Key = HardwareHistoryLogger.FrameTimeKey,
+                Label = GetMetricLabel(HardwareHistoryLogger.FrameTimeKey),
+                Unit = "ms",
+                Color = SeriesColors[index % SeriesColors.Length],
+                Points = points
+            };
         }
 
         private string GetCategoryTitle() => _selectedCategory.Category switch
@@ -246,6 +305,7 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
             TrendCategory.Power => LanguageManager.T("Trend.Power"),
             TrendCategory.Frequency => LanguageManager.T("Trend.Frequency"),
             TrendCategory.Fps => "FPS",
+            TrendCategory.FrameTime => LanguageManager.T("Trend.FrameTime") + ", ms",
             _ => LanguageManager.T("Menu.MonitorHistory")
         };
 
@@ -267,6 +327,8 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
 
         private string GetMetricLabel(string key)
         {
+            if (key.Equals(HardwareHistoryLogger.FrameTimeKey, StringComparison.OrdinalIgnoreCase))
+                return LanguageManager.T("Trend.FrameTime");
             var item = _cfg.MonitorItems.FirstOrDefault(x => x.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
             string label = item != null ? MetricLabelResolver.ResolveLabel(item) : "";
             if (string.IsNullOrWhiteSpace(label)) label = LanguageManager.T("Items." + key);
@@ -275,6 +337,8 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
 
         private static string GetUnit(string key)
         {
+            if (key.Equals(HardwareHistoryLogger.FrameTimeKey, StringComparison.OrdinalIgnoreCase))
+                return "ms";
             var type = MetricUtils.GetType(key);
             return type switch
             {
@@ -300,7 +364,9 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
         private static string FormatMetric(float value, string unit)
         {
             string text = unit == "GHz" ? value.ToString("0.0") : (value >= 100 ? value.ToString("0") : value.ToString("0.#"));
-            return unit == "FPS" ? $"{text} FPS" : text + unit;
+            if (unit == "FPS") return $"{text} FPS";
+            if (unit == "ms") return $"{text} ms";
+            return text + unit;
         }
 
         public string BuildCsv()

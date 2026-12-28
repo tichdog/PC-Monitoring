@@ -365,7 +365,9 @@
     "Samples": "Samples",
     "NoData": "No data",
     "NoEnabled": "No enabled metrics in this category",
-    "CsvHeader": "Time,Key,Name,Average,Max,Min,Unit,Samples"
+    "CsvHeader": "Time,Key,Name,Average,Max,Min,Unit,Samples",
+    "FrameTime": "Frame time",
+    "FrameTimeNoEnabled": "Enable FPS in metric settings to record frame time"
   },
   "ThemeEditor": {
     "Title": "PC-Monitoring Themes & Skins",

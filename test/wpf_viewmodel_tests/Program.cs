@@ -259,6 +259,8 @@ internal static class Program
             values[lang] = v;
             string allDevices = LanguageManager.T("Menu.ShowAllDevices");
             Check(!string.IsNullOrWhiteSpace(allDevices) && !allDevices.Contains("???"), "Повреждён перевод ShowAllDevices для " + lang);
+            string frameTime = LanguageManager.T("Trend.FrameTime");
+            Check(!string.IsNullOrWhiteSpace(frameTime) && !frameTime.StartsWith("Trend."), "Нет перевода Trend.FrameTime для " + lang);
         }
         Check(values["ru"] != values["en"], "Русский и английский переводы не должны совпадать");
         Check(values["zh"] != values["ru"] && values["zh-tw"] != values["ru"], "Китайские переводы должны загружаться");
