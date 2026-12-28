@@ -72,17 +72,10 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
             // Snapshot style uses raw layout values scaled only by user scale (WPF handles system DPI).
             Style = PanelStyle.FromTheme(rawTheme, _cfg.UIScale);
 
-            // Legacy WinForms taskbar (until stage 4) still expects theme values scaled by DPI*userScale.
-            double dpiScale = DpiScaleProvider?.Invoke() ?? 1.0;
-            if (dpiScale <= 0) dpiScale = 1.0;
-            rawTheme.Scale((float)dpiScale, (float)_cfg.UIScale);
-
             if (oldTheme != null && !ReferenceEquals(oldTheme, rawTheme))
             {
                 try { oldTheme.DisposeFonts(); } catch { }
             }
-
-            TaskbarRenderer.ReloadStyle(_cfg);
 
             _layoutDirty = true;
             if (!retainData)
@@ -497,33 +490,6 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
                 }
             }
 
-            return null;
-        }
-
-        /// <summary>
-        /// Hit test against legacy WinForms taskbar columns (stage 3 transition; removed in stage 4).
-        /// </summary>
-        public PanelHit? HitTestLegacyTaskbarColumns(System.Drawing.Point point)
-        {
-            foreach (var col in _hxColsTaskbar)
-            {
-                PanelHit? TryItem(MetricItem? item, System.Drawing.Rectangle rc)
-                {
-                    if (item == null || rc.IsEmpty || !rc.Contains(point)) return null;
-                    var config = item.BoundConfig;
-                    return new PanelHit
-                    {
-                        Kind = PanelHitKind.Item,
-                        Config = config,
-                        Label = !string.IsNullOrEmpty(item.Label) ? item.Label : item.Key,
-                        GroupKey = config?.UIGroup ?? "",
-                        GroupLabel = config != null ? GetGroupDisplayName(config.UIGroup) : "",
-                        TaskbarMode = true
-                    };
-                }
-                var hit = TryItem(col.Top, col.BoundsTop) ?? TryItem(col.Bottom, col.BoundsBottom);
-                if (hit != null) return hit;
-            }
             return null;
         }
 

@@ -40,7 +40,7 @@ namespace LiteMonitor.src.UI.Wpf.Services
 
         private readonly TrayIconService _tray;
         private readonly LiteWebServer _web;
-        private TaskbarForm? _taskbarForm;
+        private TaskbarWindow? _taskbarWindow;
         private ContextMenu? _openMenu;
         private readonly Dictionary<string, DateTime> _overheatStartTimes = new();
         private CancellationTokenSource? _displayChangeCts;
@@ -53,7 +53,6 @@ namespace LiteMonitor.src.UI.Wpf.Services
             Panel = new PanelController(cfg);
             MainWin = new MainWindow();
             MainWin.Attach(cfg, Panel, this);
-            Panel.DpiScaleProvider = () => MainWin.DpiScale;
 
             _tray = new TrayIconService();
             _tray.RightClick += () => ShowContextMenu(null, isTaskbar: false);
@@ -275,42 +274,37 @@ namespace LiteMonitor.src.UI.Wpf.Services
 
         public void ReloadTaskbar()
         {
-            if (_taskbarForm != null && !_taskbarForm.IsDisposed)
-            {
-                _taskbarForm.ReloadLayout();
-            }
+            _taskbarWindow?.ReloadLayout();
         }
 
         public void ToggleTaskbar(bool show)
         {
             if (show)
             {
-                if (_taskbarForm != null && !_taskbarForm.IsDisposed)
+                if (_taskbarWindow != null)
                 {
-                    if (_taskbarForm.TargetDevice != Cfg.TaskbarMonitorDevice)
+                    if (_taskbarWindow.TargetDevice != Cfg.TaskbarMonitorDevice)
                     {
-                        _taskbarForm.Close();
-                        _taskbarForm.Dispose();
-                        _taskbarForm = null;
+                        _taskbarWindow.Close();
+                        _taskbarWindow = null;
                     }
                 }
 
-                if (_taskbarForm == null || _taskbarForm.IsDisposed)
+                if (_taskbarWindow == null)
                 {
-                    _taskbarForm = new TaskbarForm(Cfg, Panel, this);
-                    _taskbarForm.Show();
+                    _taskbarWindow = new TaskbarWindow(Cfg, Panel, this);
+                    _taskbarWindow.Show();
                 }
-                else if (!_taskbarForm.Visible)
+                else if (!_taskbarWindow.IsVisible)
                 {
-                    _taskbarForm.Show();
-                    _taskbarForm.ReloadLayout();
+                    _taskbarWindow.Show();
+                    _taskbarWindow.ReloadLayout();
                 }
             }
-            else if (_taskbarForm != null)
+            else if (_taskbarWindow != null)
             {
-                _taskbarForm.Close();
-                _taskbarForm.Dispose();
-                _taskbarForm = null;
+                _taskbarWindow.Close();
+                _taskbarWindow = null;
             }
         }
 
@@ -562,10 +556,10 @@ namespace LiteMonitor.src.UI.Wpf.Services
             try { _tray.Dispose(); } catch { }
             try
             {
-                if (_taskbarForm != null && !_taskbarForm.IsDisposed)
+                if (_taskbarWindow != null)
                 {
-                    _taskbarForm.Close();
-                    _taskbarForm.Dispose();
+                    _taskbarWindow.Close();
+                    _taskbarWindow = null;
                 }
             }
             catch { }

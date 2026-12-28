@@ -494,14 +494,15 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
             PanelStyle style,
             double taskbarWidth,
             double fontSizePt,
-            double gapUnit)
+            double innerSpacing,
+            double vOff)
         {
             double s = style.Scale <= 0 ? 1 : style.Scale;
             int w = (int)Math.Round(taskbarWidth);
             if (w < 20) w = 60;
             int itemHeight = (int)(fontSizePt * 1.5f * s * 96.0 / 72.0 + 6 * s);
             if (itemHeight < 20 * s) itemHeight = (int)(20 * s);
-            int margin = (int)(Math.Max(0, gapUnit) / 2.0);
+            int margin = (int)(Math.Max(0, innerSpacing * s) / 2.0);
             int contentWidth = w - margin * 2;
             int y = 0;
             var placed = new List<PlacedColumn>(cols.Count);
@@ -524,7 +525,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
                 {
                     bounds = topRect;
                 }
-                y += (int)(gapUnit * s);
+                y += (int)Math.Round(vOff * s);
                 placed.Add(new PlacedColumn
                 {
                     Top = col.Top,
