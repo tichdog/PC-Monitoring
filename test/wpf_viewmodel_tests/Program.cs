@@ -358,7 +358,7 @@ internal static class Program
             Check(!string.IsNullOrWhiteSpace(title) && !title.StartsWith("CustomMonitor."), "Нет перевода CustomMonitor.Title для " + lang);
             string menu = LanguageManager.T("Menu.CustomMonitor");
             Check(!string.IsNullOrWhiteSpace(menu) && !menu.StartsWith("Menu."), "Нет перевода Menu.CustomMonitor для " + lang);
-            foreach (string key in new[] { "Configure", "PaletteTitle", "MoveTopLeft", "StyleTile", "SaveError", "CategoryPlugins", "CategoryElements", "FontTitle", "FontValue", "WindowSize", "SizeVertical", "CropToContent", "ShowHeader", "ShowBorder", "ShowBorderTip", "ShowWindowBackground" })
+            foreach (string key in new[] { "Configure", "PaletteTitle", "MoveTopLeft", "StyleTile", "SaveError", "CategoryPlugins", "CategoryElements", "FontTitle", "FontValue", "WindowSize", "SizeVertical", "CropToContent", "ShowHeader", "ShowBorder", "ShowBorderTip", "ShowWindowBackground", "ShowBackground", "ShowBackgroundTip" })
             {
                 string v = LanguageManager.T("CustomMonitor." + key);
                 Check(!string.IsNullOrWhiteSpace(v) && !v.StartsWith("CustomMonitor."), $"Нет перевода CustomMonitor.{key} для {lang}");
@@ -408,11 +408,13 @@ internal static class Program
             {
                 Widgets = new List<CustomWidgetConfig>
                 {
-                    new() { Kind = CustomWidgetKinds.Metric, MetricKey = "CPU.Load", ShowBorder = false }
+                    new() { Kind = CustomWidgetKinds.Metric, MetricKey = "CPU.Load", ShowBorder = false, ShowBackground = false }
                 }
             }));
-        Check(noBorder.Widgets.Count == 1 && !noBorder.Widgets[0].ShowBorder,
-            "Отключённая рамка элемента сохраняется в JSON");
+        Check(noBorder.Widgets.Count == 1 && !noBorder.Widgets[0].ShowBorder && !noBorder.Widgets[0].ShowBackground,
+            "Отключённые рамка и фон элемента сохраняются в JSON");
+        Check(CustomMonitorLayoutStore.Deserialize("{\"Widgets\":[{\"Kind\":\"metric\",\"MetricKey\":\"CPU.Load\"}]}")
+            .Widgets[0].ShowBackground, "Фон элемента включён по умолчанию");
 
         var dirty = new CustomMonitorLayout
         {
@@ -568,6 +570,9 @@ internal static class Program
         Check(added.ShowBorder && added.CanToggleBorder, "Рамка карточки включена по умолчанию");
         added.ShowBorder = false;
         Check(!added.Config.ShowBorder && !added.ShowBorder, "Рамку карточки можно отключить");
+        Check(added.ShowBackground && added.CanToggleBackground, "Фон карточки включён по умолчанию");
+        added.ShowBackground = false;
+        Check(!added.Config.ShowBackground && !added.ShowBackground, "Фон карточки можно отключить");
         vm.TitleFontSize = 16;
         vm.ValueFontSize = 40;
         Check(vm.TitleFontSize == 16 && vm.ValueFontSize == 40 && vm.Layout.TitleFontSize == 16 && vm.Layout.ValueFontSize == 40,
@@ -606,14 +611,15 @@ internal static class Program
 
         var dup = vm.DuplicateWidget(added);
         Check(dup != null && vm.Widgets.Count == 10 && dup.Config.Id != added.Config.Id, "Дублирование виджета");
-        Check(dup != null && !dup.ShowBorder, "Дубликат сохраняет настройку рамки");
+        Check(dup != null && !dup.ShowBorder && !dup.ShowBackground, "Дубликат сохраняет настройки рамки и фона");
         vm.RemoveWidget(dup);
         Check(vm.Widgets.Count == 9 && !vm.Layout.Widgets.Any(w => w.Id == dup!.Config.Id), "Удаление виджета");
 
         var clock = elements.Items.First(i => i.Kind == CustomWidgetKinds.Clock);
         var clockVm = vm.AddWidget(clock);
         Check(clockVm != null && clockVm.IsClock && clockVm.UsesBigLayout, "Виджет часов добавлен");
-        Check(clockVm != null && clockVm.CanToggleBorder && clockVm.ShowBorder, "У часов есть настраиваемая рамка");
+        Check(clockVm != null && clockVm.CanToggleBorder && clockVm.CanToggleBackground && clockVm.ShowBorder && clockVm.ShowBackground,
+            "У часов есть настраиваемые рамка и фон");
         Check(clockVm != null && Math.Abs(clockVm.ValueFontSize - 50) < 0.01, "Часы масштабируют базовый размер значения");
         vm.UpdateSpecialWidgets();
         Check(clockVm != null && !string.IsNullOrEmpty(clockVm.ValueText) && clockVm.ValueText.Contains(':'), "Часы показывают время");
@@ -628,7 +634,7 @@ internal static class Program
             "Текстовая метка получает заголовок по умолчанию");
         Check(labelVm != null && Math.Abs(labelVm.LabelFontSize - 22.4) < 0.01 && labelVm.TitleFontSize == 16,
             "Текстовая метка использует размер шрифта названий");
-        Check(labelVm != null && !labelVm.CanToggleBorder, "У текстовой метки нет рамки карточки");
+        Check(labelVm != null && !labelVm.CanToggleBorder && !labelVm.CanToggleBackground, "У текстовой метки нет рамки и фона карточки");
         labelVm!.Title = "Заголовок секции";
         Check(labelVm.DisplayTitle == "Заголовок секции", "Текст метки редактируется");
 

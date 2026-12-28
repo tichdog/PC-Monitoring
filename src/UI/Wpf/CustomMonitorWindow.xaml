@@ -329,6 +329,9 @@
                                     <CheckBox Content="{Binding UiShowBorder}" IsChecked="{Binding SelectedWidget.ShowBorder}"
                                               Visibility="{Binding SelectedWidget.CanToggleBorder, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
                                               ToolTip="{Binding UiShowBorderTip}" Margin="0,0,10,4"/>
+                                    <CheckBox Content="{Binding UiShowBackground}" IsChecked="{Binding SelectedWidget.ShowBackground}"
+                                              Visibility="{Binding SelectedWidget.CanToggleBackground, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
+                                              ToolTip="{Binding UiShowBackgroundTip}" Margin="0,0,10,4"/>
                                 </WrapPanel>
                             </StackPanel>
                         </Border>

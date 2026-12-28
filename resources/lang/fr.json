@@ -558,6 +558,8 @@
     "ShowHeader": "En-tête de la fenêtre",
     "ShowBorder": "Bordure",
     "ShowBorderTip": "Afficher la bordure de la carte",
-    "ShowWindowBackground": "Fond de la fenêtre"
+    "ShowWindowBackground": "Fond de la fenêtre",
+    "ShowBackground": "Fond",
+    "ShowBackgroundTip": "Afficher le fond de la carte"
   }
 }

@@ -558,6 +558,8 @@
     "ShowHeader": "Window header",
     "ShowBorder": "Border",
     "ShowBorderTip": "Show card border",
-    "ShowWindowBackground": "Window background"
+    "ShowWindowBackground": "Window background",
+    "ShowBackground": "Background",
+    "ShowBackgroundTip": "Show card background"
   }
 }

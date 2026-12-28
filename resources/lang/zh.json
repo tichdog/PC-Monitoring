@@ -561,6 +561,8 @@
     "ShowHeader": "窗口标题栏",
     "ShowBorder": "边框",
     "ShowBorderTip": "显示卡片边框",
-    "ShowWindowBackground": "窗口背景"
+    "ShowWindowBackground": "窗口背景",
+    "ShowBackground": "背景",
+    "ShowBackgroundTip": "显示卡片背景"
   }
 }

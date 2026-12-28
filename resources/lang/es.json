@@ -558,6 +558,8 @@
     "ShowHeader": "Encabezado de ventana",
     "ShowBorder": "Borde",
     "ShowBorderTip": "Mostrar borde de la tarjeta",
-    "ShowWindowBackground": "Fondo de ventana"
+    "ShowWindowBackground": "Fondo de ventana",
+    "ShowBackground": "Fondo",
+    "ShowBackgroundTip": "Mostrar fondo de la tarjeta"
   }
 }

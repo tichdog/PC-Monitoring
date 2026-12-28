@@ -558,6 +558,8 @@
     "ShowHeader": "Заголовок окна",
     "ShowBorder": "Рамка",
     "ShowBorderTip": "Показывать рамку карточки",
-    "ShowWindowBackground": "Фон окна"
+    "ShowWindowBackground": "Фон окна",
+    "ShowBackground": "Фон",
+    "ShowBackgroundTip": "Показывать фон карточки"
   }
 }

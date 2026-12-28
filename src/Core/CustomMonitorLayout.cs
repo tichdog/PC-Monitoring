@@ -62,6 +62,7 @@ namespace PCMonitoring.src.Core
         public bool ShowTitle { get; set; } = true;
         public bool ShowBar { get; set; } = true;
         public bool ShowBorder { get; set; } = true;
+        public bool ShowBackground { get; set; } = true;
         public double X { get; set; }
         public double Y { get; set; }
         public double Width { get; set; } = 180;

@@ -68,6 +68,10 @@
                         <DataTrigger Binding="{Binding ShowBorder}" Value="False">
                             <Setter Property="BorderThickness" Value="0"/>
                         </DataTrigger>
+                        <!-- Per-element option: make the card background transparent -->
+                        <DataTrigger Binding="{Binding ShowBackground}" Value="False">
+                            <Setter Property="Background" Value="Transparent"/>
+                        </DataTrigger>
                     </Style.Triggers>
                 </Style>
             </Border.Style>

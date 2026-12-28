@@ -558,6 +558,8 @@
     "ShowHeader": "ウィンドウヘッダー",
     "ShowBorder": "枠線",
     "ShowBorderTip": "カードの枠線を表示",
-    "ShowWindowBackground": "ウィンドウの背景"
+    "ShowWindowBackground": "ウィンドウの背景",
+    "ShowBackground": "背景",
+    "ShowBackgroundTip": "カードの背景を表示"
   }
 }

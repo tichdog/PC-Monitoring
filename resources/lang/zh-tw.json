@@ -558,6 +558,8 @@
     "ShowHeader": "視窗標題列",
     "ShowBorder": "邊框",
     "ShowBorderTip": "顯示卡片邊框",
-    "ShowWindowBackground": "視窗背景"
+    "ShowWindowBackground": "視窗背景",
+    "ShowBackground": "背景",
+    "ShowBackgroundTip": "顯示卡片背景"
   }
 }

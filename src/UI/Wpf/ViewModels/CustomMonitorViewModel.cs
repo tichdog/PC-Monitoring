@@ -91,6 +91,7 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
         public bool CanChooseStyle => IsMetric;
         public bool CanToggleTitle => IsMetric || IsClock || IsDate;
         public bool CanToggleBorder => IsCardWidget;
+        public bool CanToggleBackground => IsCardWidget;
         public bool CanShowBar => IsNumericMetric && (Config.Style == CustomWidgetStyles.Tile || Config.Style == CustomWidgetStyles.Compact);
 
         public bool UsesTileLayout => IsMetric && Config.Style == CustomWidgetStyles.Tile;
@@ -186,6 +187,18 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
             {
                 if (Config.ShowBorder == value) return;
                 Config.ShowBorder = value;
+                OnPropertyChanged();
+                _owner.Persist();
+            }
+        }
+
+        public bool ShowBackground
+        {
+            get => Config.ShowBackground;
+            set
+            {
+                if (Config.ShowBackground == value) return;
+                Config.ShowBackground = value;
                 OnPropertyChanged();
                 _owner.Persist();
             }
@@ -575,6 +588,8 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
         public string UiShowBarTip => Tr("ShowBarTip");
         public string UiShowBorder => Tr("ShowBorder");
         public string UiShowBorderTip => Tr("ShowBorderTip");
+        public string UiShowBackground => Tr("ShowBackground");
+        public string UiShowBackgroundTip => Tr("ShowBackgroundTip");
         public string UiCropToContent => Tr("CropToContent");
         public string EmptyHint => IsEditMode ? Tr("EmptyEditHint") : Tr("EmptyViewHint");
 
@@ -848,6 +863,7 @@ namespace PCMonitoring.src.UI.Wpf.ViewModels
                 ShowTitle = c.ShowTitle,
                 ShowBar = c.ShowBar,
                 ShowBorder = c.ShowBorder,
+                ShowBackground = c.ShowBackground,
                 X = ClampX(nx, c.Width),
                 Y = ClampY(ny, c.Height),
                 Width = c.Width,

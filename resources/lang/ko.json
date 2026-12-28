@@ -558,6 +558,8 @@
     "ShowHeader": "창 헤더",
     "ShowBorder": "테두리",
     "ShowBorderTip": "카드 테두리 표시",
-    "ShowWindowBackground": "창 배경"
+    "ShowWindowBackground": "창 배경",
+    "ShowBackground": "배경",
+    "ShowBackgroundTip": "카드 배경 표시"
   }
 }

@@ -558,6 +558,8 @@
     "ShowHeader": "Fensterkopfzeile",
     "ShowBorder": "Rahmen",
     "ShowBorderTip": "Kartenrahmen anzeigen",
-    "ShowWindowBackground": "Fensterhintergrund"
+    "ShowWindowBackground": "Fensterhintergrund",
+    "ShowBackground": "Hintergrund",
+    "ShowBackgroundTip": "Kartenhintergrund anzeigen"
   }
 }
