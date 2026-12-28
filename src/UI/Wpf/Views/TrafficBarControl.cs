@@ -21,9 +21,9 @@ namespace LiteMonitor.src.UI.Wpf.Views
         public long Upload { get => (long)GetValue(UploadProperty); set => SetValue(UploadProperty, value); }
         public long Download { get => (long)GetValue(DownloadProperty); set => SetValue(DownloadProperty, value); }
 
-        private static readonly MediaColor BarBg = MediaColor.FromRgb(60, 60, 60);
-        private static readonly MediaColor UpColor = MediaColor.FromRgb(80, 160, 255);
-        private static readonly MediaColor DownColor = MediaColor.FromRgb(80, 220, 120);
+        private static readonly MediaColor BarBg = MediaColor.FromRgb(30, 41, 56);
+        private static readonly MediaColor UpColor = MediaColor.FromRgb(91, 157, 255);
+        private static readonly MediaColor DownColor = MediaColor.FromRgb(69, 212, 131);
 
         protected override void OnRender(DrawingContext dc)
         {

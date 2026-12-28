@@ -21,7 +21,7 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
         public ObservableCollection<HardwareInfoNode> Children { get; } = new();
         public ISensor? Sensor { get; init; }
         public SensorType? SensorKind { get; init; }
-        public MediaColor ValueColor { get; init; } = MediaColor.FromRgb(0, 0, 0);
+        public MediaColor ValueColor { get; init; } = MediaColor.FromRgb(230, 237, 247);
 
         public bool IsExpanded
         {
@@ -50,13 +50,13 @@ namespace LiteMonitor.src.UI.Wpf.ViewModels
 
         public static MediaColor GetColorByType(SensorType type) => type switch
         {
-            SensorType.Temperature => MediaColor.FromRgb(200, 60, 0),
-            SensorType.Load => MediaColor.FromRgb(0, 100, 0),
-            SensorType.Power => MediaColor.FromRgb(128, 0, 128),
-            SensorType.Clock => MediaColor.FromRgb(0, 0, 139),
-            SensorType.Fan => MediaColor.FromRgb(0, 110, 140),
-            SensorType.Control => MediaColor.FromRgb(90, 90, 90),
-            _ => MediaColor.FromRgb(40, 40, 40)
+            SensorType.Temperature => MediaColor.FromRgb(255, 138, 101),
+            SensorType.Load => MediaColor.FromRgb(101, 217, 139),
+            SensorType.Power => MediaColor.FromRgb(199, 146, 234),
+            SensorType.Clock => MediaColor.FromRgb(100, 181, 246),
+            SensorType.Fan => MediaColor.FromRgb(77, 208, 225),
+            SensorType.Control => MediaColor.FromRgb(176, 190, 197),
+            _ => MediaColor.FromRgb(230, 237, 247)
         };
 
         public static string FormatValue(float? val, SensorType type)

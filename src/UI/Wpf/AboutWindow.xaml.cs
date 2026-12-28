@@ -14,15 +14,7 @@ namespace LiteMonitor
         public AboutWindow()
         {
             InitializeComponent();
-            var theme = ThemeManager.Current;
-            var bg = ThemeManager.ParseColor(theme.Color.Background);
-            var text = ThemeManager.ParseColor(theme.Color.TextPrimary);
-            var title = ThemeManager.ParseColor(theme.Color.TextTitle);
-            Background = ThemeWpf.GetBrush(bg);
-            RootGrid.Background = ThemeWpf.GetBrush(bg);
-            DescText.Foreground = ThemeWpf.GetBrush(text);
-            VersionText.Foreground = ThemeWpf.GetBrush(text);
-            TitleText.Foreground = ThemeWpf.GetBrush(title);
+            WindowThemeHelper.ApplyDarkTitleBar(this);
 
             string version = Assembly.GetExecutingAssembly()
                 .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?

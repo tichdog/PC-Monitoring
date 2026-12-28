@@ -1,4 +1,5 @@
 using System.Windows;
+using LiteMonitor.src.UI.Wpf.Services;
 using LiteMonitor.src.UI.Wpf.ViewModels;
 
 namespace LiteMonitor
@@ -10,6 +11,7 @@ namespace LiteMonitor
         public ThemeEditorWindow()
         {
             InitializeComponent();
+            WindowThemeHelper.ApplyDarkTitleBar(this);
             _vm = new ThemeEditorViewModel();
             DataContext = _vm;
             _vm.ThemeChanged += () => Preview.SetTheme(_vm.Current);

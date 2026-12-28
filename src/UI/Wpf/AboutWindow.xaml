@@ -3,22 +3,33 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:LiteMonitor.src.UI.Wpf"
         Title="{loc:Loc Menu.About}"
-        Width="380" Height="320"
+        Width="470" Height="400"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen"
         ShowInTaskbar="False"
         Topmost="True"
-        FontFamily="Microsoft YaHei UI" FontSize="12">
-    <Grid x:Name="RootGrid" Margin="0">
-        <StackPanel Margin="26,22,26,20">
-            <TextBlock Text="LiteMonitor" FontSize="23" FontWeight="Bold" x:Name="TitleText" />
-            <TextBlock x:Name="VersionText" Margin="10,10,0,0" FontSize="13" />
-            <TextBlock x:Name="DescText" Margin="10,12,0,0" TextWrapping="Wrap" FontSize="12" LineHeight="18" />
-            <Button Content="GitHub: github.com/tichdog/LiteMonitorRu" Style="{StaticResource LinkButton}"
-                    HorizontalAlignment="Left" Margin="10,14,0,0" Click="Website_Click" />
-            <Button Content="Issues: github.com/tichdog/LiteMonitorRu/issues" Style="{StaticResource LinkButton}"
-                    HorizontalAlignment="Left" Margin="10,4,0,0" Click="Issues_Click" />
-            <Grid Margin="10,18,0,0">
+        Background="{StaticResource AppBackgroundBrush}"
+        Foreground="{StaticResource TextMainBrush}"
+        FontFamily="{StaticResource AppFontFamily}" FontSize="13"
+        UseLayoutRounding="True">
+    <Grid x:Name="RootGrid">
+        <StackPanel Margin="30,26,30,24">
+            <TextBlock Text="LiteMonitor" FontSize="26" FontWeight="SemiBold"
+                       Foreground="{StaticResource TextMainBrush}" x:Name="TitleText" />
+            <TextBlock x:Name="VersionText" Margin="1,6,0,0" FontSize="12.5"
+                       Foreground="{StaticResource PrimaryBrush}" />
+            <TextBlock x:Name="DescText" Margin="0,16,0,0" TextWrapping="Wrap" FontSize="13"
+                       LineHeight="20" Foreground="{StaticResource TextSubBrush}" />
+            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource BorderBrushLight}"
+                    BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,20,0,0">
+                <StackPanel>
+                    <Button Content="GitHub: github.com/tichdog/LiteMonitorRu" Style="{StaticResource LinkButton}"
+                            HorizontalAlignment="Left" Click="Website_Click" />
+                    <Button Content="Issues: github.com/tichdog/LiteMonitorRu/issues" Style="{StaticResource LinkButton}"
+                            HorizontalAlignment="Left" Margin="0,7,0,0" Click="Issues_Click" />
+                </StackPanel>
+            </Border>
+            <Grid Margin="0,22,0,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />

@@ -20,8 +20,11 @@ namespace LiteMonitor.src.UI.Wpf.Views
 
         public ThemePreviewControl()
         {
-            Background = new SolidColorBrush(MediaColor.FromRgb(245, 245, 245));
-            Padding = new Thickness(6);
+            Background = new SolidColorBrush(MediaColor.FromRgb(14, 19, 26));
+            BorderBrush = new SolidColorBrush(MediaColor.FromRgb(37, 49, 66));
+            BorderThickness = new Thickness(1);
+            CornerRadius = new CornerRadius(14);
+            Padding = new Thickness(10);
             HorizontalAlignment = System.Windows.HorizontalAlignment.Left;
             VerticalAlignment = System.Windows.VerticalAlignment.Top;
             _panelBorder.Child = _surface;

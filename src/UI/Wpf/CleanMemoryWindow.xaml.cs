@@ -13,12 +13,6 @@ namespace LiteMonitor
         public CleanMemoryWindow()
         {
             InitializeComponent();
-            var theme = ThemeManager.Current;
-            RootBorder.Background = ThemeWpf.GetBrush(ThemeManager.ParseColor(theme.Color.Background));
-            TitleText.Foreground = ThemeWpf.GetBrush(ThemeManager.ParseColor(theme.Color.TextGroup));
-            PercentText.Foreground = ThemeWpf.GetBrush(ThemeManager.ParseColor(theme.Color.ValueSafe));
-            Track.Background = ThemeWpf.GetBrush(ThemeManager.ParseColor(theme.Color.BarBackground));
-            Fill.Background = ThemeWpf.GetBrush(ThemeManager.ParseColor(theme.Color.BarLow));
             TitleText.Text = LanguageManager.T("Menu.CleanMemory") + "...";
             Opacity = Math.Clamp(Settings.Load().Opacity, 0.1, 1.0);
             Track.SizeChanged += (_, __) => UpdateBar(_progress);

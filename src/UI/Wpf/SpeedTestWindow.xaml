@@ -8,20 +8,38 @@
         ResizeMode="NoResize"
         ShowInTaskbar="False"
         Topmost="True"
-        Width="420" Height="290"
+        Width="440" Height="320"
         WindowStartupLocation="CenterScreen"
-        FontFamily="Microsoft YaHei UI"
+        FontFamily="{StaticResource AppFontFamily}"
+        UseLayoutRounding="True"
         MouseLeftButtonDown="Window_MouseLeftButtonDown">
-    <Border x:Name="RootBorder" CornerRadius="10">
-        <StackPanel Margin="0,24,0,20">
-            <TextBlock x:Name="TitleText" Text="{Binding Status}" HorizontalAlignment="Center" FontSize="17" FontWeight="Bold" />
-            <TextBlock x:Name="LocalSpeedText" Text="{Binding LocalSpeed}" HorizontalAlignment="Center" FontSize="25" FontWeight="Bold" Margin="0,18,0,0" />
-            <TextBlock x:Name="SpeedLineText" Text="{Binding SpeedLine}" HorizontalAlignment="Center" FontSize="13" FontWeight="Bold" Margin="0,14,0,0" />
-            <ProgressBar x:Name="Bar" Minimum="0" Maximum="100" Value="{Binding Progress, Mode=OneWay}" Height="16" Margin="42,22,42,0" BorderThickness="1" />
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,24,0,0">
-                <Button Content="{loc:Loc SpeedTest.Retry}" Style="{StaticResource ModernButton}" Width="94" IsEnabled="{Binding CanRetry}" Click="Retry_Click" />
-                <Button Content="{loc:Loc SpeedTest.Exit}" Style="{StaticResource ModernButton}" Width="94" Click="Close_Click" />
+    <Grid Margin="14">
+        <Border x:Name="RootBorder" CornerRadius="16" BorderThickness="1"
+                Background="{StaticResource CardBrush}"
+                BorderBrush="{StaticResource BorderBrushLight}">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="30" ShadowDepth="10" Direction="270"
+                                  Opacity="0.45" Color="Black" />
+            </Border.Effect>
+            <StackPanel Margin="26,26,26,22">
+                <TextBlock x:Name="TitleText" Text="{Binding Status}" HorizontalAlignment="Center"
+                           FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextSubBrush}" />
+                <TextBlock x:Name="LocalSpeedText" Text="{Binding LocalSpeed}" HorizontalAlignment="Center"
+                           FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource PrimaryBrush}"
+                           TextWrapping="Wrap" TextAlignment="Center" Margin="0,14,0,0" />
+                <TextBlock x:Name="SpeedLineText" Text="{Binding SpeedLine}" HorizontalAlignment="Center"
+                           FontSize="13" Foreground="{StaticResource TextSubBrush}" Margin="0,8,0,0" />
+                <ProgressBar x:Name="Bar" Minimum="0" Maximum="100"
+                             Value="{Binding Progress, Mode=OneWay}" Height="8" Margin="10,22,10,0"
+                             BorderThickness="0" Background="{StaticResource CardElevatedBrush}"
+                             Foreground="{StaticResource PrimaryBrush}" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,24,0,0">
+                    <Button Content="{loc:Loc SpeedTest.Retry}" Style="{StaticResource ModernButton}"
+                            Width="104" Margin="0,0,8,0" IsEnabled="{Binding CanRetry}" Click="Retry_Click" />
+                    <Button Content="{loc:Loc SpeedTest.Exit}" Style="{StaticResource ModernButton}"
+                            Width="104" Margin="0" Click="Close_Click" />
+                </StackPanel>
             </StackPanel>
-        </StackPanel>
-    </Border>
+        </Border>
+    </Grid>
 </Window>

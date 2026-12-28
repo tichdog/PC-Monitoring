@@ -1,39 +1,39 @@
 {
   "version": 3,
-  "name": "MinimalDarkFlat v2.0",
+  "name": "Slate Dark v3.0",
   "layout": {
-    "rowHeight": 40,
+    "rowHeight": 38,
     "padding": 12,
-    "cornerRadius": 10,
-    "groupRadius": 8,
+    "cornerRadius": 14,
+    "groupRadius": 10,
     "groupPadding": 8,
-    "groupSpacing": 30,
+    "groupSpacing": 24,
     "groupBottom": 0,
     "groupTitleOffset": 6,
-    "itemGap": 6
+    "itemGap": 4
   },
   "font": {
-    "family": "Microsoft YaHei UI",
-    "valueFamily": "Consolas",
-    "title": 11.0,
+    "family": "Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI",
+    "valueFamily": "Cascadia Mono, Consolas, Microsoft YaHei UI",
+    "title": 11.5,
     "group": 10.0,
     "item": 10.0,
-    "value": 14.0,
+    "value": 13.5,
     "bold": true,
     "scale": 1.0
   },
   "color": {
-    "background": "#3C3C3C",
-    "textTitle": "#FFFFFF",
-    "textGroup": "#DDDDDD",
-    "textPrimary": "#FFFFFF",
-    "valueSafe": "#66FF99",
-    "valueWarn": "#FFD666",
-    "valueCrit": "#FF6666",
-    "barBackground": "#202020",
-    "barLow": "#66FF99",
-    "barMid": "#FFD666",
-    "barHigh": "#FF6666",
-    "groupBackground": "#2E2E2E"
+    "background": "#11161E",
+    "textTitle": "#F2F6FC",
+    "textGroup": "#8FA0B8",
+    "textPrimary": "#DDE5F0",
+    "valueSafe": "#4FD58B",
+    "valueWarn": "#F5B955",
+    "valueCrit": "#FF6B6B",
+    "barBackground": "#0D1219",
+    "barLow": "#4FD58B",
+    "barMid": "#F5B955",
+    "barHigh": "#FF6B6B",
+    "groupBackground": "#1A212C"
   }
 }

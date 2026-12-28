@@ -4,31 +4,37 @@
         xmlns:loc="clr-namespace:LiteMonitor.src.UI.Wpf"
         xmlns:views="clr-namespace:LiteMonitor.src.UI.Wpf.Views"
         Title="{loc:Loc ThemeEditor.Title}"
-        Width="1080" Height="730" MinWidth="920" MinHeight="640"
+        Width="1120" Height="760" MinWidth="960" MinHeight="660"
         WindowStartupLocation="CenterScreen"
-        Background="White" Foreground="#202020"
-        FontFamily="Microsoft YaHei UI" FontSize="12">
+        Background="{StaticResource AppBackgroundBrush}"
+        Foreground="{StaticResource TextMainBrush}"
+        FontFamily="{StaticResource AppFontFamily}" FontSize="13">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="225" />
+            <ColumnDefinition Width="240" />
             <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="300" />
+            <ColumnDefinition Width="340" />
         </Grid.ColumnDefinitions>
 
         <!-- Left: theme list and CRUD -->
-        <Border Grid.Column="0" Background="#F5F5F5" BorderBrush="#DCDCDC" BorderThickness="0,0,1,0" Padding="10">
+        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,1,0" Padding="14,18,14,14">
             <Grid>
                 <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <ListBox Grid.Row="0" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
-                         BorderBrush="#DCDCDC" Background="White" FontSize="13" />
-                <StackPanel Grid.Row="1" Margin="0,8,0,0">
-                    <Button Content="{loc:Loc ThemeEditor.NewTheme}" Style="{StaticResource ModernButton}" Margin="0,0,0,6" Click="New_Click" />
-                    <Button Content="{loc:Loc ThemeEditor.RenameTheme}" Style="{StaticResource ModernButton}" Margin="0,0,0,6" Click="Rename_Click" />
-                    <Button Content="{loc:Loc ThemeEditor.CopyTheme}" Style="{StaticResource ModernButton}" Margin="0,0,0,6" Click="Copy_Click" />
-                    <Button Content="{loc:Loc ThemeEditor.DeleteTheme}" Style="{StaticResource ModernButton}" Foreground="{StaticResource TextCritBrush}" Margin="0,0,0,0" Click="Delete_Click" />
+                <TextBlock Grid.Row="0" Text="{loc:Loc Menu.Theme}" FontSize="15" FontWeight="SemiBold"
+                           Foreground="{StaticResource TextMainBrush}" Margin="4,0,0,12" />
+                <ListBox Grid.Row="1" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
+                         Margin="0,0,0,12" />
+                <StackPanel Grid.Row="2">
+                    <Button Content="{loc:Loc ThemeEditor.NewTheme}" Style="{StaticResource ModernButton}" Margin="0,0,0,8" Click="New_Click" />
+                    <Button Content="{loc:Loc ThemeEditor.RenameTheme}" Style="{StaticResource ModernButton}" Margin="0,0,0,8" Click="Rename_Click" />
+                    <Button Content="{loc:Loc ThemeEditor.CopyTheme}" Style="{StaticResource ModernButton}" Margin="0,0,0,8" Click="Copy_Click" />
+                    <Button Content="{loc:Loc ThemeEditor.DeleteTheme}" Style="{StaticResource ModernButton}"
+                            Foreground="{StaticResource TextCritBrush}" Margin="0" Click="Delete_Click" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -39,23 +45,26 @@
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <TabControl Grid.Row="0" Margin="8,8,8,0">
+            <TabControl Grid.Row="0" Margin="18,18,18,0">
                 <TabItem Header="{loc:Loc ThemeEditor.TabColors}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <ItemsControl ItemsSource="{Binding ColorFields}" Margin="10,10,10,10">
+                        <ItemsControl ItemsSource="{Binding ColorFields}" Margin="2,8,2,16">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Margin="0,4">
+                                    <Grid Margin="0,6">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="230" />
+                                            <ColumnDefinition Width="240" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding Label}" Style="{StaticResource SettingLabel}" />
                                         <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                            <Border Width="26" Height="24" BorderBrush="#C8C8C8" BorderThickness="1"
-                                                    Background="{Binding PreviewBrush}" Margin="0,0,6,0" />
-                                            <TextBox Style="{StaticResource InputBox}" Width="110" Text="{Binding Hex, UpdateSourceTrigger=PropertyChanged}" />
-                                            <Button Content="..." Style="{StaticResource ModernButton}" MinWidth="34" Margin="6,0,0,0" Command="{Binding PickCommand}" />
+                                            <Border Width="30" Height="30" CornerRadius="6"
+                                                    BorderBrush="{StaticResource BorderBrushLight}" BorderThickness="1"
+                                                    Background="{Binding PreviewBrush}" Margin="0,0,10,0" />
+                                            <TextBox Style="{StaticResource InputBox}" Width="120"
+                                                     Text="{Binding Hex, UpdateSourceTrigger=PropertyChanged}" />
+                                            <Button Content="..." Style="{StaticResource ModernButton}" MinWidth="38"
+                                                    Margin="8,0,0,0" Command="{Binding PickCommand}" />
                                         </StackPanel>
                                     </Grid>
                                 </DataTemplate>
@@ -65,102 +74,106 @@
                 </TabItem>
                 <TabItem Header="{loc:Loc ThemeEditor.TabFont}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="14,12,14,14">
-                            <Grid Margin="0,5">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Text="{loc:Loc ThemeEditor.FontMain}" VerticalAlignment="Center" />
-                                <ComboBox Grid.Column="1" Width="220" HorizontalAlignment="Left" ItemsSource="{Binding FontFamilies}" SelectedItem="{Binding FontFamily}" />
+                        <StackPanel Margin="2,12,2,16">
+                            <Grid Margin="0,6">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="{loc:Loc ThemeEditor.FontMain}" Style="{StaticResource SettingLabel}" />
+                                <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="260" HorizontalAlignment="Left"
+                                          ItemsSource="{Binding FontFamilies}" SelectedItem="{Binding FontFamily}" />
                             </Grid>
-                            <Grid Margin="0,5">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Text="{loc:Loc ThemeEditor.FontValue}" VerticalAlignment="Center" />
-                                <ComboBox Grid.Column="1" Width="220" HorizontalAlignment="Left" ItemsSource="{Binding FontFamilies}" SelectedItem="{Binding ValueFontFamily}" />
+                            <Grid Margin="0,6">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="{loc:Loc ThemeEditor.FontValue}" Style="{StaticResource SettingLabel}" />
+                                <ComboBox Grid.Column="1" Style="{StaticResource InputCombo}" Width="260" HorizontalAlignment="Left"
+                                          ItemsSource="{Binding FontFamilies}" SelectedItem="{Binding ValueFontFamily}" />
                             </Grid>
-                            <Grid Margin="0,5">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Text="{loc:Loc ThemeEditor.FontTitleSize}" VerticalAlignment="Center" />
-                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="90" HorizontalAlignment="Left" Text="{Binding TitleSizeText}" />
+                            <Grid Margin="0,6">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="{loc:Loc ThemeEditor.FontTitleSize}" Style="{StaticResource SettingLabel}" />
+                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="100" HorizontalAlignment="Left" Text="{Binding TitleSizeText}" />
                             </Grid>
-                            <Grid Margin="0,5">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Text="{loc:Loc ThemeEditor.FontGroupSize}" VerticalAlignment="Center" />
-                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="90" HorizontalAlignment="Left" Text="{Binding GroupSizeText}" />
+                            <Grid Margin="0,6">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="{loc:Loc ThemeEditor.FontGroupSize}" Style="{StaticResource SettingLabel}" />
+                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="100" HorizontalAlignment="Left" Text="{Binding GroupSizeText}" />
                             </Grid>
-                            <Grid Margin="0,5">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Text="{loc:Loc ThemeEditor.FontItemSize}" VerticalAlignment="Center" />
-                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="90" HorizontalAlignment="Left" Text="{Binding ItemSizeText}" />
+                            <Grid Margin="0,6">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="{loc:Loc ThemeEditor.FontItemSize}" Style="{StaticResource SettingLabel}" />
+                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="100" HorizontalAlignment="Left" Text="{Binding ItemSizeText}" />
                             </Grid>
-                            <Grid Margin="0,5">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Text="{loc:Loc ThemeEditor.FontValueSize}" VerticalAlignment="Center" />
-                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="90" HorizontalAlignment="Left" Text="{Binding ValueSizeText}" />
+                            <Grid Margin="0,6">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="{loc:Loc ThemeEditor.FontValueSize}" Style="{StaticResource SettingLabel}" />
+                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="100" HorizontalAlignment="Left" Text="{Binding ValueSizeText}" />
                             </Grid>
-                            <CheckBox Content="{loc:Loc ThemeEditor.FontBold}" Margin="0,12,0,0" IsChecked="{Binding Bold}" />
+                            <CheckBox Content="{loc:Loc ThemeEditor.FontBold}" Style="{StaticResource SettingCheck}" Margin="0,14,0,0" IsChecked="{Binding Bold}" />
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
                 <TabItem Header="{loc:Loc ThemeEditor.TabLayout}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="14,12,14,14">
+                        <StackPanel Margin="2,12,2,16">
                             <TextBlock Text="{loc:Loc ThemeEditor.LayoutNote}" Style="{StaticResource HintText}" />
-                            <Grid Margin="0,5">
+                            <Grid Margin="0,6">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Text="{loc:Loc ThemeEditor.LayoutCornerRadius}" VerticalAlignment="Center"/>
-                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="90" HorizontalAlignment="Left" Text="{Binding CornerRadiusText}"/>
+                                <TextBlock Text="{loc:Loc ThemeEditor.LayoutCornerRadius}" Style="{StaticResource SettingLabel}" />
+                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="100" HorizontalAlignment="Left" Text="{Binding CornerRadiusText}" />
                             </Grid>
-                            <Grid Margin="0,5">
+                            <Grid Margin="0,6">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Text="{loc:Loc ThemeEditor.LayoutRowHeight}" VerticalAlignment="Center"/>
-                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="90" HorizontalAlignment="Left" Text="{Binding RowHeightText}"/>
+                                <TextBlock Text="{loc:Loc ThemeEditor.LayoutRowHeight}" Style="{StaticResource SettingLabel}" />
+                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="100" HorizontalAlignment="Left" Text="{Binding RowHeightText}" />
                             </Grid>
-                            <Grid Margin="0,5">
+                            <Grid Margin="0,6">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Text="{loc:Loc ThemeEditor.LayoutPadding}" VerticalAlignment="Center"/>
-                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="90" HorizontalAlignment="Left" Text="{Binding PaddingText}"/>
+                                <TextBlock Text="{loc:Loc ThemeEditor.LayoutPadding}" Style="{StaticResource SettingLabel}" />
+                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="100" HorizontalAlignment="Left" Text="{Binding PaddingText}" />
                             </Grid>
-                            <Grid Margin="0,5">
+                            <Grid Margin="0,6">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Text="{loc:Loc ThemeEditor.LayoutGroupRadius}" VerticalAlignment="Center"/>
-                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="90" HorizontalAlignment="Left" Text="{Binding GroupRadiusText}"/>
+                                <TextBlock Text="{loc:Loc ThemeEditor.LayoutGroupRadius}" Style="{StaticResource SettingLabel}" />
+                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="100" HorizontalAlignment="Left" Text="{Binding GroupRadiusText}" />
                             </Grid>
-                            <Grid Margin="0,5">
+                            <Grid Margin="0,6">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Text="{loc:Loc ThemeEditor.LayoutGroupPadding}" VerticalAlignment="Center"/>
-                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="90" HorizontalAlignment="Left" Text="{Binding GroupPaddingText}"/>
+                                <TextBlock Text="{loc:Loc ThemeEditor.LayoutGroupPadding}" Style="{StaticResource SettingLabel}" />
+                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="100" HorizontalAlignment="Left" Text="{Binding GroupPaddingText}" />
                             </Grid>
-                            <Grid Margin="0,5">
+                            <Grid Margin="0,6">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Text="{loc:Loc ThemeEditor.LayoutGroupSpacing}" VerticalAlignment="Center"/>
-                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="90" HorizontalAlignment="Left" Text="{Binding GroupSpacingText}"/>
+                                <TextBlock Text="{loc:Loc ThemeEditor.LayoutGroupSpacing}" Style="{StaticResource SettingLabel}" />
+                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="100" HorizontalAlignment="Left" Text="{Binding GroupSpacingText}" />
                             </Grid>
-                            <Grid Margin="0,5">
+                            <Grid Margin="0,6">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Text="{loc:Loc ThemeEditor.LayoutGroupBottom}" VerticalAlignment="Center"/>
-                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="90" HorizontalAlignment="Left" Text="{Binding GroupBottomText}"/>
+                                <TextBlock Text="{loc:Loc ThemeEditor.LayoutGroupBottom}" Style="{StaticResource SettingLabel}" />
+                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="100" HorizontalAlignment="Left" Text="{Binding GroupBottomText}" />
                             </Grid>
-                            <Grid Margin="0,5">
+                            <Grid Margin="0,6">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Text="{loc:Loc ThemeEditor.LayoutItemGap}" VerticalAlignment="Center"/>
-                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="90" HorizontalAlignment="Left" Text="{Binding ItemGapText}"/>
+                                <TextBlock Text="{loc:Loc ThemeEditor.LayoutItemGap}" Style="{StaticResource SettingLabel}" />
+                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="100" HorizontalAlignment="Left" Text="{Binding ItemGapText}" />
                             </Grid>
-                            <Grid Margin="0,5">
+                            <Grid Margin="0,6">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Text="{loc:Loc ThemeEditor.LayoutGroupTitleOffset}" VerticalAlignment="Center"/>
-                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="90" HorizontalAlignment="Left" Text="{Binding GroupTitleOffsetText}"/>
+                                <TextBlock Text="{loc:Loc ThemeEditor.LayoutGroupTitleOffset}" Style="{StaticResource SettingLabel}" />
+                                <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Width="100" HorizontalAlignment="Left" Text="{Binding GroupTitleOffsetText}" />
                             </Grid>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
             </TabControl>
-            <Border Grid.Row="1" Padding="10,8" BorderBrush="#DCDCDC" BorderThickness="0,1,0,0">
-                <Button Content="{loc:Loc ThemeEditor.SaveTheme}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Width="200" Click="Save_Click" />
+            <Border Grid.Row="1" Padding="18,12" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0">
+                <Button Content="{loc:Loc ThemeEditor.SaveTheme}" Style="{StaticResource PrimaryButton}"
+                        HorizontalAlignment="Left" Width="220" Click="Save_Click" />
             </Border>
         </Grid>
 
         <!-- Right: live preview -->
-        <Border Grid.Column="2" BorderBrush="#DCDCDC" BorderThickness="1,0,0,0" Background="White">
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Padding="8">
+        <Border Grid.Column="2" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1,0,0,0"
+                Background="{StaticResource SidebarBrush}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Padding="16">
                 <views:ThemePreviewControl x:Name="Preview" />
             </ScrollViewer>
         </Border>

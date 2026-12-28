@@ -31,21 +31,10 @@ namespace LiteMonitor
         public DownloadWindow(DownloadContext context, Settings settings)
         {
             InitializeComponent();
+            WindowThemeHelper.ApplyDarkTitleBar(this);
             _context = context;
             _settings = settings;
             _sortedUrls = new List<string>(context.Urls ?? Array.Empty<string>());
-
-            var theme = ThemeManager.Current;
-            var bg = ThemeManager.ParseColor(theme.Color.Background);
-            var text = ThemeManager.ParseColor(theme.Color.TextPrimary);
-            var title = ThemeManager.ParseColor(theme.Color.TextTitle);
-            RootGrid.Background = ThemeWpf.GetBrush(bg);
-            Background = ThemeWpf.GetBrush(bg);
-            TitleLabel.Foreground = ThemeWpf.GetBrush(title);
-            VersionLabel.Foreground = ThemeWpf.GetBrush(text);
-            ChangelogBox.Foreground = ThemeWpf.GetBrush(text);
-            Progress.Background = ThemeWpf.GetBrush(ThemeManager.ParseColor(theme.Color.BarBackground));
-            Progress.Foreground = ThemeWpf.GetBrush(ThemeManager.ParseColor(theme.Color.BarLow));
 
             VersionLabel.Text = _context.VersionLabel;
             TitleLabel.Text = "LiteMonitor - " + _context.Title;
@@ -65,7 +54,11 @@ namespace LiteMonitor
                 if (m.Index > last)
                     paragraph.Inlines.Add(new Run(text.Substring(last, m.Index - last)));
                 string url = m.Value.TrimEnd('.', ',', ')', ';');
-                var link = new Hyperlink(new Run(url)) { NavigateUri = new Uri(url) };
+                var link = new Hyperlink(new Run(url))
+                {
+                    NavigateUri = new Uri(url),
+                    Foreground = new SolidColorBrush(Color.FromRgb(76, 141, 255))
+                };
                 link.RequestNavigate += (_, e) =>
                 {
                     try { Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true }); }

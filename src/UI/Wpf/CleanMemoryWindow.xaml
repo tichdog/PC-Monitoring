@@ -8,17 +8,29 @@
         ResizeMode="NoResize"
         ShowInTaskbar="False"
         Topmost="True"
-        Width="260" Height="160"
+        Width="300" Height="180"
         WindowStartupLocation="CenterScreen"
         MouseLeftButtonDown="Window_MouseLeftButtonDown"
-        FontFamily="Microsoft YaHei UI">
-    <Border x:Name="RootBorder" CornerRadius="10" BorderBrush="#40808080" BorderThickness="1">
-        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Stretch" Margin="20,0">
-            <TextBlock x:Name="TitleText" HorizontalAlignment="Center" FontSize="15" FontWeight="Bold" Margin="0,0,0,12" />
-            <TextBlock x:Name="PercentText" Text="0%" HorizontalAlignment="Center" FontSize="34" FontWeight="Bold" Margin="0,0,0,14" />
-            <Border x:Name="Track" Height="7" CornerRadius="3.5">
-                <Border x:Name="Fill" Height="7" CornerRadius="3.5" HorizontalAlignment="Left" Width="0" />
-            </Border>
-        </StackPanel>
-    </Border>
+        FontFamily="{StaticResource AppFontFamily}"
+        UseLayoutRounding="True">
+    <Grid Margin="12">
+        <Border x:Name="RootBorder" CornerRadius="16" BorderThickness="1"
+                Background="{StaticResource CardBrush}"
+                BorderBrush="{StaticResource BorderBrushLight}">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="26" ShadowDepth="8" Direction="270"
+                                  Opacity="0.45" Color="Black" />
+            </Border.Effect>
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Stretch" Margin="24,0">
+                <TextBlock x:Name="TitleText" HorizontalAlignment="Center" FontSize="14" FontWeight="SemiBold"
+                           Foreground="{StaticResource TextSubBrush}" Margin="0,0,0,10" />
+                <TextBlock x:Name="PercentText" Text="0%" HorizontalAlignment="Center" FontSize="36"
+                           FontWeight="SemiBold" Foreground="{StaticResource TextMainBrush}" Margin="0,0,0,14" />
+                <Border x:Name="Track" Height="8" CornerRadius="4" Background="{StaticResource InputBackgroundBrush}">
+                    <Border x:Name="Fill" Height="8" CornerRadius="4" HorizontalAlignment="Left" Width="0"
+                            Background="{StaticResource PrimaryBrush}" />
+                </Border>
+            </StackPanel>
+        </Border>
+    </Grid>
 </Window>

@@ -1,4 +1,5 @@
 using System.Windows;
+using LiteMonitor.src.UI.Wpf.Services;
 using LiteMonitor.src.UI.Wpf.ViewModels;
 
 namespace LiteMonitor
@@ -12,6 +13,7 @@ namespace LiteMonitor
             _vm = vm;
             DataContext = vm;
             InitializeComponent();
+            WindowThemeHelper.ApplyDarkTitleBar(this);
             vm.RequestClose += OnRequestClose;
         }
 

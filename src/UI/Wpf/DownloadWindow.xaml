@@ -3,11 +3,14 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:LiteMonitor.src.UI.Wpf"
         Title="LiteMonitor"
-        Width="560" Height="430" MinWidth="500" MinHeight="380"
+        Width="620" Height="500" MinWidth="540" MinHeight="440"
         WindowStartupLocation="CenterScreen"
-        Topmost="True"
-        FontFamily="Microsoft YaHei UI" FontSize="12">
-    <Grid x:Name="RootGrid" Margin="18">
+        Background="{StaticResource AppBackgroundBrush}"
+        Foreground="{StaticResource TextMainBrush}"
+        FontFamily="{StaticResource AppFontFamily}" FontSize="13"
+        UseLayoutRounding="True"
+        Topmost="True">
+    <Grid x:Name="RootGrid" Margin="26,22,26,22" Background="Transparent">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -17,17 +20,35 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <TextBlock x:Name="TitleLabel" Grid.Row="0" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" />
-        <TextBlock x:Name="VersionLabel" Grid.Row="1" Margin="0,6,0,0" FontSize="13" HorizontalAlignment="Center" />
-        <TextBlock x:Name="StatusLabel" Grid.Row="2" Margin="0,12,0,0" Foreground="#666666" />
-        <RichTextBox x:Name="ChangelogBox" Grid.Row="3" Margin="0,8,0,10" IsReadOnly="True"
-                     BorderThickness="0" Background="Transparent" VerticalScrollBarVisibility="Auto"
-                     FontFamily="Microsoft YaHei UI" FontSize="12" />
-        <ProgressBar x:Name="Progress" Grid.Row="4" Height="18" Minimum="0" Maximum="100" />
-        <TextBlock x:Name="SpeedLabel" Grid.Row="5" Margin="0,6,0,0" Foreground="#666666" />
-        <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
-            <Button x:Name="UpdateButton" Content="{loc:Loc Download.Install}" Style="{StaticResource PrimaryButton}" MinWidth="120" Click="Update_Click" />
-            <Button x:Name="CancelButton" Content="{loc:Loc Menu.Cancel}" Style="{StaticResource ModernButton}" MinWidth="100" Click="Cancel_Click" />
+
+        <TextBlock x:Name="TitleLabel" Grid.Row="0" FontSize="22" FontWeight="SemiBold"
+                   Foreground="{StaticResource TextMainBrush}" TextTrimming="CharacterEllipsis" />
+        <TextBlock x:Name="VersionLabel" Grid.Row="1" Margin="0,6,0,0" FontSize="12.5"
+                   Foreground="{StaticResource PrimaryBrush}" />
+        <TextBlock x:Name="StatusLabel" Grid.Row="2" Margin="0,12,0,0" FontSize="12.5"
+                   Foreground="{StaticResource TextSubBrush}" TextWrapping="Wrap" />
+
+        <Border Grid.Row="3" Margin="0,12,0,10" Background="{StaticResource CardBrush}"
+                BorderBrush="{StaticResource BorderBrushLight}" BorderThickness="1" CornerRadius="12">
+            <RichTextBox x:Name="ChangelogBox" IsReadOnly="True"
+                         BorderThickness="0" Background="Transparent"
+                         Foreground="{StaticResource TextMainBrush}"
+                         SelectionBrush="{StaticResource PrimaryBrush}"
+                         Padding="10,8"
+                         VerticalScrollBarVisibility="Auto"
+                         FontFamily="{StaticResource AppFontFamily}" FontSize="12.5" />
+        </Border>
+
+        <ProgressBar x:Name="Progress" Grid.Row="4" Height="8" Minimum="0" Maximum="100" BorderThickness="0"
+                     Background="{StaticResource CardElevatedBrush}" Foreground="{StaticResource PrimaryBrush}" />
+        <TextBlock x:Name="SpeedLabel" Grid.Row="5" Margin="0,8,0,0" FontSize="12"
+                   Foreground="{StaticResource TextSubBrush}" />
+
+        <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button x:Name="UpdateButton" Content="{loc:Loc Download.Install}" Style="{StaticResource PrimaryButton}"
+                    MinWidth="130" Click="Update_Click" />
+            <Button x:Name="CancelButton" Content="{loc:Loc Menu.Cancel}" Style="{StaticResource ModernButton}"
+                    MinWidth="100" Click="Cancel_Click" />
         </StackPanel>
     </Grid>
 </Window>

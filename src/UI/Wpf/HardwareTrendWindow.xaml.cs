@@ -3,6 +3,7 @@ using System.IO;
 using System.Text;
 using System.Windows;
 using LiteMonitor.src.Core;
+using LiteMonitor.src.UI.Wpf.Services;
 using LiteMonitor.src.UI.Wpf.ViewModels;
 using SaveFileDialog = Microsoft.Win32.SaveFileDialog;
 
@@ -15,6 +16,7 @@ namespace LiteMonitor
         public HardwareTrendWindow(Settings cfg)
         {
             InitializeComponent();
+            WindowThemeHelper.ApplyDarkTitleBar(this);
             _vm = new HardwareTrendViewModel(cfg);
             DataContext = _vm;
             Closed += (_, __) => _vm.Dispose();

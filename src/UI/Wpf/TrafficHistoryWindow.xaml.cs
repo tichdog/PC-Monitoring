@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using LiteMonitor.src.Core;
+using LiteMonitor.src.UI.Wpf.Services;
 using LiteMonitor.src.UI.Wpf.ViewModels;
 
 namespace LiteMonitor
@@ -19,6 +20,7 @@ namespace LiteMonitor
         public TrafficHistoryWindow(Settings cfg)
         {
             InitializeComponent();
+            WindowThemeHelper.ApplyDarkTitleBar(this);
             _vm = new TrafficHistoryViewModel(cfg);
             DataContext = _vm;
             Closed += (_, __) => _vm.Dispose();

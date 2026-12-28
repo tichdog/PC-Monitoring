@@ -5,10 +5,11 @@
         xmlns:vm="clr-namespace:LiteMonitor.src.UI.Wpf.ViewModels"
         xmlns:pages="clr-namespace:LiteMonitor.src.UI.Wpf.Views.Settings"
         Title="{loc:Loc Menu.SettingsPanel}"
-        Width="860" Height="680" MinWidth="760" MinHeight="560"
+        Width="980" Height="740" MinWidth="880" MinHeight="620"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource AppBackgroundBrush}"
-        FontFamily="Microsoft YaHei UI" FontSize="12"
+        Foreground="{StaticResource TextMainBrush}"
+        FontFamily="{StaticResource AppFontFamily}" FontSize="13"
         UseLayoutRounding="True">
     <Window.Resources>
         <DataTemplate DataType="{x:Type vm:MainPanelPageViewModel}">
@@ -32,27 +33,47 @@
     </Window.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="195" />
+            <ColumnDefinition Width="236" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
         <Border Grid.Column="0" Background="{StaticResource SidebarBrush}"
-                BorderBrush="{StaticResource BorderBrushLight}" BorderThickness="0,0,1,0">
-            <ListBox ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage, Mode=TwoWay}"
-                     Style="{StaticResource NavListBox}" DisplayMemberPath="Title" Margin="0,16,0,0" />
+                BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <StackPanel Grid.Row="0" Margin="24,24,20,16">
+                    <TextBlock Text="LiteMonitor" FontSize="21" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextMainBrush}" />
+                    <TextBlock Text="{loc:Loc Menu.SettingsPanel}" FontSize="12"
+                               Foreground="{StaticResource TextSubBrush}" Margin="0,4,0,0" />
+                </StackPanel>
+                <ListBox Grid.Row="1" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage, Mode=TwoWay}"
+                         Style="{StaticResource NavListBox}" DisplayMemberPath="Title" Margin="0,4,0,8" />
+            </Grid>
         </Border>
         <Grid Grid.Column="1">
             <Grid.RowDefinitions>
+                <RowDefinition Height="68" />
                 <RowDefinition Height="*" />
-                <RowDefinition Height="58" />
+                <RowDefinition Height="66" />
             </Grid.RowDefinitions>
-            <ContentControl Grid.Row="0" Content="{Binding SelectedPage}" />
-            <Border Grid.Row="1" BorderBrush="{StaticResource BorderBrushLight}" BorderThickness="0,1,0,0"
-                    Background="{StaticResource AppBackgroundBrush}">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,18,0">
-                    <Button Content="{loc:Loc Menu.OK}" Style="{StaticResource PrimaryButton}" Click="Ok_Click" />
-                    <Button Content="{loc:Loc Menu.Cancel}" Style="{StaticResource ModernButton}" Click="Cancel_Click" />
-                    <Button Content="{loc:Loc Menu.Apply}" Style="{StaticResource ModernButton}" Click="Apply_Click" />
+            <Border Grid.Row="0" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1"
+                    Padding="24,0,24,0">
+                <TextBlock Text="{Binding SelectedPage.Title}" VerticalAlignment="Center"
+                           FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextMainBrush}" />
+            </Border>
+            <ContentControl Grid.Row="1" Content="{Binding SelectedPage}" />
+            <Border Grid.Row="2" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0"
+                    Background="{StaticResource SidebarBrush}">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,22,0">
                     <Button Content="{loc:Loc Menu.Reset}" Style="{StaticResource ModernButton}" Foreground="{StaticResource TextWarnBrush}" Click="Reset_Click" />
+                    <Border Width="1" Height="22" Background="{StaticResource BorderSubtleBrush}" Margin="12,0,4,0" />
+                    <Button Content="{loc:Loc Menu.Apply}" Style="{StaticResource ModernButton}" Click="Apply_Click" />
+                    <Button Content="{loc:Loc Menu.Cancel}" Style="{StaticResource ModernButton}" Click="Cancel_Click" />
+                    <Button Content="{loc:Loc Menu.OK}" Style="{StaticResource PrimaryButton}" Click="Ok_Click" />
                 </StackPanel>
             </Border>
         </Grid>

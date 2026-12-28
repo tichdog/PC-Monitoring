@@ -6,7 +6,7 @@
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
 
         <DataTemplate x:Key="PanelRowTemplate">
-            <Grid Height="38" Background="White">
+            <Grid Height="42" Background="Transparent">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="155" />
                     <ColumnDefinition Width="150" />
@@ -27,7 +27,7 @@
         </DataTemplate>
 
         <DataTemplate x:Key="TaskbarRowTemplate">
-            <Grid Height="38" Background="White">
+            <Grid Height="42" Background="Transparent">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="175" />
                     <ColumnDefinition Width="150" />
@@ -48,7 +48,7 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <TabControl SelectedIndex="{Binding TabIndex, Mode=TwoWay}" Margin="12,10,12,0" Style="{StaticResource ModernTabs}">
+    <TabControl SelectedIndex="{Binding TabIndex, Mode=TwoWay}" Margin="20,10,20,0" Style="{StaticResource ModernTabs}">
         <TabItem Header="{loc:Loc Menu.MainForm}">
             <Grid>
                 <Grid.RowDefinitions>
@@ -56,7 +56,7 @@
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <Border Grid.Row="0" Background="{StaticResource GroupHeaderBrush}" BorderBrush="{StaticResource BorderBrushLight}" BorderThickness="0,0,0,1">
+                <Border Grid.Row="0" Background="Transparent" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
                     <Grid Margin="20,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="155" />
@@ -73,13 +73,13 @@
                         <TextBlock Grid.Column="4" Text="{loc:Loc Menu.sort}" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Foreground="{StaticResource TextSubBrush}" />
                     </Grid>
                 </Border>
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Background="White">
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Background="Transparent">
                     <ItemsControl ItemsSource="{Binding PanelGroups}" Margin="8,8,8,8">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border BorderBrush="{StaticResource BorderBrushLight}" BorderThickness="1" CornerRadius="3" Margin="0,0,0,14" Background="White">
+                                <Border BorderBrush="{StaticResource BorderBrushLight}" BorderThickness="1" CornerRadius="12" Margin="0,0,0,14" Background="{StaticResource CardBrush}">
                                     <StackPanel>
-                                        <Border Background="{StaticResource GroupHeaderBrush}" BorderBrush="{StaticResource BorderBrushLight}" BorderThickness="0,0,0,1" Padding="8,5">
+                                        <Border Background="{StaticResource GroupHeaderBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1" CornerRadius="11,11,0,0" Padding="8,3">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="155" />
@@ -120,7 +120,7 @@
                     <CheckBox Content="{loc:Loc Menu.HorizontalFollowsTaskbar}" Style="{StaticResource SettingCheck}" IsChecked="{Binding LinkHorizontal}" Margin="0,0,20,0" />
                     <CheckBox Content="{loc:Loc Menu.OnlyShowEnabled}" Style="{StaticResource SettingCheck}" IsChecked="{Binding OnlyVisible}" />
                 </StackPanel>
-                <Border Grid.Row="1" Background="{StaticResource GroupHeaderBrush}" BorderBrush="{StaticResource BorderBrushLight}" BorderThickness="0,0,0,1">
+                <Border Grid.Row="1" Background="Transparent" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
                     <Grid Margin="20,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="175" />
@@ -137,8 +137,11 @@
                         <TextBlock Grid.Column="4" Text="{loc:Loc Menu.sort}" VerticalAlignment="Center" FontWeight="Bold" FontSize="11" Foreground="{StaticResource TextSubBrush}" />
                     </Grid>
                 </Border>
-                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Background="White">
-                    <ItemsControl ItemsSource="{Binding TaskbarRows}" ItemTemplate="{StaticResource TaskbarRowTemplate}" Margin="8,6,8,6" />
+                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Background="Transparent">
+                    <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource BorderBrushLight}"
+                            BorderThickness="1" CornerRadius="12" Padding="6,4" Margin="0,0,0,8">
+                        <ItemsControl ItemsSource="{Binding TaskbarRows}" ItemTemplate="{StaticResource TaskbarRowTemplate}" />
+                    </Border>
                 </ScrollViewer>
                 <TextBlock Grid.Row="3" Text="{loc:Loc Menu.MonitorItemTip}" Style="{StaticResource HintText}" Margin="14,8,14,10" />
             </Grid>

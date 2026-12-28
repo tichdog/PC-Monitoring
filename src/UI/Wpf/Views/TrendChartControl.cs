@@ -36,12 +36,13 @@ namespace LiteMonitor.src.UI.Wpf.Views
 
     public sealed class TrendChartControl : FrameworkElement
     {
-        private static readonly MediaColor GridColor = MediaColor.FromRgb(58, 58, 58);
-        private static readonly MediaColor AxisColor = MediaColor.FromRgb(95, 95, 95);
-        private static readonly MediaColor TextColor = MediaColor.FromRgb(220, 220, 220);
-        private static readonly MediaColor DimTextColor = MediaColor.FromRgb(145, 145, 145);
-        private static readonly MediaColor TooltipBack = MediaColor.FromArgb(235, 38, 38, 38);
-        private static readonly MediaColor BackColor = MediaColor.FromRgb(38, 38, 38);
+        private static readonly MediaColor GridColor = MediaColor.FromRgb(29, 40, 55);
+        private static readonly MediaColor AxisColor = MediaColor.FromRgb(49, 65, 86);
+        private static readonly MediaColor TextColor = MediaColor.FromRgb(230, 237, 247);
+        private static readonly MediaColor DimTextColor = MediaColor.FromRgb(140, 155, 176);
+        private static readonly MediaColor TooltipBack = MediaColor.FromArgb(245, 24, 33, 45);
+        private static readonly MediaColor BackColor = MediaColor.FromRgb(18, 25, 34);
+        private static readonly MediaColor ThresholdColor = MediaColor.FromRgb(255, 107, 107);
 
         private List<TrendChartSeries> _series = new();
         private readonly HashSet<string> _hiddenKeys = new(StringComparer.OrdinalIgnoreCase);
@@ -174,7 +175,9 @@ namespace LiteMonitor.src.UI.Wpf.Views
             _pixelsPerDip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
             if (_pixelsPerDip <= 0) _pixelsPerDip = 1;
 
-            dc.DrawRectangle(new SolidColorBrush(BackColor), null, new Rect(0, 0, ActualWidth, ActualHeight));
+            double radius = 11;
+            dc.DrawRoundedRectangle(new SolidColorBrush(BackColor), null,
+                new Rect(0, 0, ActualWidth, ActualHeight), radius, radius);
 
             if (_series.Count == 0)
             {
@@ -312,7 +315,7 @@ namespace LiteMonitor.src.UI.Wpf.Views
         {
             if (!Threshold.HasValue || Threshold.Value < minValue || Threshold.Value > maxValue) return;
             double y = ValueToY((float)Threshold.Value, plot, (float)minValue, (float)maxValue);
-            var pen = new Pen(new SolidColorBrush(MediaColor.FromArgb(210, 210, 75, 75)), 1) { DashStyle = DashStyles.Dash };
+            var pen = new Pen(new SolidColorBrush(MediaColor.FromArgb(200, ThresholdColor.R, ThresholdColor.G, ThresholdColor.B)), 1) { DashStyle = DashStyles.Dash };
             dc.DrawLine(pen, new Point(plot.Left, y), new Point(plot.Right, y));
         }
 
@@ -353,7 +356,7 @@ namespace LiteMonitor.src.UI.Wpf.Views
         {
             if (!_hoverTime.HasValue) return;
             double x = TimeToX(_hoverTime.Value, plot, minTime, maxTime);
-            dc.DrawLine(new Pen(new SolidColorBrush(MediaColor.FromArgb(130, 220, 220, 220)), 1),
+            dc.DrawLine(new Pen(new SolidColorBrush(MediaColor.FromArgb(150, 200, 215, 235)), 1),
                 new Point(x, plot.Top), new Point(x, plot.Bottom));
 
             var rows = new List<string> { _hoverTime.Value.ToString("MM-dd HH:mm") };
@@ -373,8 +376,8 @@ namespace LiteMonitor.src.UI.Wpf.Views
             double top = plot.Top + 8;
 
             var bg = new SolidColorBrush(TooltipBack);
-            var border = new Pen(new SolidColorBrush(MediaColor.FromRgb(95, 95, 95)), 1);
-            dc.DrawRoundedRectangle(bg, border, new Rect(left, top, width, height), 5, 5);
+            var border = new Pen(new SolidColorBrush(MediaColor.FromRgb(49, 65, 86)), 1);
+            dc.DrawRoundedRectangle(bg, border, new Rect(left, top, width, height), 8, 8);
             for (int i = 0; i < texts.Count; i++)
                 dc.DrawText(texts[i], new Point(left + 9, top + 6 + i * rowHeight));
         }
@@ -385,7 +388,7 @@ namespace LiteMonitor.src.UI.Wpf.Views
                 text ?? "",
                 CultureInfo.CurrentCulture,
                 System.Windows.FlowDirection.LeftToRight,
-                ThemeWpf.GetTypeface("Microsoft YaHei UI", bold),
+                ThemeWpf.GetTypeface("Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI", bold),
                 size,
                 new SolidColorBrush(color),
                 _pixelsPerDip);
