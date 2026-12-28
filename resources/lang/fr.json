@@ -554,6 +554,7 @@
     "SizeTall": "Haut · 380×900",
     "SizeWide": "Large · 1000×320",
     "SizeSquare": "Carré · 560×560",
-    "CropToContent": "Ajuster au contenu"
+    "CropToContent": "Ajuster au contenu",
+    "ShowHeader": "En-tête de la fenêtre"
   }
 }

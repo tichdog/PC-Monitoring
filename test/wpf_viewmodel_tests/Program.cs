@@ -358,7 +358,7 @@ internal static class Program
             Check(!string.IsNullOrWhiteSpace(title) && !title.StartsWith("CustomMonitor."), "Нет перевода CustomMonitor.Title для " + lang);
             string menu = LanguageManager.T("Menu.CustomMonitor");
             Check(!string.IsNullOrWhiteSpace(menu) && !menu.StartsWith("Menu."), "Нет перевода Menu.CustomMonitor для " + lang);
-            foreach (string key in new[] { "Configure", "PaletteTitle", "MoveTopLeft", "StyleTile", "SaveError", "CategoryPlugins", "CategoryElements", "FontTitle", "FontValue", "WindowSize", "SizeVertical", "CropToContent" })
+            foreach (string key in new[] { "Configure", "PaletteTitle", "MoveTopLeft", "StyleTile", "SaveError", "CategoryPlugins", "CategoryElements", "FontTitle", "FontValue", "WindowSize", "SizeVertical", "CropToContent", "ShowHeader" })
             {
                 string v = LanguageManager.T("CustomMonitor." + key);
                 Check(!string.IsNullOrWhiteSpace(v) && !v.StartsWith("CustomMonitor."), $"Нет перевода CustomMonitor.{key} для {lang}");
@@ -453,9 +453,12 @@ internal static class Program
         cfg.CustomMonitor.Layout = def;
         cfg.CustomMonitor.Position = new AppPoint(12, 34);
         cfg.CustomMonitor.Visible = true;
+        cfg.CustomMonitor.ShowHeader = false;
         var clone = cfg.DeepClone();
-        Check(clone.CustomMonitor.Visible && clone.CustomMonitor.Position.X == 12 && clone.CustomMonitor.Position.Y == 34,
+        Check(clone.CustomMonitor.Visible && clone.CustomMonitor.Position.X == 12 && clone.CustomMonitor.Position.Y == 34 &&
+              !clone.CustomMonitor.ShowHeader,
             "Настройки пользовательского монитора должны сериализоваться в Settings");
+        Check(new CustomMonitorSettings().ShowHeader, "Заголовок окна показывается по умолчанию");
         Check(clone.CustomMonitor.Layout != null && clone.CustomMonitor.Layout.Widgets.Count == def.Widgets.Count,
             "Макет должен сериализоваться внутри Settings");
 

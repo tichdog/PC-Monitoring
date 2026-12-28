@@ -123,12 +123,12 @@
             BorderThickness="1">
         <Grid x:Name="RootContent">
             <Grid.RowDefinitions>
-                <RowDefinition Height="38"/>
+                <RowDefinition x:Name="HeaderRow" Height="38"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
             <!-- Header / drag handle -->
-            <Border Grid.Row="0" Background="{DynamicResource SidebarBrush}"
+            <Border x:Name="HeaderBar" Grid.Row="0" Background="{DynamicResource SidebarBrush}"
                     BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1"
                     MouseLeftButtonDown="Header_MouseLeftButtonDown">
                 <Grid Margin="12,0,8,0">

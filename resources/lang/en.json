@@ -554,6 +554,7 @@
     "SizeTall": "Tall · 380×900",
     "SizeWide": "Wide · 1000×320",
     "SizeSquare": "Square · 560×560",
-    "CropToContent": "Fit to content"
+    "CropToContent": "Fit to content",
+    "ShowHeader": "Window header"
   }
 }

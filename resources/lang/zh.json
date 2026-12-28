@@ -557,6 +557,7 @@
     "SizeTall": "高竖 · 380×900",
     "SizeWide": "宽屏 · 1000×320",
     "SizeSquare": "方形 · 560×560",
-    "CropToContent": "按内容裁剪"
+    "CropToContent": "按内容裁剪",
+    "ShowHeader": "窗口标题栏"
   }
 }

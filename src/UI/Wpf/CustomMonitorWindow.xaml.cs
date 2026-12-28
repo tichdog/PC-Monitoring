@@ -44,6 +44,7 @@ namespace PCMonitoring
         private IntPtr _hwnd;
         private bool _allowClose;
         private bool _hooked;
+        private ContextMenu? _windowMenu;
 
         private Point _paletteDragStart;
         private bool _palettePressed;
@@ -84,6 +85,7 @@ namespace PCMonitoring
             PreviewMouseLeftButtonDown += OnWindowPreviewMouseDown;
             PreviewMouseMove += OnWindowPreviewMouseMove;
             PreviewMouseLeftButtonUp += OnWindowPreviewMouseUp;
+            PreviewMouseRightButtonUp += OnWindowPreviewMouseRightButtonUp;
             LostMouseCapture += OnWindowLostMouseCapture;
             RootContent.SizeChanged += (_, __) => UpdateRootClip();
             _vm.CanvasSizeChanged += OnCanvasSizeChanged;
@@ -96,6 +98,7 @@ namespace PCMonitoring
 
             Topmost = _cfg.TopMost;
             _vm.RefreshTheme();
+            ApplyHeaderVisibility();
         }
 
         internal Canvas WidgetCanvas => DesignCanvas;
@@ -107,6 +110,7 @@ namespace PCMonitoring
             bool wasVisible = IsVisible;
             if (!wasVisible) _vm.SetEditMode(editMode);
             else if (editMode) _vm.SetEditMode(true);
+            ApplyHeaderVisibility();
 
             UpdateWindowSize();
 
@@ -313,6 +317,33 @@ namespace PCMonitoring
         // -----------------------------------------------------------------
         // Sizing / appearance / lifecycle
         // -----------------------------------------------------------------
+        private double EffectiveHeaderHeight => (_vm.IsEditMode || _cfg.CustomMonitor.ShowHeader) ? HeaderHeight : 0;
+
+        private void ApplyHeaderVisibility()
+        {
+            bool show = _vm.IsEditMode || _cfg.CustomMonitor.ShowHeader;
+            HeaderBar.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            HeaderRow.Height = new GridLength(show ? HeaderHeight : 0);
+        }
+
+        private void SetShowHeader(bool show)
+        {
+            if (_cfg.CustomMonitor.ShowHeader == show) return;
+            _cfg.CustomMonitor.ShowHeader = show;
+            ApplyHeaderVisibility();
+            UpdateWindowSize();
+            UpdateLayout();
+            if (IsVisible)
+            {
+                EnsureOnScreen();
+                SaveWindowPosition();
+            }
+            else
+            {
+                _cfg.Save();
+            }
+        }
+
         private void UpdateWindowSize()
         {
             double canvasW = _vm.Layout.Width;
@@ -334,7 +365,7 @@ namespace PCMonitoring
             else
             {
                 double w = canvasW + FrameBorder;
-                double h = HeaderHeight + canvasH + FrameBorder;
+                double h = EffectiveHeaderHeight + canvasH + FrameBorder;
                 if (double.IsNaN(Width) || Math.Abs(Width - w) > 0.1) Width = w;
                 if (double.IsNaN(Height) || Math.Abs(Height - h) > 0.1) Height = h;
             }
@@ -347,6 +378,7 @@ namespace PCMonitoring
             if (_vm.IsEditMode && !edit) _vm.FitCanvasToContent();
             _vm.SetEditMode(edit);
             if (edit) Cursor = Cursors.Arrow;
+            ApplyHeaderVisibility();
             UpdateWindowSize();
             UpdateLayout();
             if (IsVisible) EnsureOnScreen();
@@ -393,7 +425,15 @@ namespace PCMonitoring
         {
             if (_vm.IsEditMode || e.ChangedButton != MouseButton.Left) return;
             var edges = HitTestResizeEdges(e.GetPosition(this));
-            if (edges == ResizeEdges.None) return;
+            if (edges == ResizeEdges.None)
+            {
+                // View mode: dragging anywhere on the monitor moves the window (header may be hidden).
+                if (FindButtonBase(e.OriginalSource as DependencyObject) != null) return;
+                e.Handled = true;
+                try { DragMove(); } catch { }
+                SaveWindowPosition();
+                return;
+            }
 
             EnsureHandle();
             if (_hwnd == IntPtr.Zero) return;
@@ -408,6 +448,26 @@ namespace PCMonitoring
             Cursor = CursorForEdges(edges);
             CaptureMouse();
             e.Handled = true;
+        }
+
+        private void OnWindowPreviewMouseRightButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            // Keep the native context menu for text editing fields.
+            if (FindTextBoxBase(e.OriginalSource as DependencyObject) != null) return;
+            e.Handled = true;
+            ShowOptionsMenu(null);
+        }
+
+        private static TextBoxBase? FindTextBoxBase(DependencyObject? source)
+        {
+            while (source != null)
+            {
+                if (source is TextBoxBase textBox) return textBox;
+                source = source is Visual or System.Windows.Media.Media3D.Visual3D
+                    ? VisualTreeHelper.GetParent(source)
+                    : LogicalTreeHelper.GetParent(source);
+            }
+            return null;
         }
 
         private void OnWindowPreviewMouseMove(object sender, MouseEventArgs e)
@@ -467,7 +527,7 @@ namespace PCMonitoring
             maxWidth = Math.Min(CustomMonitorLayoutStore.MaxCanvasWidth,
                 Math.Max(CustomMonitorLayoutStore.MinCanvasWidth, Math.Floor(areaW - FrameBorder)));
             maxHeight = Math.Min(CustomMonitorLayoutStore.MaxCanvasHeight,
-                Math.Max(CustomMonitorLayoutStore.MinCanvasHeight, Math.Floor(areaH - HeaderHeight - FrameBorder)));
+                Math.Max(CustomMonitorLayoutStore.MinCanvasHeight, Math.Floor(areaH - EffectiveHeaderHeight - FrameBorder)));
         }
 
         private void ApplyWindowResize()
@@ -504,7 +564,7 @@ namespace PCMonitoring
             UpdateLayout();
 
             int expectedW = (int)Math.Round((_vm.Layout.Width + FrameBorder) * dpi);
-            int expectedH = (int)Math.Round((HeaderHeight + _vm.Layout.Height + FrameBorder) * dpi);
+            int expectedH = (int)Math.Round((EffectiveHeaderHeight + _vm.Layout.Height + FrameBorder) * dpi);
             var nowRect = MonitorHelper.GetWindowRect(_hwnd);
             int x = nowRect.Left;
             int y = nowRect.Top;
@@ -571,6 +631,7 @@ namespace PCMonitoring
         {
             if (_allowClose) return;
             e.Cancel = true;
+            try { _windowMenu?.SetCurrentValue(ContextMenu.IsOpenProperty, false); } catch { }
             _clockTimer.Stop();
             _statusTimer.Stop();
             Hide();
@@ -580,6 +641,8 @@ namespace PCMonitoring
 
         private void OnClosed(object? sender, EventArgs e)
         {
+            try { _windowMenu?.SetCurrentValue(ContextMenu.IsOpenProperty, false); } catch { }
+            _windowMenu = null;
             _clockTimer.Stop();
             _statusTimer.Stop();
             if (_hooked && _panel != null)
@@ -712,10 +775,28 @@ namespace PCMonitoring
 
         private void OptionsButton_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is not FrameworkElement fe) return;
+            if (sender is FrameworkElement fe) ShowOptionsMenu(fe);
+        }
+
+        private void ShowOptionsMenu(FrameworkElement? target)
+        {
+            try { _windowMenu?.SetCurrentValue(ContextMenu.IsOpenProperty, false); } catch { }
             var menu = BuildOptionsMenu();
-            menu.PlacementTarget = fe;
-            menu.Placement = PlacementMode.Bottom;
+            if (target != null)
+            {
+                menu.PlacementTarget = target;
+                menu.Placement = PlacementMode.Bottom;
+            }
+            else
+            {
+                menu.PlacementTarget = this;
+                menu.Placement = PlacementMode.MousePoint;
+            }
+            menu.Closed += (_, __) =>
+            {
+                if (ReferenceEquals(_windowMenu, menu)) _windowMenu = null;
+            };
+            _windowMenu = menu;
             menu.IsOpen = true;
         }
 
@@ -761,6 +842,15 @@ namespace PCMonitoring
             sizeRoot.Items.Add(new Separator());
             sizeRoot.Items.Add(Item(T("CropToContent"), FitCanvasToContent));
             menu.Items.Add(sizeRoot);
+
+            var headerItem = new MenuItem
+            {
+                Header = T("ShowHeader"),
+                IsCheckable = true,
+                IsChecked = _cfg.CustomMonitor.ShowHeader
+            };
+            headerItem.Click += (_, __) => SetShowHeader(headerItem.IsChecked);
+            menu.Items.Add(headerItem);
 
             menu.Items.Add(new Separator());
             menu.Items.Add(Item(T("Save"), SaveLayoutWithDialog));
